@@ -1530,8 +1530,10 @@ function barras(figs){
 function pauta(lista,id,estreito,arc){
   if(!lista.length)return '';
   var SP=estreito?15:19,PASSO=estreito?31:48,X0=estreito?74:120,s=[];
+  var cifD=lista.cifra?((String(lista.cifra[0]).length>1)?SP*1.3:0):0;
+  if(lista.cifra)X0+=(estreito?40:46)+cifD;
   var idxs=lista.map(function(q){return q.pausa?0:idxLinha(q.l,q.a,q.midi);});
-  var figs=lista.map(function(q){if(q.pausa)return null;var f=figura(q.dur);if(f){f.peq=!!q.peq;f.quebra=!!q.quebra;}return f;});
+  var figs=lista.map(function(q){if(q.pausa)return null;var f=figura(q.fig||q.dur);if(f){f.peq=!!q.peq;f.quebra=!!q.quebra;}return f;});
   var ritmo=lista.some(function(q){return !!q.dur;});
   var lo=Math.min.apply(null,idxs.concat([-4])),hi=Math.max.apply(null,idxs.concat([4]));
   var topoArc=arc?(estreito?46:56):0;
@@ -1539,7 +1541,13 @@ function pauta(lista,id,estreito,arc){
   var temSinal=lista.some(function(q){return q.sinal;}), temLiga=lista.some(function(q){return q.liga;});
   var topoOrn=ritmo?(estreito?26:32):0;
   if(temSinal||temLiga)topoOrn+=(estreito?20:26);
-  var YM=(estreito?22:30)+hi*(SP/2)+12+topoArc+topoOrn, H=YM+(-lo)*(SP/2)+(estreito?54:66)+(ritmo?(estreito?16:20):0);
+  /* hastes para baixo e as suas barras não podem cair sobre a linha dos dedos */
+  var extraD=0;
+  if(ritmo){var alc=-1e9;
+    lista.forEach(function(q,i){ if(q.pausa||q.peq||idxs[i]<0)return;
+      var r=-idxs[i]*(SP/2)+3.4*SP+(q.tp?(estreito?12:15):0); if(r>alc)alc=r;});
+    extraD=Math.max(0,alc+(estreito?17:20)-((-lo)*(SP/2)+(estreito?24:28)));}
+  var YM=(estreito?22:30)+hi*(SP/2)+12+topoArc+topoOrn, H=YM+(-lo)*(SP/2)+(estreito?54:66)+(ritmo?(estreito?16:20):0)+extraD;
   /* com ritmo, a largura de cada nota segue a sua duração */
   var xs=[], xa=X0;
   lista.forEach(function(q,i){
@@ -1550,7 +1558,9 @@ function pauta(lista,id,estreito,arc){
   s.push('<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="As notas na pauta'+(arc?', com as ligaduras e os sinais de arcada':'')+(ritmo?', com as figuras e os seus valores':'')+'">');
   for(var L=-4;L<=4;L+=2) s.push('<line x1="28" y1="'+(YM-L*(SP/2))+'" x2="'+(W-20)+'" y2="'+(YM-L*(SP/2))+'" stroke="#8b8276" stroke-width="1.3"/>');
   s.push(desenhaClave(estreito?30:42,YM,SP));
-  var yDedo=YM+(-lo)*(SP/2)+(estreito?24:28), yCorda=yDedo+(estreito?18:22);
+  if(lista.cifra){[0,1].forEach(function(k){
+    s.push('<text x="'+(X0-(estreito?27:33)-cifD/2)+'" y="'+(YM+k*2*SP-SP*0.22)+'" font-size="'+(SP*2.25)+'" font-weight="800" text-anchor="middle" fill="#17302F">'+lista.cifra[k]+'</text>');});}
+  var yDedo=YM+(-lo)*(SP/2)+(estreito?24:28)+extraD, yCorda=yDedo+(estreito?18:22);
   var RX=(estreito?7.4:9), RY=(estreito?5.6:6.8), HASTE=3.4*SP;
   var grupos=ritmo?barras(figs):[], noGrupo={};
   grupos.forEach(function(g,gi){for(var k=g.de;k<=g.ate;k++)noGrupo[k]=gi;});
@@ -1632,6 +1642,8 @@ function pauta(lista,id,estreito,arc){
     var corB=Object.keys(cores).length===1?SC[lista[g.de].corda]:'#17302F';
     var maxC=Math.max.apply(null,figs.slice(g.de,g.ate+1).map(function(f){return f.caudas;}));
     function yEm(x){return r.yA+(r.yB-r.yA)*((x-r.xA)/((r.xB-r.xA)||1));}
+    if(lista[g.de].tp){var xq=(r.xA+r.xB)/2;
+      s.push('<text x="'+xq+'" y="'+(yEm(xq)+(d>0?-(estreito?6:7):(estreito?15:18)))+'" font-size="'+(estreito?13:15.5)+'" font-weight="800" font-style="italic" text-anchor="middle" fill="#17302F">'+lista[g.de].tp+'</text>');}
     for(var b=0;b<maxC;b++){
       var k=g.de;
       while(k<=g.ate){
@@ -1828,7 +1840,8 @@ function desenha(){
     return;
   }
   if(S.tipo==='cmp'){
-    document.getElementById('selTon').disabled=true;document.getElementById('selPos').disabled=true;
+    var cmel=!(S.cModo==='q'&&S.cMel&&S.cTipo!=='m');
+    document.getElementById('selTon').disabled=cmel;document.getElementById('selPos').disabled=cmel;
     desenhaCmp(EST);
     document.getElementById('leg').innerHTML='';
     document.getElementById('h1').textContent=subLinha();
@@ -4876,6 +4889,70 @@ function cmpGera(mt,nv){
   }
   return melhor;
 }
+/* ---- sequências de leitura: uma figura que anda pelos tempos ----
+   A mesma lógica dos padrões de dedos (todas as possibilidades, em ordem):
+   os tempos ficam com a figura que vale um tempo e uma só figura de divisão
+   anda, compasso a compasso, do primeiro ao último tempo; depois a figura
+   muda e o percurso recomeça. As figuras e a ordem são desta ferramenta.
+   c: as durações dentro do tempo, em semicolcheias (negativa = pausa);
+   v: a figura que se escreve, quando é quiáltera; tp: o número da quiáltera. */
+var CSEQ={
+ s:[
+  {rot:'Divisões iguais',figs:[
+    {n:'Duas colcheias',c:[2,2]},
+    {n:'Tercina de colcheias',c:[4/3,4/3,4/3],v:2,tp:3},
+    {n:'Quatro semicolcheias',c:[1,1,1,1]}]},
+  {rot:'Colcheia e semicolcheias',figs:[
+    {n:'Colcheia e duas semicolcheias',c:[2,1,1]},
+    {n:'Duas semicolcheias e colcheia',c:[1,1,2]},
+    {n:'Semicolcheia, colcheia, semicolcheia',c:[1,2,1]}]},
+  {rot:'Pontuadas',figs:[
+    {n:'Colcheia pontuada e semicolcheia',c:[3,1]},
+    {n:'Semicolcheia e colcheia pontuada',c:[1,3]}]},
+  {rot:'Com pausa',figs:[
+    {n:'Pausa de colcheia e colcheia',c:[-2,2]},
+    {n:'Colcheia e pausa de colcheia',c:[2,-2]},
+    {n:'Pausa de colcheia e duas semicolcheias',c:[-2,1,1]}]}],
+ c:[
+  {rot:'Divisões iguais',figs:[
+    {n:'Três colcheias',c:[2,2,2]},
+    {n:'Duína de colcheias',c:[3,3],v:2,tp:2},
+    {n:'Seis semicolcheias',c:[1,1,1,1,1,1]}]},
+  {rot:'Semínima e colcheia',figs:[
+    {n:'Semínima e colcheia',c:[4,2]},
+    {n:'Colcheia e semínima',c:[2,4]},
+    {n:'Quartina de colcheias',c:[1.5,1.5,1.5,1.5],v:2,tp:4}]},
+  {rot:'Colcheias e semicolcheias',figs:[
+    {n:'Duas semicolcheias e duas colcheias',c:[1,1,2,2]},
+    {n:'Colcheia, duas semicolcheias, colcheia',c:[2,1,1,2]},
+    {n:'Duas colcheias e duas semicolcheias',c:[2,2,1,1]}]},
+  {rot:'Pontuada e pausas',figs:[
+    {n:'Colcheia pontuada, semicolcheia e colcheia',c:[3,1,2]},
+    {n:'Pausa de colcheia e duas colcheias',c:[-2,2,2]},
+    {n:'Colcheia, pausa e colcheia',c:[2,-2,2]}]}]
+};
+function cmpSeq(mt,tipo,si){
+  var B=mt.b, tot=cmpTot(B), ser=CSEQ[tipo][si], bars=[], grupos=[];
+  ser.figs.forEach(function(fg){
+    var ini=bars.length;
+    B.forEach(function(_,pos){
+      var ev=[], o=0;
+      B.forEach(function(b,i){
+        if(i!==pos){ev.push({o:o,d:b,bt:i});o+=b;return;}
+        var o2=o, kf=0;
+        fg.c.forEach(function(d){
+          var a=Math.abs(d), e={o:o2,d:a,bt:i,fg:1};
+          if(d<0)e.r=1; else{e.k=kf++; if(fg.v)e.v=fg.v;}
+          if(fg.tp)e.tp=fg.tp;
+          ev.push(e); o2+=a;});
+        o+=b;
+      });
+      bars.push({ev:ev,ini:0,fim:tot});
+    });
+    grupos.push({n:fg.n,ini:ini,fim:bars.length});
+  });
+  return {bars:bars,ana:false,grupos:grupos};
+}
 /* uma figura: cabeça, haste, ponto e, se estiver sozinha, os colchetes */
 function cmpNota(x,y0,d,r,solta){
   var s=[], pont=(d===3||d===6||d===12||d===24), cor='currentColor';
@@ -4918,22 +4995,24 @@ function cmpSvgBar(bar,B,u,n0,ultimo,entra){
     function fecha(){if(run.length>1)run.forEach(function(e){grupo[e.o]=run.slice();});run=[];}
     bar.ev.forEach(function(e){
       if(e.o<ini||e.o>=ini+b)return;
-      if(!e.r&&e.d<4)run.push(e); else fecha();
+      if(!e.r&&(e.v||e.d)<4)run.push(e); else fecha();
     });
     fecha(); ini+=b;
   });
   var feitos={};
   bar.ev.forEach(function(e,ei){
     var xe=x(e.o);
-    s.push('<g class="cpe" id="cpe'+(n0+ei)+'">'+cmpNota(xe,y0,e.d,e.r,!grupo[e.o])+'</g>');
+    s.push('<g class="cpe" id="cpe'+(n0+ei)+'">'+cmpNota(xe,y0,e.v||e.d,e.r,!grupo[e.o])+'</g>');
     var g=grupo[e.o];
     if(g&&!feitos[g[0].o]){
       feitos[g[0].o]=1;
       var xa=x(g[0].o)+5.6, xb=x(g[g.length-1].o)+5.6;
       s.push('<rect x="'+(xa-0.8)+'" y="'+(y0-31)+'" width="'+(xb-xa+1.6)+'" height="4.4" fill="currentColor"/>');
+      if(g[0].tp)s.push('<text x="'+((xa+xb)/2)+'" y="'+(y0-35)+'" font-size="12.5" font-weight="800" font-style="italic" text-anchor="middle" fill="currentColor">'+g[0].tp+'</text>');
       g.forEach(function(q,qi){
-        if(q.d!==1)return;
-        var viz=(g[qi+1]&&g[qi+1].d===1)?1:(g[qi-1]&&g[qi-1].d===1)?0:(g[qi+1]?2:-2), xq=x(q.o)+5.6;
+        function fv(z){return z.v||z.d;}
+        if(fv(q)!==1)return;
+        var viz=(g[qi+1]&&fv(g[qi+1])===1)?1:(g[qi-1]&&fv(g[qi-1])===1)?0:(g[qi+1]?2:-2), xq=x(q.o)+5.6;
         if(viz===1)s.push('<rect x="'+xq+'" y="'+(y0-24)+'" width="'+(x(g[qi+1].o)-x(q.o))+'" height="4" fill="currentColor"/>');
         else if(viz===2)s.push('<rect x="'+xq+'" y="'+(y0-24)+'" width="'+(u*0.6)+'" height="4" fill="currentColor"/>');
         else if(viz===-2)s.push('<rect x="'+(xq-u*0.6)+'" y="'+(y0-24)+'" width="'+(u*0.6)+'" height="4" fill="currentColor"/>');
@@ -4954,8 +5033,11 @@ function desenhaCmp(EST){
   var fam=CMP[S.cTipo];
   if(S.cComp==null||S.cComp>=fam.lista.length)S.cComp=0;
   if(S.cNivel==null)S.cNivel=1;
-  var mt=fam.lista[S.cComp], B=mt.b, tot=cmpTot(B), ch=S.cTipo+'|'+S.cComp+'|'+S.cNivel;
-  if(!CMPQ||CMPQ.ch!==ch){CMPQ=cmpGera(mt,S.cNivel);CMPQ.ch=ch;}
+  if(S.cModo==null)S.cModo='r';
+  var seq=(S.cModo==='q'&&!!CSEQ[S.cTipo]);
+  if(S.cSerie==null||(seq&&S.cSerie>=CSEQ[S.cTipo].length))S.cSerie=0;
+  var mt=fam.lista[S.cComp], B=mt.b, tot=cmpTot(B), ch=S.cTipo+'|'+S.cComp+'|'+(seq?'q'+S.cSerie:S.cNivel);
+  if(!CMPQ||CMPQ.ch!==ch){CMPQ=seq?cmpSeq(mt,S.cTipo,S.cSerie):cmpGera(mt,S.cNivel);CMPQ.ch=ch;}
   var Q=CMPQ, o=[];
   var EXPL={
    s:'Cada tempo divide-se em <b>dois</b>, e a semínima vale um tempo. Willems manda começar pelo compasso de dois tempos, passar ao de quatro e só então ao de três.',
@@ -4981,18 +5063,116 @@ function desenhaCmp(EST){
   o.push('<p class="note">'+(MARC[mt.rot]||'Marca-se um gesto por tempo, e os gestos não duram o mesmo: aqui, '+B.map(function(b){return b===6?'longo':'curto';}).join(', ')+'.')+'</p>');
   o.push('<p class="rot">As figuras neste compasso</p><div class="cmpfigs">'+FIGS[S.cTipo].map(function(f){
     return '<div>'+cmpFig(f[0],f[1])+'<span><b>'+f[2]+'</b>'+f[3]+'</span></div>';}).join('')+'</div>');
+  o.push('<p class="rot">Leitura</p><div class="pads dois">'+[['r','Ritmo sorteado'],['q','Sequências']].map(function(m){
+    var sel=(m[0]==='q')===seq;
+    return '<button class="cel'+(sel?' sel':'')+'" data-cmodo="'+m[0]+'" aria-pressed="'+(sel?'true':'false')+'">'+m[1]+'</button>';}).join('')+'</div>');
+  if(S.cModo==='q'&&!seq)o.push('<p class="note">As sequências existem no compasso simples e no composto. No misto, a leitura é a do ritmo sorteado.</p>');
+  var CIFRA='<svg class="cmpbar" viewBox="0 0 30 98" width="30" height="98" style="width:30px;height:98px;min-width:0" role="img" aria-label="compasso '+mt.n+' por '+mt.d+'"><text x="15" y="43" font-size="21" font-weight="800" text-anchor="middle" fill="currentColor">'+mt.n+'</text><text x="15" y="65" font-size="21" font-weight="800" text-anchor="middle" fill="currentColor">'+mt.d+'</text></svg>';
+  var larg=Math.min(window.innerWidth-64,900), u, n0=0;
+  if(seq){
+    var SER=CSEQ[S.cTipo], ser=SER[S.cSerie], base=(S.cTipo==='c'?'semínima pontuada':'semínima');
+    o.push('<p class="note">Todos os tempos levam a figura que vale um tempo, a <b>'+base+'</b>. Uma figura de divisão anda por eles: no primeiro compasso está no 1.º tempo, no seguinte no 2.º, até o último. Depois a figura muda e o caminho recomeça. É a lógica dos padrões de dedos, aplicada ao ritmo: todas as posições, em ordem.</p>');
+    o.push('<p class="rot">Série</p><div class="pads grade3">'+SER.map(function(r,i){
+      return '<button class="cel'+(i===S.cSerie?' sel':'')+'" data-cser="'+i+'" aria-pressed="'+(i===S.cSerie?'true':'false')+'">'+(i+1)+'. '+r.rot+'</button>';}).join('')+'</div>');
+    /* leitura melódica: as notas são os padrões de quatro notas da aba Dedos,
+       na tonalidade, posição e corda escolhidas; cada figura leva o padrão
+       seguinte da lista, em ordem, e o padrão repete-se até a figura acabar */
+    var MEL=null;
+    o.push('<p class="rot">Notas</p><div class="pads dois">'+[[0,'Só o ritmo'],[1,'Com melodia']].map(function(m){
+      var sel=(!!S.cMel)===(!!m[0]);
+      return '<button class="cel'+(sel?' sel':'')+'" data-cmel="'+m[0]+'" aria-pressed="'+(sel?'true':'false')+'">'+m[1]+'</button>';}).join('')+'</div>');
+    if(S.cMel){
+      var K=eKey(EKEYS[S.ton]), acc=K.esc[0][1], POSL=posLista();
+      if(S.pos>=POSL.length)S.pos=0;
+      var pd=POSL[S.pos];
+      var prim=(S.dC==null&&S.dPat==null);
+      if(S.dC==null||S.dC>=ESTR.length)S.dC=Math.min(1,ESTR.length-1);
+      var nmC=ESTR[S.dC][0], olC=ESTR[S.dC][1], dedos=dedosDisponiveis(acc,pd,nmC,olC), todos=padroes4(dedos);
+      if(prim&&dedos.length>=4){S.dIni=dedos[0];
+        var sobe=dedos.slice(0,4).join(), lt=todos.filter(function(p){return p[0]===dedos[0];});
+        var ks=lt.findIndex(function(p){return p.join()===sobe;}); if(ks>=0)S.dPat=ks;}
+      o.push('<p class="note">As notas são os <b>padrões de quatro notas</b> da aba Dedos, em '+K.maior+', '+pd.rot+', na corda escolhida. Cada figura da sequência leva o padrão seguinte, em ordem. Tonalidade e posição mudam em Ajustar.</p>');
+      o.push('<div class="ctrl2"><label class="cx">Corda <select id="cqC">'+ESTR.map(function(s,i){return '<option value="'+i+'"'+(i===S.dC?' selected':'')+'>'+s[0]+'</option>';}).join('')+'</select></label>');
+      if(todos.length){
+        if(S.dIni==null||dedos.indexOf(S.dIni)<0)S.dIni=dedos[0];
+        var lote=todos.filter(function(p){return p[0]===S.dIni;});
+        if(S.dPat==null||S.dPat>=lote.length)S.dPat=0;
+        var i0=todos.indexOf(lote[S.dPat]);
+        o.push('<label class="cx">Começa com <select id="cqIni">'+dedos.map(function(k){return '<option value="'+k+'"'+(k===S.dIni?' selected':'')+'>'+(k?k+'.º dedo':'corda solta')+'</option>';}).join('')+'</select></label>');
+        o.push('<label class="cx">Primeiro padrão <select id="cqPat">'+lote.map(function(x,i){return '<option value="'+i+'"'+(i===S.dPat?' selected':'')+'>'+x.join('–')+'</option>';}).join('')+'</select></label></div>');
+        if(!S.cMov)S.cMov='f';
+        var MOV=[['f','Na figura','Os tempos ficam parados na primeira nota do padrão. O movimento melódico está todo na figura que anda: ela percorre o padrão e, quando tem menos de quatro notas, continua de onde parou no compasso seguinte.'],
+                 ['t','A cada tempo','Cada tempo leva uma nota do padrão, e a figura repete a nota do seu tempo: o ritmo muda, a melodia anda de tempo em tempo.'],
+                 ['n','A cada nota','O padrão anda nota a nota, sem parar, por cima do ritmo: a figura e os tempos fazem parte do mesmo movimento.']];
+        o.push('<p class="rot">Movimento melódico</p><div class="pads grade3">'+MOV.map(function(m){
+          return '<button class="cel'+(m[0]===S.cMov?' sel':'')+'" data-cmov="'+m[0]+'" aria-pressed="'+(m[0]===S.cMov?'true':'false')+'">'+m[1]+'</button>';}).join('')+'</div>');
+        o.push('<p class="note">'+MOV.filter(function(m){return m[0]===S.cMov;})[0][2]+'</p>');
+        MEL={pats:Q.grupos.map(function(g,gi){return todos[(i0+gi)%todos.length];}),acc:acc,pd:pd,nm:nmC,ol:olC};
+      }else{
+        o.push('</div><p class="aviso">Nesta posição a mão não alcança esta corda. Escolha outra corda, ou outra posição em Ajustar.</p>');
+      }
+    }
+    Q.bars.forEach(function(b){b.ev.forEach(function(e){delete e.nt;delete e.gid;delete e.pi;});});
+    var cx=document.getElementById('conteudo'), largS=Math.max(larg,Math.min(1100,((cx&&cx.clientWidth)||0)-84));
+    var uLinha=Math.floor(((largS-54)/B.length-22)/tot);
+    u=(uLinha>=11)?Math.min(16,uLinha):Math.max(6,Math.min(14,Math.floor((largS-54)/tot)));
+    o.push('<p class="rot">A sequência · '+Q.grupos.length+' figuras, '+Q.bars.length+' compassos</p>');
+    if(MEL&&EST)o.push('<p class="dica">A pauta rola para o lado →</p>');
+    Q.grupos.forEach(function(g,gi){
+      if(!MEL){
+        o.push('<p class="note" style="margin:10px 0 4px"><b>'+(gi+1)+'. '+g.n+'</b></p><div class="painel cmplinha"'+(gi===0?' id="cmpLinha"':'')+'>'+CIFRA);
+        for(var k=g.ini;k<g.fim;k++){o.push(cmpSvgBar(Q.bars[k],B,u,n0,k===Q.bars.length-1,false)); n0+=Q.bars[k].ev.length;}
+        o.push('</div>');
+        return;
+      }
+      var pat=MEL.pats[gi], nts=notasDoPadrao(MEL.acc,MEL.pd,MEL.nm,MEL.ol,pat), ni=0, nf=0;
+      o.push('<p class="note" style="margin:10px 0 4px"><b>'+(gi+1)+'. '+g.n+'</b> · dedos '+pat.join('–')+'</p>');
+      /* quantos compassos cabem numa linha de pauta */
+      var maxN=EST?13:34, linhas=[], cur=[];
+      for(var k2=g.ini;k2<g.fim;k2++){
+        var nb=Q.bars[k2].ev.length, tem=cur.reduce(function(a,b){return a+b.ev.length;},0);
+        if(cur.length&&tem+nb>maxN){linhas.push(cur);cur=[];}
+        cur.push(Q.bars[k2]);
+      }
+      if(cur.length)linhas.push(cur);
+      var nbar=0;
+      linhas.forEach(function(ln,li){
+        var gid='cq'+gi+'_'+li, lista=[];
+        ln.forEach(function(bar,bi){
+          var bG=nbar++;
+          var ac=0, ini={}; B.forEach(function(b){ini[ac]=1;ac+=b;});
+          bar.ev.forEach(function(e,ei){
+            var q={dur:e.d/4,barra:(bi>0&&ei===0),quebra:!!ini[e.o]};
+            if(e.v)q.fig=e.v/4; if(e.tp)q.tp=e.tp;
+            if(e.r){q.pausa=true;q.l=6;q.a=0;q.midi=71;}
+            else{var n=(S.cMov==='n')?nts[ni%nts.length]:(S.cMov==='t')?nts[(bG*B.length+e.bt)%nts.length]:(e.fg?nts[(nf++)%nts.length]:nts[0]); ni++;
+              q.l=n.l;q.a=n.a;q.midi=n.midi;q.corda=n.corda;q.dedo=n.dedo;q.rotulo=n.rotulo;
+              e.nt=n;}
+            e.gid=gid; e.pi=lista.length;
+            lista.push(q);
+          });
+        });
+        lista.fim=true; if(li===0)lista.cifra=[mt.n,mt.d];
+        GUARDA[gid]=lista;
+        o.push('<div class="painel rola"'+(gi===0&&li===0?' id="cmpLinha"':'')+' style="margin-bottom:6px">'+pauta(lista,gid,EST)+'</div>');
+      });
+    });
+    o.push('<p class="note">'+(MEL?'Por baixo de cada nota, o dedo e a corda. ':'Os números por baixo são os tempos. ')+'Leia a sequência inteira sem parar: a figura muda de lugar, o tempo não muda.</p>');
+    o.push('<div class="barra"><button class="b" id="cToca">Ouvir a sequência</button><button class="b sec" id="cMarc">Só a marcação</button></div>');
+  }else{
   o.push('<p class="rot">Passo</p><div class="pads grade3">'+CMPNIV.map(function(r,i){
     return '<button class="cel'+(i+1===S.cNivel?' sel':'')+'" data-cniv="'+(i+1)+'" aria-pressed="'+(i+1===S.cNivel?'true':'false')+'">'+(i+1)+'. '+r+'</button>';}).join('')+'</div>');
-  var larg=Math.min(window.innerWidth-64,900), u=(S.cNivel>=7)?14:(S.cNivel>=6?10:7), n0=0;
+  u=(S.cNivel>=7)?14:(S.cNivel>=6?10:7);
   u=Math.max(6,Math.min(u,Math.floor((larg-24)/tot)));
   o.push('<p class="rot">O ritmo · '+(Q.ana?'começa em anacruse':'quatro compassos')+'</p><div class="painel cmplinha" id="cmpLinha">');
-  o.push('<svg class="cmpbar" viewBox="0 0 30 98" width="30" height="98" style="width:30px;height:98px;min-width:0" role="img" aria-label="compasso '+mt.n+' por '+mt.d+'"><text x="15" y="43" font-size="21" font-weight="800" text-anchor="middle" fill="currentColor">'+mt.n+'</text><text x="15" y="65" font-size="21" font-weight="800" text-anchor="middle" fill="currentColor">'+mt.d+'</text></svg>');
+  o.push(CIFRA);
   Q.bars.forEach(function(bar,k){
     var ant=Q.bars[k-1], entra=!!(ant&&ant.ev.length&&ant.ev[ant.ev.length-1].tie);
     o.push(cmpSvgBar(bar,B,u,n0,k===Q.bars.length-1,entra)); n0+=bar.ev.length;});
   o.push('</div>');
   o.push('<p class="note">Os números por baixo são os tempos; a faixa mostra quanto dura cada um, e a mais escura é o primeiro tempo.</p>');
   o.push('<div class="barra"><button class="b" id="cToca">Ouvir o ritmo</button><button class="b sec" id="cMarc">Só a marcação</button><button class="b sec" id="cNovo">Outro ritmo</button></div>');
+  }
   o.push('<details class="hler"><summary>Como estudar</summary><ul>'+
     '<li>Diga o ritmo com uma sílaba, marcando o compasso com os braços.</li>'+
     '<li>Bata o ritmo, sentindo os tempos por dentro.</li>'+
@@ -5001,7 +5181,7 @@ function desenhaCmp(EST){
     '<li>Improvise uma melodia sobre o ritmo.</li>'+
     '<li>No instrumento: toque o ritmo numa corda solta, depois numa escala.</li></ul>'+
     '<p class="note">As cinco primeiras formas são as que Willems indica para a leitura rítmica; a última é desta ferramenta. Ele pede ainda um compasso de preparação antes de cada leitura: é o que a página conta antes de tocar.</p></details>');
-  o.push('<p class="note" style="margin-top:14px">Compasso simples e ordem dos passos (pausa, contratempo, síncopa, anacruse): E. Willems, <i>Solfejo: curso elementar</i>, pp. 22-29. Compasso composto: plano de curso de Teoria e Percepção Musical 2 do Conservatório de Música de Sergipe (2025), 2.ª unidade. Compasso misto: J. E. Gramani, <i>Rítmica</i>, «Estruturas de pulsações», pp. 60-63. Os ritmos são sorteados pela página a cada vez: não são as leituras dos livros. Os passos 6 e 7 e a aplicação dos mesmos passos ao composto e ao misto são desta ferramenta.</p>');
+  o.push('<p class="note" style="margin-top:14px">Compasso simples e ordem dos passos (pausa, contratempo, síncopa, anacruse): E. Willems, <i>Solfejo: curso elementar</i>, pp. 22-29. Compasso composto: plano de curso de Teoria e Percepção Musical 2 do Conservatório de Música de Sergipe (2025), 2.ª unidade. Compasso misto: J. E. Gramani, <i>Rítmica</i>, «Estruturas de pulsações», pp. 60-63. Os ritmos são sorteados pela página a cada vez: não são as leituras dos livros. Os passos 6 e 7 e a aplicação dos mesmos passos ao composto e ao misto são desta ferramenta. As sequências, em que uma figura anda pelos tempos, também são desta ferramenta, e a sua leitura melódica usa os padrões de quatro notas da aba Dedos (G. Yost, <i>Studies in Finger Action and Position Playing</i>, 1937, ex. III: o princípio de percorrer todos os padrões em ordem; as notas são geradas aqui); na duína e na quartina do compasso composto, escrevem-se colcheias (duas ou quatro no lugar de três).</p>');
   o.push('</section>');
   document.getElementById('conteudo').innerHTML=o.join('');
   document.getElementById('titulo').textContent='Compassos · '+fam.rot+' · '+mt.rot;
@@ -5009,8 +5189,18 @@ function desenhaCmp(EST){
   liga('.cel[data-ctipo]',function(b){S.cTipo=b.getAttribute('data-ctipo');S.cComp=0;CMPQ=null;desenha();});
   liga('.cel[data-ccomp]',function(b){S.cComp=parseInt(b.getAttribute('data-ccomp'),10);CMPQ=null;desenha();});
   liga('.cel[data-cniv]',function(b){S.cNivel=parseInt(b.getAttribute('data-cniv'),10);CMPQ=null;desenha();});
+  liga('.cel[data-cmodo]',function(b){paraTudo();S.cModo=b.getAttribute('data-cmodo');CMPQ=null;desenha();});
+  /* uma linha curta de pauta não se estica até a largura do quadro */
+  Array.prototype.forEach.call(document.querySelectorAll('#conteudo .painel.rola svg'),function(sv){
+    var vb=(sv.getAttribute('viewBox')||'').split(' '), w=parseFloat(vb[2]);
+    if(w)sv.style.maxWidth=Math.round(w*(EST?1.07:1.1))+'px';});
+  liga('.cel[data-cmov]',function(b){paraTudo();S.cMov=b.getAttribute('data-cmov');desenha();});
+  liga('.cel[data-cmel]',function(b){paraTudo();S.cMel=(b.getAttribute('data-cmel')==='1');desenha();});
+  [['cqC',function(v){S.dC=v;S.dPat=0;}],['cqIni',function(v){S.dIni=v;S.dPat=0;}],['cqPat',function(v){S.dPat=v;}]].forEach(function(x){
+    var el=document.getElementById(x[0]); if(el)el.addEventListener('change',function(){paraTudo();x[1](parseInt(this.value,10));desenha();});});
+  liga('.cel[data-cser]',function(b){paraTudo();S.cSerie=parseInt(b.getAttribute('data-cser'),10);CMPQ=null;desenha();});
   liga('#cNovo',function(){paraTudo();CMPQ=null;desenha();});
-  function apaga(){Array.prototype.forEach.call(document.querySelectorAll('.cpe.on'),function(e){e.classList.remove('on');});}
+  function apaga(){Array.prototype.forEach.call(document.querySelectorAll('.cpe.on,.pt.on'),function(e){e.classList.remove('on');});}
   function soa(btn,soMarc){
     if(TOCANDO&&TOCANDO.el===btn){paraTudo();apaga();return;}
     paraTudo();apaga(); if(!audio())return; marcaBotao(btn);
@@ -5023,10 +5213,10 @@ function desenhaCmp(EST){
       cliques(bar.fim);
       bar.ev.forEach(function(e){
         var id='cpe'+n, dms=e.d*tk*1000*0.9; n++;
-        var vis=function(){var el=document.getElementById(id);if(!el)return;el.classList.add('on');setTimeout(function(){el.classList.remove('on');},dms);};
+        var vis=function(){var el=e.gid?document.querySelector('.pt[data-id="'+e.gid+'"][data-i="'+e.pi+'"]'):document.getElementById(id);if(!el)return;el.classList.add('on');setTimeout(function(){el.classList.remove('on');},dms);};
         if(e.r||soMarc){ev.push({t:(base+e.o)*tk,midis:[],dur:0.01,vis:vis});ant=null;}
         else if(ant){ant.dur+=e.d*tk;ev.push({t:(base+e.o)*tk,midis:[],dur:0.01,vis:vis});ant=e.tie?ant:null;}
-        else{var x={t:(base+e.o)*tk,midis:[midi],dur:e.d*tk*0.92,vis:vis};ev.push(x);ant=e.tie?x:null;}
+        else{var x={t:(base+e.o)*tk,midis:[e.nt?e.nt.midi:midi],dur:e.d*tk*0.92,vis:vis};ev.push(x);ant=e.tie?x:null;}
       });
       cur+=bar.fim;
     });
