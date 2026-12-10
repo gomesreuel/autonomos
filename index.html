@@ -703,19 +703,70 @@ body.todasAbas .seg.abas button[data-acima]:not([aria-pressed="true"]){display:i
  .ctLista{grid-template-columns:1fr}
  .convite{bottom:calc(78px + env(safe-area-inset-bottom))}
 }
+body[data-g="h"]{--accent:#14302E;--accent2:#E4EAE6}
+.grupos [data-g="h"],.gPassos [data-g="h"],.gCiclo [data-g="h"]{--gc:#14302E;--gc2:#E4EAE6}
+body[data-g="h"] .seg.abas{display:none}
+@media (max-width:560px){.grupos button{font-size:10.5px;padding:5px 1px}.grupos{gap:2px;padding-left:4px;padding-right:4px}}
+.mapaG{margin:16px 0 0}
+.mapaG h4{margin:0 0 6px;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--gc)}
+.mapaC{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:0 0 6px}
+.mcard{display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-top:5px solid var(--gc,var(--accent));border-radius:14px;padding:10px 12px 12px;font:inherit;color:var(--ink);cursor:pointer;min-height:44px;transition:border-color .15s,transform .12s}
+.mcard:hover{border-color:var(--gc,var(--accent))}
+.mcard:active{transform:scale(.98)}
+.mcard b{font-size:15.5px;font-weight:800}
+.mcard span{font-size:13.5px;color:var(--body);line-height:1.35}
+.mcard i{font-style:normal;align-self:flex-start;font-size:11.5px;font-weight:700;color:var(--gc,var(--accent));background:var(--gc2,var(--accent2));border-radius:6px;padding:1px 7px}
+.mcard.sel{background:var(--accent2);border-color:var(--accent)}
+.mcard:disabled{opacity:.55;cursor:default}
+.hojeC{max-width:520px}
+body.estreito .mapaC{grid-template-columns:1fr 1fr}
+body.estreito .mapaC.modos{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+body.estreito .mapaC.modos .mcard{align-items:center;text-align:center;padding:9px 4px 10px;justify-content:center}
+body.estreito .mapaC.modos .mcard span,body.estreito .mapaC.modos .mcard i{display:none}
+body.estreito .mapaC.modos .mcard b{font-size:14px}
+.soEst{display:none}body.estreito .soEst{display:block}
+.nivSec{padding-top:12px;padding-bottom:10px}
+.nivBarra{max-width:620px}
+.nivCab{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-bottom:2px}
+.nivCab .rot{margin:0;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.nivTx{font-size:13.5px;color:var(--body)}
+.nivTx b{color:var(--ink)}
+.nivBarra input[type=range]{display:block;width:100%;height:30px;margin:0;accent-color:var(--accent);cursor:pointer}
+.nivTicks{display:flex;justify-content:space-between;margin-top:-4px}
+.nvt{border:0;background:none;font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);padding:6px 0;min-height:34px;cursor:pointer}
+.nvt.sel{color:var(--accent)}
+.marca .nome{display:flex;align-items:baseline;min-width:0;max-width:100%}
+.marca h1{min-width:0;overflow:hidden}
+@media (max-width:720px){header.cab .marca{flex:1 1 0%;min-width:0}}
+.nomeU{font-size:.6em;font-weight:700;letter-spacing:0;color:var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;margin-left:2px}
+/* no celular os avisos ficam numa linha só; tocar no aviso mostra o texto inteiro */
+body.estreito .passo{flex-wrap:nowrap;gap:6px;margin:6px 0 2px;padding:5px 6px 5px 10px;font-size:13px;border-left-width:4px;cursor:pointer}
+body.estreito .passo .pn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+body.estreito .passo .pn::after{content:' ▾';font-weight:400}
+body.estreito .passo .ptx,body.estreito .passo .pniv{display:none}
+body.estreito .passo .pseg{font-size:12.5px;padding:5px 11px;min-height:34px}
+body.estreito .passo .pfe{min-height:34px;padding:2px 4px}
+body.estreito .passo.aberto{flex-wrap:wrap}
+body.estreito .passo.aberto .pn{flex:1 1 100%;white-space:normal}
+body.estreito .passo.aberto .pn::after{content:' ▴'}
+body.estreito .passo.aberto .ptx{display:block;flex:1 1 100%;font-size:13.5px}
+body.estreito .passo.aberto .pniv{display:inline-block}
+body.estreito .somlinha{font-size:11.5px;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.estreito #titulo{margin-top:8px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="cab">
 <p class="meta">Livre e gratuito · para estudantes de cordas de todo o Brasil</p>
-<div class="marca"><svg class="marcaA" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><mask id="mkArco" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><path d="M8 41.5 Q33 36.2 59 37.2" fill="none" stroke="#000" stroke-width="10" stroke-linecap="round"/><path d="M8.2 41.6 L14 40.5" stroke="#000" stroke-width="12.5" stroke-linecap="round"/></mask></defs><g mask="url(#mkArco)" stroke-width="5.2" stroke-linecap="round"><line class="ci" x1="29.6" y1="7" x2="12" y2="58"/><line class="ct" x1="31.2" y1="7" x2="25.33" y2="58"/><line class="cm" x1="32.8" y1="7" x2="38.67" y2="58"/><line class="cp" x1="34.4" y1="7" x2="52" y2="58"/></g><path class="arco" d="M8 41.5 Q33 36.2 59 37.2" fill="none" stroke-width="4.4" stroke-linecap="round"/><path class="arco" d="M8.2 41.6 L14 40.5" stroke-width="7.5" stroke-linecap="round"/></svg><h1><span class="nome">Autônomos</span><span class="lema">Estudo livre de cordas friccionadas</span></h1></div>
+<div class="marca"><svg class="marcaA" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><mask id="mkArco" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><path d="M8 41.5 Q33 36.2 59 37.2" fill="none" stroke="#000" stroke-width="10" stroke-linecap="round"/><path d="M8.2 41.6 L14 40.5" stroke="#000" stroke-width="12.5" stroke-linecap="round"/></mask></defs><g mask="url(#mkArco)" stroke-width="5.2" stroke-linecap="round"><line class="ci" x1="29.6" y1="7" x2="12" y2="58"/><line class="ct" x1="31.2" y1="7" x2="25.33" y2="58"/><line class="cm" x1="32.8" y1="7" x2="38.67" y2="58"/><line class="cp" x1="34.4" y1="7" x2="52" y2="58"/></g><path class="arco" d="M8 41.5 Q33 36.2 59 37.2" fill="none" stroke-width="4.4" stroke-linecap="round"/><path class="arco" d="M8.2 41.6 L14 40.5" stroke-width="7.5" stroke-linecap="round"/></svg><h1><span class="nome">Autônomos<span class="nomeU" id="nomeU"></span></span><span class="lema">Estudo livre de cordas friccionadas</span></h1></div>
 <p class="sub" id="h1">Do arco e da ação dos dedos às escalas, aos arpejos e ao cromático, nas posições de cada instrumento. Toque em qualquer ponto para ouvir a nota.</p>
 <button type="button" class="btGuia" id="btGuia" aria-haspopup="dialog" aria-controls="guiaFundo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.3a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.5-2.7 4"/><circle cx="12" cy="17.4" r=".6" fill="currentColor"/></svg><span class="gtx">Guia</span></button>
 </header>
 <nav class="grupos" id="grupos" aria-label="Áreas de estudo">
 <button data-g="i" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3l6 6"/><path d="M18 6l-5 5"/><circle cx="9" cy="15" r="6"/><circle cx="9" cy="15" r="1.5"/></svg><span>Instrumento</span></button>
 <button data-g="t" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20L21 4"/><circle cx="7" cy="8" r="1.6"/><circle cx="12" cy="13" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><span>Técnica</span></button>
+<button data-g="h" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M8.5 15.2l2.4 2.3 4.6-4.6"/></svg><span>Hoje</span></button>
 <button data-g="m" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><ellipse cx="6.5" cy="18" rx="2.8" ry="2.2"/><ellipse cx="17.5" cy="16" rx="2.8" ry="2.2"/></svg><span>Música</span></button>
 <button data-g="p" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/></svg><span>Prática</span></button>
 </nav>
@@ -791,13 +842,13 @@ body.todasAbas .seg.abas button[data-acima]:not([aria-pressed="true"]){display:i
 <h3>3. Cada dia de estudo é uma volta completa</h3>
 <p class="gNota">Não é preciso terminar a técnica para chegar à música: em todo estudo você passa pelas quatro áreas, um pouco de cada. Toque numa etapa para ir até lá.</p>
 <ol class="gCiclo" id="gCiclo"></ol>
-<p class="gNota">A <b>Rotina</b> abre e fecha a volta: no começo ela diz o que estudar hoje; no fim, você marca o que fez e pensa no que repetir amanhã.</p>
+<p class="gNota"><b>Hoje</b>, com a sua Rotina, abre e fecha a volta: no começo diz o que estudar; no fim, você marca o que fez e pensa no que repetir amanhã.</p>
 <h3>4. O mapa da ferramenta</h3>
 <ul class="gPassos">
 <li><button type="button" data-g="i" data-aba="tInst"><span class="gn">Área · Instrumento</span><span class="gt">Conhecer e afinar</span><span class="gd">As partes do instrumento, as cordas e as posições, e o <b>Afinador</b>.</span></button></li>
 <li><button type="button" data-g="t" data-aba="tArco"><span class="gn">Área · Técnica</span><span class="gt">Arco, dedos e mudanças</span><span class="gd">Os movimentos que fazem o som e a afinação. É o aquecimento de cada dia.</span></button></li>
 <li><button type="button" data-g="m" data-aba="tEsc"><span class="gn">Área · Música</span><span class="gt">Escalas, arpejos e mais</span><span class="gd">As tonalidades, com a digitação de cada nota, para ouvir e tocar junto.</span></button></li>
-<li><button type="button" data-g="p" data-aba="tRot"><span class="gn">Área · Prática</span><span class="gt">Rotina, ouvido e repertório</span><span class="gd">O plano do dia, jogos de ouvido, intervalos, compassos e canções brasileiras.</span></button></li>
+<li><button type="button" data-g="p" data-aba="tExp"><span class="gn">Área · Prática</span><span class="gt">Ouvido, leitura e repertório</span><span class="gd">Jogos de ouvido, intervalos, compassos e canções brasileiras.</span></button></li>
 </ul>
 <h3>Dicas</h3>
 <ul class="gDicas">
@@ -1828,6 +1879,7 @@ function subLinha(){
 }
 function desenha(){
   paraTudo();
+  nomeCab();
   var EST=estreitoQ();
   document.body.classList.toggle('estreito',EST);
   var alvo=document.getElementById('conteudo'),out=[];GUARDA={};MELSOBE=null;
@@ -5088,6 +5140,14 @@ function desenhaCmp(EST){
    c:[[12,0,'Mínima pontuada','2 tempos'],[6,0,'Semínima pontuada','1 tempo'],[4,0,'Semínima','dois terços do tempo'],[2,0,'Colcheia','um terço do tempo'],[1,0,'Semicolcheia','um sexto do tempo'],[6,1,'Pausa pontuada','1 tempo de silêncio']],
    m:[[2,0,'Colcheia','o pulso, que não muda'],[4,0,'Semínima','tempo curto: 2 pulsos'],[6,0,'Semínima pontuada','tempo longo: 3 pulsos'],[1,0,'Semicolcheia','meio pulso'],[4,1,'Pausa de semínima','tempo curto em silêncio'],[6,1,'Pausa pontuada','tempo longo em silêncio']]};
   o.push('<section class="q"><h3>Compasso '+fam.rot.toLowerCase()+' · '+mt.rot+'</h3>');
+  var temSeq=!!CSEQ[S.cTipo], mAt=!seq?'r':(Q.mescla?'z':'q');
+  o.push('<p class="rot">O que ler</p><div class="mapaC modos">'+[
+    ['r','Ritmo sorteado','Quatro compassos novos a cada vez, em sete passos: da pausa à semicolcheia.'],
+    ['q','Sequências','Uma figura anda pelos tempos, em ordem. Só o ritmo ou com melodia.'],
+    ['z','Mescla','Os ritmos de todas as séries misturados, com os padrões de dedos numa corda.']].map(function(m){
+      var fora=(m[0]!=='r'&&!temSeq);
+      return '<button type="button" class="mcard'+(m[0]===mAt?' sel':'')+'" data-cmodo="'+m[0]+'" aria-pressed="'+(m[0]===mAt?'true':'false')+'"'+(fora?' disabled':'')+'><b>'+m[1]+'</b><span>'+m[2]+'</span>'+(fora?'<i>no simples e no composto</i>':'')+'</button>';}).join('')+'</div>'+
+    '<p class="note soEst">'+{r:'Quatro compassos novos a cada vez, em sete passos: da pausa à semicolcheia.',q:'Uma figura anda pelos tempos, em ordem. Só o ritmo ou com melodia.',z:'Os ritmos de todas as séries misturados, com os padrões de dedos numa corda.'}[mAt]+(temSeq?'':' Sequências e Mescla existem no compasso simples e no composto.')+'</p>');
   o.push('<p class="rot">Tipo de compasso</p><div class="pads dois">'+['s','c','m'].map(function(t){
     return '<button class="cel'+(t===S.cTipo?' sel':'')+'" data-ctipo="'+t+'" aria-pressed="'+(t===S.cTipo?'true':'false')+'">'+CMP[t].rot+'</button>';}).join('')+'</div>');
   o.push('<p class="note">'+EXPL[S.cTipo]+'</p>');
@@ -5096,18 +5156,13 @@ function desenhaCmp(EST){
   o.push('<p class="note">'+(MARC[mt.rot]||'Marca-se um gesto por tempo, e os gestos não duram o mesmo: aqui, '+B.map(function(b){return b===6?'longo':'curto';}).join(', ')+'.')+'</p>');
   o.push('<p class="rot">As figuras neste compasso</p><div class="cmpfigs">'+FIGS[S.cTipo].map(function(f){
     return '<div>'+cmpFig(f[0],f[1])+'<span><b>'+f[2]+'</b>'+f[3]+'</span></div>';}).join('')+'</div>');
-  o.push('<p class="rot">Leitura</p><div class="pads dois">'+[['r','Ritmo sorteado'],['q','Sequências']].map(function(m){
-    var sel=(m[0]==='q')===seq;
-    return '<button class="cel'+(sel?' sel':'')+'" data-cmodo="'+m[0]+'" aria-pressed="'+(sel?'true':'false')+'">'+m[1]+'</button>';}).join('')+'</div>');
-  if(S.cModo==='q'&&!seq)o.push('<p class="note">As sequências existem no compasso simples e no composto. No misto, a leitura é a do ritmo sorteado.</p>');
   var CIFRA='<svg class="cmpbar" viewBox="0 0 30 98" width="30" height="98" style="width:30px;height:98px;min-width:0" role="img" aria-label="compasso '+mt.n+' por '+mt.d+'"><text x="15" y="43" font-size="21" font-weight="800" text-anchor="middle" fill="currentColor">'+mt.n+'</text><text x="15" y="65" font-size="21" font-weight="800" text-anchor="middle" fill="currentColor">'+mt.d+'</text></svg>';
   var larg=Math.min(window.innerWidth-64,900), u, n0=0;
   if(seq){
     var SER=CSEQ[S.cTipo], ser=SER[S.cSerie], base=(S.cTipo==='c'?'semínima pontuada':'semínima');
     if(!Q.mescla)o.push('<p class="note">Todos os tempos levam a figura que vale um tempo, a <b>'+base+'</b>. Uma figura de divisão anda por eles: no primeiro compasso está no 1.º tempo, no seguinte no 2.º, até o último. Depois a figura muda e o caminho recomeça. É a lógica dos padrões de dedos, aplicada ao ritmo: todas as posições, em ordem.</p>');
-    o.push('<p class="rot">Série</p><div class="pads grade3">'+SER.map(function(r,i){
-      return '<button class="cel'+(i===S.cSerie?' sel':'')+'" data-cser="'+i+'" aria-pressed="'+(i===S.cSerie?'true':'false')+'">'+(i+1)+'. '+r.rot+'</button>';}).join('')+
-      '<button class="cel'+(Q.mescla?' sel':'')+'" data-cser="'+SER.length+'" aria-pressed="'+(Q.mescla?'true':'false')+'">'+(SER.length+1)+'. Mescla</button></div>');
+    if(!Q.mescla)o.push('<p class="rot">Série</p><div class="pads grade3">'+SER.map(function(r,i){
+      return '<button class="cel'+(i===S.cSerie?' sel':'')+'" data-cser="'+i+'" aria-pressed="'+(i===S.cSerie?'true':'false')+'">'+(i+1)+'. '+r.rot+'</button>';}).join('')+'</div>');
     if(Q.mescla)o.push('<p class="note">A mescla junta tudo: em cada tempo, a página sorteia entre a '+base+' e as figuras de todas as séries. Com melodia, cada linha leva o padrão de dedos seguinte, sempre na mesma corda. «Outra mescla» sorteia de novo.</p>');
     /* leitura melódica: as notas são os padrões de quatro notas da aba Dedos,
        na tonalidade, posição e corda escolhidas; cada figura leva o padrão
@@ -5224,7 +5279,9 @@ function desenhaCmp(EST){
   liga('.cel[data-ctipo]',function(b){S.cTipo=b.getAttribute('data-ctipo');S.cComp=0;CMPQ=null;desenha();});
   liga('.cel[data-ccomp]',function(b){S.cComp=parseInt(b.getAttribute('data-ccomp'),10);CMPQ=null;desenha();});
   liga('.cel[data-cniv]',function(b){S.cNivel=parseInt(b.getAttribute('data-cniv'),10);CMPQ=null;desenha();});
-  liga('.cel[data-cmodo]',function(b){paraTudo();S.cModo=b.getAttribute('data-cmodo');CMPQ=null;desenha();});
+  liga('[data-cmodo]',function(b){paraTudo();var v=b.getAttribute('data-cmodo'), nS=CSEQ[S.cTipo]?CSEQ[S.cTipo].length:0;
+    if(v==='z'){S.cModo='q';S.cSerie=nS;}else if(v==='q'){S.cModo='q';if(S.cSerie==null||S.cSerie>=nS)S.cSerie=0;}else S.cModo='r';
+    CMPQ=null;desenha();});
   /* uma linha curta de pauta não se estica até a largura do quadro */
   Array.prototype.forEach.call(document.querySelectorAll('#conteudo .painel.rola svg'),function(sv){
     var vb=(sv.getAttribute('viewBox')||'').split(' '), w=parseFloat(vb[2]);
@@ -6876,6 +6933,10 @@ function rotSemanasDesde(s){return Math.max(0,Math.round((rotSegunda(new Date())
 function rotNivel(){var v=parseInt(rotLS('cordas-rotina-nivel')||'0',10)||0;S.rotN=Math.max(0,Math.min(3,v));return S.rotN;}
 function rotMudaNivel(n){S.rotN=n;rotLS('cordas-rotina-nivel',String(n));rotLS('cordas-rotina-nivel-desde',rotHoje());}
 function rotPerfil(){try{var v=JSON.parse(rotLS('cordas-rotina-perfil')||'null');if(v&&typeof v==='object'&&v.dias&&v.dias.length===7)return v;}catch(e){}return null;}
+/* o nome do perfil, ao lado da marca */
+function nomeCab(){var el=document.getElementById('nomeU'); if(!el)return;
+  var P=rotPerfil(), n=(P&&P.nome)?String(P.nome).trim():'';
+  el.textContent=n?' · '+n:''; el.title=n;}
 function rotGuardaPerfil(P){rotLS('cordas-rotina-perfil',JSON.stringify(P));}
 function rotInicio(){var P=rotPerfil();if(P&&P.inicio)return P.inicio;var s=rotLS('cordas-rotina-inicio');if(!s){s=rotHoje();rotLS('cordas-rotina-inicio',s);}return s;}
 function rotSemana(){return rotSemanasDesde(rotInicio());}
@@ -6960,12 +7021,45 @@ function rotEditor(R){
     '<p class="rEdTot">Total: <b>'+tot+' min</b></p>'+
     '<div class="rpBot"><button class="b" data-rbsalva="1">Salvar</button>'+(R.cust?'<button class="b sec" data-rbpadrao="1">Voltar ao padrão</button>':'')+'<button class="b sec" data-rbfecha="1">Fechar</button></div></div>';
 }
+var ROT_MAPA=[
+ {nome:'Instrumento',cor:'var(--gi)',cor2:'#FBEADB',abas:[
+  ['tInst','Instrumento','Conheça as partes, as cordas e as posições do seu instrumento.',0],
+  ['tAfi','Afinador','Afine corda por corda antes de tocar.',0]]},
+ {nome:'Técnica',cor:'var(--gt)',cor2:'#E0F0EE',abas:[
+  ['tArco','Arco','Cordas soltas, golpes de arco e cruzamento de cordas.',0],
+  ['tDed','Dedos','Todos os padrões de quatro notas, um por um ou em série.',0],
+  ['tMud','Mudança','Exercícios de mudança de posição.',2]]},
+ {nome:'Música',cor:'var(--gm)',cor2:'#ECE6FA',abas:[
+  ['tEsc','Escalas','Escalas maiores e menores, com ritmos, arcadas e metrônomo.',0],
+  ['tArp','Arpejos','Os arpejos de cada tonalidade.',1],
+  ['tCrom','Cromático','A escala cromática, corda por corda.',2],
+  ['tOit','Oitavas','Escalas de duas, três e quatro oitavas, com dedilhado ajustável.',2],
+  ['tFun','Funções','Tônica, subdominante e dominante: ouça e toque.',2],
+  ['tOrn','Ornamentos','Apojatura, grupeto, mordente e trinado: escrita e execução.',3]]},
+ {nome:'Prática',cor:'var(--gp)',cor2:'#FBE3EF',abas:[
+  ['tExp','Experimentos','Experimentos de ouvido: ouça, compare e descubra.',0],
+  ['tCmp','Compassos','Leia ritmos sorteados, sequências e mesclas, com ou sem melodia.',0],
+  ['tRep','Repertório','Canções brasileiras, em várias tonalidades e posições.',0],
+  ['tInt','Intervalos','Reconheça intervalos, do grau conjunto à oitava.',1]]}];
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-mapa]'); if(!b)return;
+  var a=document.getElementById(b.getAttribute('data-mapa')); if(a){a.click();try{window.scrollTo({top:0,behavior:'smooth'});}catch(x){window.scrollTo(0,0);}}
+});
+document.addEventListener('input',function(e){
+  if(e.target.id!=='rotNivS')return;
+  var n=ROT_NIVEIS[+e.target.value], t=document.getElementById('rotNivTx'), P=rotPerfil();
+  if(n&&t)t.innerHTML='<b>'+n.nome+'</b> · '+n.sub+' · '+(P&&P.min?P.min:n.min)+' min';
+  e.target.setAttribute('aria-valuetext',n?n.nome:'');
+});
+document.addEventListener('change',function(e){
+  if(e.target.id!=='rotNivS')return;
+  var b=document.querySelector('.nivTicks [data-rotn="'+e.target.value+'"]'); if(b&&!b.classList.contains('sel'))b.click();
+});
 function desenhaRot(EST){
   var L=rotNivel(), o=[], hoje=new Date().getDay(), log=rotLog(), fil=S.rotF||'todas', P=rotPerfil();
   var w=rotSemana(), wN=rotSemanasNoNivel();
-  if(!P&&!S.rotPulou&&!S.rpTmp)S.rpTmp={nome:'',dias:[1,1,1,1,1,1,1],min:0,foco:'equil'};
-  if(S.rpTmp){o.push(rotFormPerfil());}
-  else if(P){
+  function perfilHTML(){var o=[];
+  if(P){
     var dEst=ROT_ORD.filter(function(d){return P.dias[d];}).map(function(d){return ROT_DIAS[d][0].slice(0,3).toLowerCase();});
     o.push('<section class="q rperfil"><div class="rpRes"><div><h3>'+(P.nome?'Olá, '+rotEsc(P.nome)+'!':'Seu perfil')+'</h3>'+
       '<p class="note">'+I.nome+' · '+(P.min?P.min+' min':'tempo do nível')+' por dia · '+(dEst.length===7?'todos os dias':dEst.join(', '))+' · objetivo: <b>'+ROT_FOCO[P.foco||'equil'].nome.toLowerCase()+'</b>.</p></div>'+
@@ -6973,24 +7067,48 @@ function desenhaRot(EST){
   }else{
     o.push('<section class="q rperfil"><div class="rpRes"><p class="note">Crie um perfil para a rotina caber nos seus dias e no seu objetivo.</p><button class="b" data-rp="edita">Criar perfil</button></div></section>');
   }
-  o.push('<section class="q"><h3>Nível</h3>'+
-    '<div class="pads rotNiv" role="group" aria-label="Nível">'+ROT_NIVEIS.map(function(n){
-      return '<button class="cel'+(n.k===L?' sel':'')+'" data-rotn="'+n.k+'"><b>'+n.nome+'</b><span>'+n.sub+' · '+(P&&P.min?P.min:n.min)+' min</span></button>';}).join('')+'</div>'+
+  return o.join('');}
+  function nomeT(n){return eKey(n).maior;}
+  if(S.rpTmp)o.push(rotFormPerfil());
+  /* o nível: uma barra fina, no alto da página */
+  o.push('<section class="q nivSec"><div class="nivBarra"><div class="nivCab"><span class="rot">Nível</span><span class="nivTx" id="rotNivTx"><b>'+ROT_NIVEIS[L].nome+'</b> · '+ROT_NIVEIS[L].sub+' · '+(P&&P.min?P.min:ROT_NIVEIS[L].min)+' min</span></div>'+
+    '<input type="range" id="rotNivS" min="0" max="3" step="1" value="'+L+'" aria-label="Nível de estudo" aria-valuetext="'+ROT_NIVEIS[L].nome+'">'+
+    '<div class="nivTicks">'+ROT_NIVEIS.map(function(n){return '<button type="button" class="nvt'+(n.k===L?' sel':'')+'" data-rotn="'+n.k+'">'+n.nome+'</button>';}).join('')+'</div></div>'+
     (wN>=4&&L<3?'<div class="rSobe"><p><b>Você está há '+wN+' semanas no nível '+ROT_NIVEIS[L].nome+'.</b> Se as rotinas já saem com tranquilidade, experimente o próximo nível, de preferência com o seu professor.</p><button class="b" data-rotn="'+(L+1)+'">Subir para '+ROT_NIVEIS[L+1].nome+'</button></div>':'')+
     '</section>');
+  /* hoje, logo abaixo: o estudo do dia */
+  var Rh=rotDia(L,hoje);
+  if(Rh){
+    var Eh=ROT_ENF[Rh.enf], csh=repAcha(Rh.song);
+    o.push('<section class="q"><h3>'+(P&&P.nome?'Olá, '+rotEsc(P.nome)+'! ':'')+'O estudo de hoje</h3>'+
+      '<article class="rcard hoje hojeC" style="--ce:'+Eh[1]+'">'+
+      '<header><span class="rnome">'+ROT_DIAS[hoje][0]+'</span><span class="renf">'+Eh[0]+'</span><span class="rmin">'+Rh.min+' min</span></header>'+
+      '<ol>'+Rh.blocos.map(function(x){return '<li><span class="bmin">'+x.min+'′</span><span><b>'+ROT_ABA[x.aba]+'</b>'+(x.aba==='rep'&&csh?' · '+repEsc(csh.t):'')+'</span></li>';}).join('')+'</ol>'+
+      '<p class="rton">'+nomeT(Rh.ton)+(Rh.enf==='livre'?'':' · '+Rh.bpm+' bpm')+'</p>'+
+      '<div class="rcBot"><button class="b" data-rotgo="'+hoje+'">Começar</button></div></article>'+
+      '<p class="note">A ferramenta leva você de bloco em bloco e conta o tempo. Para mudar os minutos ou a ordem, use <b>Ajustar</b> nas rotinas da semana, mais abaixo.</p></section>');
+  }else{
+    o.push('<section class="q"><h3>'+(P&&P.nome?'Olá, '+rotEsc(P.nome)+'! ':'')+'Hoje é dia de descanso</h3><p class="note">No seu plano não há estudo neste dia. Ouvir música também conta. Se quiser tocar, escolha um estudo no mapa abaixo.</p></section>');
+  }
+  if(!P&&!S.rpTmp)o.push(perfilHTML());
   /* a semana corrente */
   var seg=rotSegunda(new Date()), marcas=[], feitos=0, minS=0, plano=rotPlano();
   for(var i=0;i<7;i++){var d=new Date(seg); d.setDate(seg.getDate()+i); var ch=rotDataDe(d), m=log[ch]||0, dw=d.getDay();
     if(m){feitos++;minS+=m;}
     marcas.push('<span class="rdia'+(m?' feito':'')+(dw===hoje?' hoje':'')+(plano[dw]?'':' folga')+'" title="'+ROT_DIAS[dw][0]+(m?': '+m+' min':(plano[dw]?'':': descanso'))+'">'+ROT_DIAS[dw][0].slice(0,3)+'</span>');}
   var tons=rotTonsSemana(L,w);
-  function nomeT(n){return eKey(n).maior;}
   o.push('<section class="q"><h3>Semana '+(w+1)+' de estudo</h3><div class="rsemana">'+marcas.join('')+'</div>'+
     '<p class="note">'+(feitos?('Você estudou em <b>'+feitos+' dia'+(feitos>1?'s':'')+'</b>, somando <b>'+minS+' minutos</b>.'):'Nenhum dia marcado ainda nesta semana.')+'</p>'+
     '<ul class="rNovid"><li>Tonalidades: <b>'+nomeT(tons[0])+'</b>'+(tons[1]!==tons[0]?' e <b>'+nomeT(tons[1])+'</b>, alternando':'')+'</li>'+
     '<li>Foco do arco: <b>'+ROT_FOCO_ARCO[L][w%4]+'</b></li>'+
     '<li>'+I.nome+' · '+posLista()[rotPosIdx(ROT_NIVEIS[L].pos)].rot.toLowerCase()+' · '+ROT_NIVEIS[L].bpm+' bpm</li></ul>'+
     '<p class="note">Na semana que vem mudam as tonalidades, as canções e o foco do arco.</p></section>');
+  /* o mapa de estudos: tudo o que a ferramenta tem, por área */
+  o.push('<section class="q"><h3>O que você pode estudar</h3><p class="note">Toque num cartão para abrir. Os estudos marcados com um nível entram na sua barra quando você chegar lá; até lá, dá para espiar.</p>'+
+    ROT_MAPA.map(function(G){
+      return '<div class="mapaG" style="--gc:'+G.cor+';--gc2:'+G.cor2+'"><h4>'+G.nome+'</h4><div class="mapaC">'+G.abas.map(function(a){
+        return '<button type="button" class="mcard" data-mapa="'+a[0]+'"><b>'+a[1]+'</b><span>'+a[2]+'</span>'+(a[3]>L?'<i>a partir do '+ROT_NIVEIS[a[3]].nome+'</i>':'')+'</button>';}).join('')+'</div></div>';}).join('')+
+    '</section>');
   var fs=[['todas','Todas']].concat(ROT_CAN.filter(function(k){return plano.indexOf(k)>=0;}).map(function(k){return [k,ROT_ENF[k][0]];}));
   if(fil!=='todas'&&plano.indexOf(fil)<0)fil='todas';
   o.push('<section class="q"><h3>Rotinas da semana · '+ROT_NIVEIS[L].nome+'</h3>'+
@@ -7011,6 +7129,7 @@ function desenhaRot(EST){
       '</article>');
   });
   o.push('<div class="rotGrade">'+(cards.join('')||'<p class="note">Nenhuma rotina com essa ênfase.</p>')+'</div></section>');
+  if(P&&!S.rpTmp)o.push(perfilHTML());
   o.push('<section class="q"><h3>Como usar</h3><ol class="note passos">'+
     '<li>Escolha o nível com o professor. Depois de umas quatro semanas, a ferramenta sugere subir.</li>'+
     '<li>Em <b>Ajustar</b> você muda os minutos, a ordem e os blocos de um dia. A mudança vale para todas as semanas, até você voltar ao padrão.</li>'+
@@ -7018,7 +7137,7 @@ function desenhaRot(EST){
     '<li>Os tempos são sugestões. O que conta é estudar um pouco todos os dias. O perfil e o registro ficam só neste aparelho.</li></ol></section>');
   document.getElementById('conteudo').innerHTML=o.join('');
   var ri=document.getElementById('rpInst'); if(ri)ri.value=IK;
-  document.getElementById('titulo').textContent='Rotina de estudo · '+(P&&P.nome?P.nome+' · ':'')+I.nome+' · '+ROT_NIVEIS[L].nome;
+  document.getElementById('titulo').textContent='Hoje · '+I.nome+' · '+ROT_NIVEIS[L].nome;
 }
 /* ---- o modo guiado ---- */
 var ROTA=null;
@@ -7404,8 +7523,8 @@ carregaAmostras();
 <script>
 /* os quatro grupos de abas */
 (function(){
-  var ID={tInst:'i',tAfi:'i',tArco:'t',tDed:'t',tMud:'t',tEsc:'m',tArp:'m',tCrom:'m',tOit:'m',tOrn:'m',tFun:'m',tExp:'p',tInt:'p',tCmp:'p',tRep:'p',tRot:'p'};
-  var ult={i:'tInst',t:'tArco',m:'tEsc',p:'tRot'};
+  var ID={tInst:'i',tAfi:'i',tArco:'t',tDed:'t',tMud:'t',tEsc:'m',tArp:'m',tCrom:'m',tOit:'m',tOrn:'m',tFun:'m',tExp:'p',tInt:'p',tCmp:'p',tRep:'p',tRot:'h'};
+  var ult={h:'tRot',i:'tInst',t:'tArco',m:'tEsc',p:'tExp'};
   var nav=document.querySelector('.seg.abas'); if(!nav)return;
   var abas=Array.prototype.slice.call(nav.querySelectorAll('button'));
   var grupos=Array.prototype.slice.call(document.querySelectorAll('#grupos button'));
@@ -7457,7 +7576,7 @@ carregaAmostras();
     {n:2,nome:'Aquecer',aba:'tArco',g:'t',tx:'Arco e dedos, devagar: som cheio, mão leve. Poucos minutos bastam.'},
     {n:3,nome:'Estudar',aba:'tEsc',g:'m',tx:'Uma tonalidade por vez. Ouça, toque junto e só depois aumente a velocidade.'},
     {n:4,nome:'Tocar',aba:'tRep',g:'p',tx:'Toque uma canção inteira, do começo ao fim, como se fosse para alguém ouvir.'},
-    {n:5,nome:'Avaliar',aba:'tRot',g:'p',tx:'Marque o que fez. O que saiu bem? O que vale repetir amanhã?'}];
+    {n:5,nome:'Avaliar',aba:'tRot',g:'h',tx:'Marque o que fez. O que saiu bem? O que vale repetir amanhã?'}];
   /* em que etapa fica cada aba */
   var ETAPA_DA={tAfi:0,tArco:1,tDed:1,tMud:1,tEsc:2,tArp:2,tCrom:2,tOit:2,tOrn:2,tFun:2,tRep:3,tExp:3,tInt:3,tCmp:3,tRot:4};
   var DICA_NIV={
@@ -7494,10 +7613,10 @@ carregaAmostras();
         (P?'<button type="button" class="pseg" data-aba="'+P.aba+'">Etapa '+P.n+': '+P.nome+' →</button>':'');
     } else {passo.hidden=true;passo.innerHTML='';return;}
     h+='<button type="button" class="pfe" aria-label="Esconder as orientações">×</button>';
-    passo.innerHTML=h; passo.hidden=false;
+    passo.innerHTML=h; passo.hidden=false; passo.classList.remove('aberto');
   }
   passo.addEventListener('click',function(e){
-    var b=e.target.closest?e.target.closest('button'):null; if(!b)return;
+    var b=e.target.closest?e.target.closest('button'):null; if(!b){passo.classList.toggle('aberto');return;}
     if(b.classList.contains('pfe')){grava(K_DICAS,'0');if(cxDicas)cxDicas.checked=false;mostraPasso();return;}
     if(b.getAttribute('data-guia')){abre(gNiv);return;}
     var a=b.getAttribute('data-aba'); if(a)vaiAba(a);
