@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "Se usar o Autônomos em pesquisa, ensino ou material didático, cite-o assim."
+title: "Autônomos: estudo livre de cordas friccionadas"
+type: software
+authors:
+  - family-names: "Gomes da Silva"
+    given-names: "Reuel"
+    affiliation: "Instituto Federal de Sergipe (IFS) – Mestrado Profissional em Educação Profissional e Tecnológica (ProfEPT)"
+version: "1.0.0"
+date-released: "2026-12-10"
+license: MIT
+repository-code: "https://github.com/gomesreuel/autonomos"
+url: "https://gomesreuel.github.io/autonomos/"
+abstract: >-
+  Ferramenta web livre e gratuita, em português, para o estudo autônomo de
+  viola, violino, violoncelo e contrabaixo: posições, escalas e arpejos de 1 a
+  4 oitavas com digitação, rotinas de estudo semanais, afinador e repertório
+  folclórico brasileiro. Funciona no celular e sem internet (PWA). Código sob
+  licença MIT; textos e materiais didáticos sob CC BY-SA 4.0.
+keywords:
+  - cordas friccionadas
+  - viola de arco
+  - violino
+  - violoncelo
+  - contrabaixo
+  - educação musical
+  - produto educacional
+  - ProfEPT
