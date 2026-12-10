@@ -582,6 +582,25 @@ body.estreito .oitMapa{max-width:none!important}
 .oed .rot{margin:0 6px 0 0}
 .oed .cel{min-width:44px;padding:8px 10px}
 .oed .cel:disabled{opacity:.35}
+
+/* ===== afinador ===== */
+.afiPainel{max-width:460px;margin:6px auto 14px;text-align:center;padding:12px 14px 14px;border-radius:18px;background:var(--card);border:2px solid var(--line);transition:border-color .2s,background .2s}
+.afiPainel.ok{border-color:#2f6b3a;background:#eef6ee}
+.afiPainel.perto{border-color:#E0A526}
+.afiPainel.longe{border-color:var(--line)}
+.afiMostrador{width:100%;max-width:380px;min-width:0!important;height:auto;display:block;margin:0 auto}
+.afiNota{margin:4px 0 0;font-size:clamp(26px,6vw,36px);font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.afiCents{margin:2px 0 0;font-size:17px;font-weight:700;color:var(--body)}
+.afiPainel.ok .afiCents{color:#2f6b3a}
+.afiHz{margin:2px 0 0;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-height:1.2em}
+.afiCordas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 14px}
+.afiCorda{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;border:2px solid var(--line);background:var(--card);font:inherit;cursor:pointer;color:var(--ink)}
+.afiCorda b{font-size:18px;color:var(--cc)}
+.afiCorda span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.afiCorda.viva{border-color:var(--cc);box-shadow:0 0 0 3px color-mix(in srgb,var(--cc) 22%,transparent)}
+.afiCorda.sel{background:var(--cc);border-color:var(--cc)}
+.afiCorda.sel b,.afiCorda.sel span{color:#fff}
+@media (max-width:420px){.afiCordas{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -600,6 +619,7 @@ body.estreito .oitMapa{max-width:none!important}
 <div class="topo" id="topo">
 <nav class="seg abas" role="group" aria-label="O que mostrar">
 <button id="tInst" aria-pressed="false">Instrumento</button>
+<button id="tAfi" aria-pressed="false">Afinador</button>
 <button id="tArco" aria-pressed="false">Arco</button>
 <button id="tDed" aria-pressed="false">Dedos</button>
 <button id="tMud" aria-pressed="false">Mudança</button>
@@ -846,10 +866,31 @@ function garanteCtx(){
 }
 function audio(){
   var c=garanteCtx(); if(!c)return null;
-  if(c.state==='suspended')c.resume();
+  if(c.state!=='running'){try{c.resume();}catch(e){}}
   if(MOTOR==='waf')decodificaWAF();
   return c;
 }
+/* no celular, o som só nasce de um toque: no primeiro toque em qualquer
+   lugar a página acorda o áudio. No iPhone, pede também o modo de
+   reprodução, para que a chave de silêncio não cale a ferramenta, e toca um
+   instante de silêncio, que é o que o Safari exige para liberar o som. */
+var SOM_LIVRE=false;
+function liberaSom(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+  var c=garanteCtx(); if(!c)return;
+  try{if(c.state!=='running')c.resume();}catch(e){}
+  if(SOM_LIVRE)return;
+  try{
+    var b=c.createBuffer(1,1,22050), src=c.createBufferSource(); src.buffer=b; src.connect(c.destination); src.start(0);
+    var el=document.createElement('audio');
+    el.setAttribute('playsinline','');el.setAttribute('x-webkit-airplay','deny');el.preload='auto';el.loop=false;
+    el.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+    var p=el.play(); if(p&&p.catch)p.catch(function(){});
+  }catch(e){}
+  SOM_LIVRE=true;
+}
+['pointerdown','touchend','keydown','click'].forEach(function(ev){document.addEventListener(ev,liberaSom,{capture:true,passive:true});});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&ctx&&ctx.state!=='running'){try{ctx.resume();}catch(e){}}});
 function marcaSom(estado){
   var el=document.getElementById('somEstado'); if(!el)return;
   if(estado==='amostras'){el.hidden=true;}
@@ -867,9 +908,11 @@ function tentaSmplr(inst,g){
     if(cacheSMP[inst.sf]){SMP=cacheSMP[inst.sf];ok();return;}
     var t=setTimeout(nao,11000);
     try{
-      import('https://unpkg.com/smplr/dist/index.mjs').then(function(m){
+      /* versão fixa da biblioteca, e as amostras em mp3: o formato que todo
+         celular decodifica (o ogg falha em parte dos aparelhos) */
+      import('https://unpkg.com/smplr@1.3.0/dist/index.mjs').then(function(m){
         if(g!==geracao){clearTimeout(t);nao();return;}
-        var s=new m.Soundfont(c,{instrument:inst.sf});
+        var s=new m.Soundfont(c,{instrument:inst.sf,instrumentUrl:'https://gleitz.github.io/midi-js-soundfonts/MusyngKite/'+inst.sf+'-mp3.js'});
         s.load.then(function(){clearTimeout(t);
           if(g!==geracao){nao();return;}
           cacheSMP[inst.sf]=s;SMP=s;ok();}).catch(function(){clearTimeout(t);nao();});
@@ -1616,7 +1659,7 @@ function desenha(){
   var EST=estreitoQ();
   document.body.classList.toggle('estreito',EST);
   var alvo=document.getElementById('conteudo'),out=[];GUARDA={};MELSOBE=null;
-  var wa=document.getElementById('wrapArc'); if(wa)wa.hidden=(S.tipo==='arco'||S.tipo==='ded'||S.tipo==='orn'||S.tipo==='fun'||S.tipo==='inst'||S.tipo==='exp'||S.tipo==='rep'||S.tipo==='int'||S.tipo==='rot'||S.tipo==='cmp'||S.tipo==='oit');
+  var wa=document.getElementById('wrapArc'); if(wa)wa.hidden=(S.tipo==='arco'||S.tipo==='ded'||S.tipo==='orn'||S.tipo==='fun'||S.tipo==='inst'||S.tipo==='exp'||S.tipo==='rep'||S.tipo==='int'||S.tipo==='rot'||S.tipo==='cmp'||S.tipo==='oit'||S.tipo==='afi');
   if(S.tipo==='oit'){
     document.getElementById('selTon').disabled=false;document.getElementById('selPos').disabled=true;
     desenhaOit(EST);
@@ -1657,6 +1700,14 @@ function desenha(){
     document.getElementById('selTon').disabled=false;document.getElementById('selPos').disabled=false;
     POS=posLista(); if(S.pos>=POS.length)S.pos=0;
     desenhaExp(EST);
+    document.getElementById('leg').innerHTML=ESTR.map(function(S2){return '<span><i style="background:'+SC[S2[0]]+'"></i>'+S2[0]+'</span>';}).join('');
+    document.getElementById('h1').textContent=subLinha();
+    return;
+  }
+  if(S.tipo!=='afi'&&typeof afiPara==='function'&&AFI.on)afiPara();
+  if(S.tipo==='afi'){
+    document.getElementById('selTon').disabled=true;document.getElementById('selPos').disabled=true;
+    desenhaAfi(EST);
     document.getElementById('leg').innerHTML=ESTR.map(function(S2){return '<span><i style="background:'+SC[S2[0]]+'"></i>'+S2[0]+'</span>';}).join('');
     document.getElementById('h1').textContent=subLinha();
     return;
@@ -6698,6 +6749,151 @@ document.addEventListener('click',function(e){
     rotGuardaPerfil(P2);S.rotEd=null;S.rotEdB=null;desenha();avisa('Rotina do dia salva.');return;}
 });
 
+/* ---- afinador ----
+   Ouve o instrumento pelo microfone e diz a nota e quanto ela está acima ou
+   abaixo, em cents (centésimos de semitom). A altura é achada pelo método YIN
+   (de Cheveigné e Kawahara, 2002): procura o atraso em que o som mais se
+   parece consigo mesmo, o que acerta a fundamental mesmo quando os
+   harmônicos são fortes, como nas cordas graves. Também toca a corda solta de
+   referência, para quem quer afinar de ouvido. */
+var AFI={on:false,stream:null,an:null,buf:null,raf:null,ult:0,hist:[],alvo:null};
+function afiLa(){var v=S.afiLa||440;return v;}
+function afiFreq(midi){return afiLa()*Math.pow(2,(midi-69)/12);}
+function afiCordas(){
+  /* da mais grave para a mais aguda */
+  return ESTR.slice().sort(function(a,b){return EOMI[a[0]]-EOMI[b[0]];}).map(function(s){return {nm:s[0],midi:EOMI[s[0]]};});
+}
+function afiNomeMidi(m){
+  var pc=((m%12)+12)%12, r=CSH[pc], oit=Math.floor(m/12)-1+(I.oit8||0);
+  return eCap(eNome(r[0],r[1]))+oit;
+}
+/* YIN: a diferença do sinal com ele mesmo deslocado, normalizada; o primeiro
+   vale abaixo do limiar é o período */
+function afiYin(x,sr,fmin,fmax){
+  var W=Math.min(2048,Math.floor(x.length/2)), tmin=Math.max(2,Math.floor(sr/fmax)), tmax=Math.min(Math.floor(sr/fmin),x.length-W-1);
+  if(tmax<=tmin)return null;
+  var d=new Float32Array(tmax+1), t, j, soma=0, cm;
+  for(t=1;t<=tmax;t++){var s=0;for(j=0;j<W;j++){var df=x[j]-x[j+t];s+=df*df;}d[t]=s;}
+  var cmnd=new Float32Array(tmax+1); cmnd[0]=1;
+  for(t=1;t<=tmax;t++){soma+=d[t];cmnd[t]=soma?d[t]*t/soma:1;}
+  var tau=-1;
+  for(t=tmin;t<=tmax;t++){
+    if(cmnd[t]<0.15){while(t+1<=tmax&&cmnd[t+1]<cmnd[t])t++;tau=t;break;}
+  }
+  if(tau<0){cm=1;for(t=tmin;t<=tmax;t++)if(cmnd[t]<cm){cm=cmnd[t];tau=t;} if(cm>0.35)return null;}
+  /* interpolação parabólica em torno do vale */
+  var a=cmnd[tau-1]||cmnd[tau], b=cmnd[tau], c=cmnd[tau+1]||cmnd[tau], den=a-2*b+c, tt=tau;
+  if(den)tt=tau+0.5*(a-c)/den;
+  return {f:sr/tt,q:1-b};
+}
+function afiLiga(){
+  var c=audio(); if(!c){avisa('Este navegador não dá acesso ao áudio.');return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){afiMsg('Este navegador não deixa a página usar o microfone. Use a referência de cada corda, abaixo, para afinar de ouvido.');return;}
+  afiMsg('Pedindo o microfone…');
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(st){
+    if(S.tipo!=='afi'){st.getTracks().forEach(function(t){t.stop();});return;}
+    AFI.stream=st;
+    var src=c.createMediaStreamSource(st), an=c.createAnalyser();
+    an.fftSize=(IK==='contrabaixo')?8192:4096;
+    src.connect(an);
+    AFI.an=an; AFI.buf=new Float32Array(an.fftSize); AFI.on=true; AFI.hist=[];
+    afiMsg('Toque uma corda solta, com o arco, e segure o som.');
+    afiBotao();
+    afiLaco();
+  }).catch(function(e){
+    afiMsg((e&&e.name==='NotAllowedError')?'O microfone não foi liberado. Para usar o afinador, permita o microfone para esta página nas configurações do navegador. Enquanto isso, a referência de cada corda, abaixo, serve para afinar de ouvido.':'Não foi possível abrir o microfone aqui. Se você está vendo a ferramenta dentro de outro aplicativo, abra o site no navegador. A referência de cada corda, abaixo, funciona sempre.');
+    afiBotao();
+  });
+}
+function afiPara(){
+  if(AFI.raf)cancelAnimationFrame(AFI.raf); AFI.raf=null;
+  if(AFI.stream)AFI.stream.getTracks().forEach(function(t){t.stop();});
+  AFI.stream=null; AFI.an=null; AFI.on=false;
+}
+function afiMsg(t){var el=document.getElementById('afiMsg'); if(el)el.textContent=t;}
+function afiBotao(){var b=document.getElementById('afiLiga'); if(b){b.textContent=AFI.on?'Desligar o microfone':'Ligar o microfone';b.classList.toggle('sec',AFI.on);}}
+function afiLaco(){
+  if(!AFI.on||!AFI.an)return;
+  AFI.raf=requestAnimationFrame(afiLaco);
+  var agora=performance.now(); if(agora-AFI.ult<70)return; AFI.ult=agora;
+  var x=AFI.buf; AFI.an.getFloatTimeDomainData(x);
+  var rms=0,i; for(i=0;i<x.length;i+=4)rms+=x[i]*x[i]; rms=Math.sqrt(rms/(x.length/4));
+  var cs=afiCordas(), fmin=afiFreq(cs[0].midi)*0.8, fmax=Math.min(2200,afiFreq(cs[cs.length-1].midi+24));
+  if(rms<0.008){afiMostra(null);return;}
+  var r=afiYin(x,AFI.an.context.sampleRate,fmin,fmax);
+  if(!r||r.q<0.6){afiMostra(null);return;}
+  AFI.hist.push(r.f); if(AFI.hist.length>5)AFI.hist.shift();
+  var o=AFI.hist.slice().sort(function(a,b){return a-b;}), f=o[Math.floor(o.length/2)];
+  afiMostra(f);
+}
+function afiMostra(f){
+  var nEl=document.getElementById('afiNota'), cEl=document.getElementById('afiCents'), hEl=document.getElementById('afiHz'), ag=document.getElementById('afiAg');
+  if(!nEl)return;
+  var cs=afiCordas();
+  if(f==null){
+    if(ag){ag.setAttribute('transform','rotate(0 160 150)');ag.style.opacity='.25';}
+    document.getElementById('afiPainel').className='afiPainel';
+    return;
+  }
+  var m=69+12*Math.log2(f/afiLa());
+  /* o alvo: a corda escolhida ou, sem escolha, a corda solta mais perto; longe de toda corda, a nota mais perto */
+  var alvo=null, melhor=99;
+  if(AFI.alvo!=null)alvo=AFI.alvo;
+  else cs.forEach(function(c){var d=Math.abs(m-c.midi);if(d<melhor){melhor=d;alvo=c.midi;}});
+  if(AFI.alvo==null&&melhor>1.5)alvo=Math.round(m);
+  var cents=Math.round((m-alvo)*100);
+  var nome=afiNomeMidi(alvo), corda=null; cs.forEach(function(c){if(c.midi===alvo)corda=c.nm;});
+  nEl.textContent=nome+(corda?' · corda '+corda:'');
+  hEl.textContent=f.toFixed(1)+' Hz'+(Math.abs(cents)>60?' · longe desta nota':'');
+  var cl=Math.max(-50,Math.min(50,cents));
+  cEl.textContent=(Math.abs(cents)<=4?'Afinada':(cents>0?'Alta · ':'Baixa · ')+(cents>0?'+':'')+cents+' cents');
+  if(ag){ag.setAttribute('transform','rotate('+(cl*1.1)+' 160 150)');ag.style.opacity='1';}
+  document.getElementById('afiPainel').className='afiPainel '+(Math.abs(cents)<=4?'ok':(Math.abs(cents)<=15?'perto':'longe'));
+  Array.prototype.forEach.call(document.querySelectorAll('.afiCorda'),function(b){b.classList.toggle('viva',parseInt(b.getAttribute('data-afim'),10)===alvo);});
+}
+function afiRef(midi){
+  var c=audio(); if(!c)return;
+  if(afiLa()===440)toca(midi,2.6);
+  else tocaOsc(c,midi+12*Math.log2(afiLa()/440),2.6);
+}
+function desenhaAfi(EST){
+  var cs=afiCordas(), o=[];
+  document.getElementById('titulo').textContent='Afinador · '+I.nome;
+  o.push('<section class="q afi"><h3>Afinador</h3>');
+  o.push('<div class="afiPainel" id="afiPainel">'+
+    '<svg viewBox="0 0 320 175" class="afiMostrador" role="img" aria-label="Ponteiro do afinador: à esquerda, baixa; no centro, afinada; à direita, alta">'+
+    '<path d="M30 150 A130 130 0 0 1 290 150" fill="none" stroke="var(--line)" stroke-width="14" stroke-linecap="round"/>'+
+    '<path d="M147.5 20.6 A130 130 0 0 1 172.5 20.6" fill="none" stroke="#2f6b3a" stroke-width="14"/>'+
+    [-50,-25,0,25,50].map(function(v){var a=(v*1.1-90)*Math.PI/180, x1=160+112*Math.cos(a), y1=150+112*Math.sin(a), x2=160+100*Math.cos(a), y2=150+100*Math.sin(a), xt=160+88*Math.cos(a), yt=150+88*Math.sin(a);
+      return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#8b8276" stroke-width="2"/><text x="'+xt+'" y="'+(yt+4)+'" font-size="11" text-anchor="middle" fill="#8b8276">'+(v>0?'+':'')+v+'</text>';}).join('')+
+    '<g id="afiAg" transform="rotate(0 160 150)" style="opacity:.25;transition:transform .12s linear"><line x1="160" y1="150" x2="160" y2="34" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><circle cx="160" cy="150" r="9" fill="var(--ink)"/></g>'+
+    '<text x="34" y="172" font-size="12" fill="#6B6257">baixa</text><text x="286" y="172" font-size="12" text-anchor="end" fill="#6B6257">alta</text></svg>'+
+    '<p class="afiNota" id="afiNota">—</p><p class="afiCents" id="afiCents">Ligue o microfone e toque uma corda solta</p><p class="afiHz" id="afiHz"></p></div>');
+  o.push('<div class="barra"><button class="b'+(AFI.on?' sec':'')+'" id="afiLiga">'+(AFI.on?'Desligar o microfone':'Ligar o microfone')+'</button><span class="cont" id="afiMsg">O som fica no aparelho: nada é gravado nem enviado.</span></div>');
+  o.push('<p class="rot">As cordas soltas</p><p class="note">Toque numa corda para ouvir a referência e para o afinador comparar só com ela. Toque de novo para voltar à escolha automática.</p>');
+  o.push('<div class="afiCordas">'+cs.map(function(c){
+    var sel=(AFI.alvo===c.midi);
+    return '<button class="afiCorda'+(sel?' sel':'')+'" data-afim="'+c.midi+'" style="--cc:'+SC[c.nm]+'" aria-pressed="'+sel+'"><b>'+c.nm+'</b><span>'+afiNomeMidi(c.midi)+' · '+afiFreq(c.midi).toFixed(1)+' Hz</span></button>';}).join('')+'</div>');
+  o.push('<p class="rot">O Lá de referência</p><div class="pads dois afiLa">'+[440,441,442,443].map(function(v){
+    return '<button class="cel'+(afiLa()===v?' sel':'')+'" data-afila="'+v+'" aria-pressed="'+(afiLa()===v)+'">Lá = '+v+' Hz</button>';}).join('')+'</div>');
+  o.push('<p class="note">440 Hz é o padrão internacional; muitas orquestras afinam um pouco acima, em 442. Pergunte ao seu professor ou ao spalla qual usar.</p>');
+  o.push('<p class="rot">Como afinar</p><ol class="note passos">'+
+    '<li>Comece pela corda Lá, que é a referência do grupo. Toque com o arco, num som firme e longo, no meio do arco.</li>'+
+    '<li>O ponteiro à esquerda diz que a corda está baixa: aperte a cravelha ou o microafinador aos poucos. À direita, está alta: afrouxe. No verde, está afinada.</li>'+
+    (IK==='contrabaixo'?'<li>No contrabaixo as cordas são afinadas em quartas. Confira de ouvido com os harmônicos: o harmônico do meio de uma corda e o do terço da vizinha devem soar juntos, sem batimento.</li><li>O contrabaixo soa uma oitava abaixo do que se escreve; o afinador mostra a nota como se escreve, que é como o resto da ferramenta.</li>':
+    '<li>Depois de cada corda no afinador, confira de ouvido tocando duas cordas vizinhas juntas: a quinta justa soa limpa, sem o tremor do batimento.</li>')+
+    '<li>Use os microafinadores para os ajustes pequenos e as cravelhas só quando a corda estiver muito longe. Nunca force: corda esticada demais pode arrebentar.</li></ol></section>');
+  document.getElementById('conteudo').innerHTML=o.join('');
+  var b=document.getElementById('afiLiga'); if(b)b.addEventListener('click',function(){if(AFI.on){afiPara();afiBotao();afiMsg('Microfone desligado.');afiMostra(null);}else afiLiga();});
+  Array.prototype.forEach.call(document.querySelectorAll('.afiCorda'),function(el){el.addEventListener('click',function(){
+    var m=parseInt(el.getAttribute('data-afim'),10); AFI.alvo=(AFI.alvo===m)?null:m; afiRef(m);
+    Array.prototype.forEach.call(document.querySelectorAll('.afiCorda'),function(x){var s=(parseInt(x.getAttribute('data-afim'),10)===AFI.alvo);x.classList.toggle('sel',s);x.setAttribute('aria-pressed',String(s));});});});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-afila]'),function(el){el.addEventListener('click',function(){
+    S.afiLa=parseInt(el.getAttribute('data-afila'),10); try{localStorage.setItem('cordas-afinador-la',String(S.afiLa));}catch(e){}
+    desenha();});});
+}
+try{var _la=parseInt(localStorage.getItem('cordas-afinador-la')||'440',10);S.afiLa=(_la>=430&&_la<=446)?_la:440;}catch(e){S.afiLa=440;}
+
 /* ---- controles ---- */
 var sI=document.getElementById('selInst'),sT=document.getElementById('selTon'),sP=document.getElementById('selPos');
 Object.keys(INSTR).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=INSTR[k].nome;sI.appendChild(o);});
@@ -6735,6 +6931,7 @@ function modo(t){S.tipo=t;
   document.getElementById('tOrn').setAttribute('aria-pressed',t==='orn');
   document.getElementById('tFun').setAttribute('aria-pressed',t==='fun');
   document.getElementById('tInst').setAttribute('aria-pressed',t==='inst');
+  document.getElementById('tAfi').setAttribute('aria-pressed',t==='afi');
   document.getElementById('tExp').setAttribute('aria-pressed',t==='exp');
   document.getElementById('tRep').setAttribute('aria-pressed',t==='rep');
   document.getElementById('tInt').setAttribute('aria-pressed',t==='int');
@@ -6755,6 +6952,7 @@ document.getElementById('tDed').addEventListener('click',function(){modo('ded');
 document.getElementById('tOrn').addEventListener('click',function(){modo('orn');});
 document.getElementById('tFun').addEventListener('click',function(){modo('fun');});
 document.getElementById('tInst').addEventListener('click',function(){modo('inst');});
+document.getElementById('tAfi').addEventListener('click',function(){modo('afi');});
 document.getElementById('tExp').addEventListener('click',function(){modo('exp');});
 document.getElementById('tRep').addEventListener('click',function(){modo('rep');});
 var sA=document.getElementById('selArc');
@@ -6821,7 +7019,7 @@ carregaAmostras();
 <script>
 /* os quatro grupos de abas */
 (function(){
-  var ID={tInst:'i',tArco:'t',tDed:'t',tMud:'t',tEsc:'m',tArp:'m',tCrom:'m',tOit:'m',tOrn:'m',tFun:'m',tExp:'p',tInt:'p',tCmp:'p',tRep:'p',tRot:'p'};
+  var ID={tInst:'i',tAfi:'i',tArco:'t',tDed:'t',tMud:'t',tEsc:'m',tArp:'m',tCrom:'m',tOit:'m',tOrn:'m',tFun:'m',tExp:'p',tInt:'p',tCmp:'p',tRep:'p',tRot:'p'};
   var ult={i:'tInst',t:'tArco',m:'tEsc',p:'tRot'};
   var nav=document.querySelector('.seg.abas'); if(!nav)return;
   var abas=Array.prototype.slice.call(nav.querySelectorAll('button'));
@@ -6831,7 +7029,7 @@ carregaAmostras();
     document.body.setAttribute('data-g',g);
     abas.forEach(function(b){b.hidden=(ID[b.id]!==g);});
     grupos.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-g')===g?'true':'false');});
-    nav.classList.toggle('uma',g==='i');
+    nav.classList.toggle('uma',abas.filter(function(b){return !b.hidden;}).length<2);
   }
   function sincroniza(){var id=ativa(), g=ID[id]||'m'; ult[g]=id; mostra(g);}
   grupos.forEach(function(b){b.addEventListener('click',function(){
