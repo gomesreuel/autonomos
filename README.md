@@ -2,6 +2,8 @@
 
 ![Autônomos](marca/autonomos-assinatura.svg)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25051736.svg)](https://doi.org/10.5281/zenodo.25051736)
+
 Ferramenta **livre e gratuita** de estudo de **viola, violino, violoncelo e contrabaixo**, para todos os estudantes de cordas friccionadas do Brasil: no conservatório, na escola, no projeto social, na orquestra jovem ou em casa.
 
 Funciona no navegador do computador e do celular, e pode ser **instalada no celular** para abrir sem internet.
