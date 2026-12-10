@@ -601,6 +601,51 @@ body.estreito .oitMapa{max-width:none!important}
 .afiCorda.sel{background:var(--cc);border-color:var(--cc)}
 .afiCorda.sel b,.afiCorda.sel span{color:#fff}
 @media (max-width:420px){.afiCordas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- guia: boas-vindas, roteiro e orientação de cada grupo ---- */
+.btGuia{margin-left:auto;align-self:center;display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:800;font-size:14px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:7px 14px 7px 10px;cursor:pointer;min-height:40px;white-space:nowrap}
+.btGuia:hover{border-color:var(--accent);color:var(--accent)}
+.btGuia svg{width:20px;height:20px;min-width:0!important;flex:none}
+.passo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px;padding:10px 12px 10px 14px;border-radius:14px;background:var(--accent2,#ECE6FA);color:var(--ink);font-size:14.5px;line-height:1.45;border-left:5px solid var(--accent)}
+.passo[hidden]{display:none}
+.passo .pn{font-weight:800;color:var(--accent);white-space:nowrap}
+.passo .ptx{flex:1 1 260px;min-width:0}
+.passo .pseg{font:inherit;font-weight:800;font-size:14px;color:#fff;background:var(--accent);border:none;border-radius:999px;padding:7px 14px;cursor:pointer;min-height:38px;white-space:nowrap}
+.passo .pfe{font:inherit;font-size:20px;line-height:1;color:var(--body);background:transparent;border:none;cursor:pointer;padding:4px 6px;min-height:38px}
+.guiaFundo{position:fixed;inset:0;z-index:100;background:rgba(23,48,47,.55);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.guiaFundo[hidden]{display:none}
+.guia{width:100%;max-width:720px;background:var(--card);border-radius:22px;box-shadow:0 18px 50px rgba(20,48,46,.3);padding:22px 22px 18px;color:var(--body);margin:auto 0}
+.guia h2{font-size:24px;line-height:1.2;color:var(--ink);margin:0 0 6px;font-weight:800}
+.guia h3{font-size:16px;color:var(--ink);margin:18px 0 8px;font-weight:800}
+.guia p{margin:0 0 8px}
+.guia .gTopo{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.guia .gTopo svg{width:48px;height:48px;min-width:0!important;flex:none}
+.guia .gX{margin-left:auto;align-self:flex-start;font:inherit;font-size:26px;line-height:1;color:var(--body);background:transparent;border:none;cursor:pointer;padding:2px 8px;min-height:40px}
+.gInst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gInst button{font:inherit;font-weight:800;font-size:14.5px;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:10px 6px;cursor:pointer;min-height:46px}
+.gInst button[aria-pressed="true"]{border-color:var(--gi);background:#FBEADB;color:var(--gi)}
+.gPassos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gPassos li{margin:0}
+.gPassos button{width:100%;height:100%;text-align:left;font:inherit;color:var(--ink);background:var(--gc2);border:2px solid transparent;border-radius:16px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.gPassos button:hover{border-color:var(--gc)}
+.gPassos .gn{font-weight:800;color:var(--gc);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.gPassos .gt{font-weight:800;font-size:17px}
+.gPassos .gd{font-size:14px;color:var(--body);line-height:1.45}
+.gPassos [data-g="i"]{--gc:var(--gi);--gc2:#FBEADB}.gPassos [data-g="t"]{--gc:var(--gt);--gc2:#E0F0EE}.gPassos [data-g="m"]{--gc:var(--gm);--gc2:#ECE6FA}.gPassos [data-g="p"]{--gc:var(--gp);--gc2:#FBE3EF}
+.gDicas{margin:0;padding-left:20px;font-size:14.5px;line-height:1.5}
+.gDicas li{margin:0 0 5px}
+.gPe{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.gPe label{font-size:14px;display:flex;align-items:center;gap:7px}
+.gPe .gOk{font:inherit;font-weight:800;font-size:15.5px;color:#fff;background:var(--gi);border:none;border-radius:999px;padding:11px 20px;cursor:pointer;min-height:46px}
+@media (max-width:720px){
+ .btGuia{padding:6px 10px;font-size:13px;min-height:36px}
+ .btGuia .gtx{display:none}
+ .guiaFundo{padding:0;align-items:stretch}
+ .guia{border-radius:0;min-height:100%;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+ .guia h2{font-size:21px}
+ .gInst{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gPassos{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -609,6 +654,7 @@ body.estreito .oitMapa{max-width:none!important}
 <p class="meta">Livre e gratuito · para estudantes de cordas de todo o Brasil</p>
 <div class="marca"><svg class="marcaA" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><mask id="mkArco" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><path d="M8 41.5 Q33 36.2 59 37.2" fill="none" stroke="#000" stroke-width="10" stroke-linecap="round"/><path d="M8.2 41.6 L14 40.5" stroke="#000" stroke-width="12.5" stroke-linecap="round"/></mask></defs><g mask="url(#mkArco)" stroke-width="5.2" stroke-linecap="round"><line class="ci" x1="29.6" y1="7" x2="12" y2="58"/><line class="ct" x1="31.2" y1="7" x2="25.33" y2="58"/><line class="cm" x1="32.8" y1="7" x2="38.67" y2="58"/><line class="cp" x1="34.4" y1="7" x2="52" y2="58"/></g><path class="arco" d="M8 41.5 Q33 36.2 59 37.2" fill="none" stroke-width="4.4" stroke-linecap="round"/><path class="arco" d="M8.2 41.6 L14 40.5" stroke-width="7.5" stroke-linecap="round"/></svg><h1><span class="nome">Autônomos</span><span class="lema">Estudo livre de cordas friccionadas</span></h1></div>
 <p class="sub" id="h1">Do arco e da ação dos dedos às escalas, aos arpejos e ao cromático, nas posições de cada instrumento. Toque em qualquer ponto para ouvir a nota.</p>
+<button type="button" class="btGuia" id="btGuia" aria-haspopup="dialog" aria-controls="guiaFundo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.3a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.5-2.7 4"/><circle cx="12" cy="17.4" r=".6" fill="currentColor"/></svg><span class="gtx">Guia</span></button>
 </header>
 <nav class="grupos" id="grupos" aria-label="Áreas de estudo">
 <button data-g="i" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3l6 6"/><path d="M18 6l-5 5"/><circle cx="9" cy="15" r="6"/><circle cx="9" cy="15" r="1.5"/></svg><span>Instrumento</span></button>
@@ -647,6 +693,7 @@ body.estreito .oitMapa{max-width:none!important}
 </div>
 </div>
 
+<div class="passo" id="passo" role="note" hidden></div>
 <p class="somlinha" id="somEstado">Preparando o som…</p>
 <h2 id="titulo"></h2>
 <div class="leg" id="leg"></div>
@@ -655,6 +702,30 @@ body.estreito .oitMapa{max-width:none!important}
 <p class="aviso" id="aviso" hidden></p>
 
 <div class="rotBar" id="rotBar" hidden role="region" aria-label="Rotina em andamento"></div>
+<div class="guiaFundo" id="guiaFundo" hidden>
+<section class="guia" role="dialog" aria-modal="true" aria-labelledby="guiaTit">
+<div class="gTopo"><svg class="marcaA gMarca" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><mask id="mkArcoG" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><path d="M8 41.5 Q33 36.2 59 37.2" fill="none" stroke="#000" stroke-width="10" stroke-linecap="round"/><path d="M8.2 41.6 L14 40.5" stroke="#000" stroke-width="12.5" stroke-linecap="round"/></mask></defs><g mask="url(#mkArcoG)" stroke-width="5.2" stroke-linecap="round"><line class="ci" x1="29.6" y1="7" x2="12" y2="58"/><line class="ct" x1="31.2" y1="7" x2="25.33" y2="58"/><line class="cm" x1="32.8" y1="7" x2="38.67" y2="58"/><line class="cp" x1="34.4" y1="7" x2="52" y2="58"/></g><path class="arco" d="M8 41.5 Q33 36.2 59 37.2" fill="none" stroke-width="4.4" stroke-linecap="round"/><path class="arco" d="M8.2 41.6 L14 40.5" stroke-width="7.5" stroke-linecap="round"/></svg><div><h2 id="guiaTit">Bem-vindo ao Autônomos</h2></div><button type="button" class="gX" id="guiaX" aria-label="Fechar o guia">×</button></div>
+<p>Uma ferramenta livre para você estudar <b>viola, violino, violoncelo ou contrabaixo</b> por conta própria, entre uma aula e outra. Quase tudo aqui se ouve: <b>toque em uma nota para escutá-la</b>.</p>
+<h3>1. Qual é o seu instrumento?</h3>
+<div class="gInst" id="gInst" role="group" aria-label="Escolha o instrumento"></div>
+<h3>2. Siga o roteiro</h3>
+<p>A ferramenta tem quatro áreas, na ordem de um bom estudo. Toque em uma delas para ir até lá.</p>
+<ol class="gPassos">
+<li><button type="button" data-g="i" data-aba="tInst"><span class="gn">Passo 1 · Instrumento</span><span class="gt">Conheça e afine</span><span class="gd">As partes do instrumento, as cordas e as posições. Antes de tocar, use o <b>Afinador</b>.</span></button></li>
+<li><button type="button" data-g="t" data-aba="tArco"><span class="gn">Passo 2 · Técnica</span><span class="gt">Arco, dedos e mudanças</span><span class="gd">Como segurar e conduzir o arco, a ação dos dedos e a mudança de posição: a base do som e da afinação.</span></button></li>
+<li><button type="button" data-g="m" data-aba="tEsc"><span class="gn">Passo 3 · Música</span><span class="gt">Escalas e arpejos</span><span class="gd">Escalas, arpejos, cromático e oitavas em todas as tonalidades, com a digitação de cada nota.</span></button></li>
+<li><button type="button" data-g="p" data-aba="tRot"><span class="gn">Passo 4 · Prática</span><span class="gt">Sua rotina de estudo</span><span class="gd">Uma rotina para cada dia da semana, jogos de ouvido, intervalos, compassos e repertório brasileiro.</span></button></li>
+</ol>
+<h3>Dicas para começar</h3>
+<ul class="gDicas">
+<li>Em cada aba, o botão <b>Ajustar</b> muda a tonalidade, a posição, o arco e a velocidade.</li>
+<li>Comece devagar. Aumente a velocidade só quando a afinação estiver segura.</li>
+<li>No celular, instale a ferramenta: no menu do navegador, toque em <b>Instalar app</b> ou <b>Adicionar à Tela de Início</b>. Depois ela funciona sem internet.</li>
+<li>O Autônomos não substitui o professor. Leve as suas dúvidas para a aula.</li>
+</ul>
+<div class="gPe"><label><input type="checkbox" id="guiaDicas" checked> Mostrar o próximo passo no alto de cada área</label><button type="button" class="gOk" id="guiaOk">Começar pelo instrumento</button></div>
+</section>
+</div>
 <div class="rodape">
 <p><b>Autônomos é livre.</b> Uma ferramenta gratuita de estudo de viola, violino, violoncelo e contrabaixo, aberta a todos os estudantes de cordas friccionadas do Brasil: no conservatório, na escola, no projeto social, na orquestra jovem ou em casa. Use, compartilhe e leve para a sua aula. Os quadros são gerados por regras fixas e não substituem o professor, que adapta cada exercício à mão e ao momento do estudante.</p>
 <p><b>Origem.</b> Nasceu na pesquisa de mestrado de Reuel Gomes da Silva no Programa de Pós-Graduação em Educação Profissional e Tecnológica (ProfEPT), Instituto Federal de Sergipe, Campus Aracaju, sob orientação do Prof. Dr. José Osman dos Santos. 2026.</p>
@@ -7041,6 +7112,99 @@ carregaAmostras();
   if(window.MutationObserver)new MutationObserver(sincroniza).observe(nav,{attributes:true,subtree:true,attributeFilter:['aria-pressed']});
   abas.forEach(function(b){b.addEventListener('click',function(){sincroniza();setTimeout(sincroniza,0);});});
   sincroniza();
+})();
+</script>
+<script>
+/* ---- guia: boas-vindas, roteiro e próximo passo ---- */
+(function(){
+  var K_VISTO='autonomos-guia-visto', K_DICAS='autonomos-guia-dicas', K_ABA='autonomos-aba';
+  function le(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function grava(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  var fundo=document.getElementById('guiaFundo'), bt=document.getElementById('btGuia'),
+      passo=document.getElementById('passo'), cxDicas=document.getElementById('guiaDicas'),
+      sI=document.getElementById('selInst'), gInst=document.getElementById('gInst');
+  if(!fundo||!bt||!passo)return;
+  var nav=document.querySelector('.seg.abas');
+  var GRUPOS={
+    i:{n:1,nome:'Instrumento',tx:'Conheça as partes e as cordas do seu instrumento. Antes de estudar, afine no <b>Afinador</b>.',seg:'t'},
+    t:{n:2,nome:'Técnica',tx:'Comece pelo <b>Arco</b>, depois a ação dos <b>Dedos</b> e a <b>Mudança</b> de posição. Toque devagar e ouça cada nota.',seg:'m'},
+    m:{n:3,nome:'Música',tx:'Escolha a tonalidade e a posição em <b>Ajustar</b>. Ouça a escala, depois toque junto com a ferramenta.',seg:'p'},
+    p:{n:4,nome:'Prática',tx:'Na <b>Rotina</b>, monte o seu perfil e siga o estudo do dia. Volte aqui todos os dias.',seg:null}
+  };
+  function vaiGrupo(g,aba){
+    var a=aba&&document.getElementById(aba);
+    if(a){if(a.getAttribute('aria-pressed')!=='true')a.click();}
+    else{var b=document.querySelector('#grupos [data-g="'+g+'"]'); if(b)b.click();}
+    try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){window.scrollTo(0,0);}
+  }
+  function dicasOn(){return le(K_DICAS)!=='0';}
+  function mostraPasso(){
+    var g=document.body.getAttribute('data-g'), G=GRUPOS[g];
+    if(!G||!dicasOn()){passo.hidden=true;passo.innerHTML='';return;}
+    var h='<span class="pn">Passo '+G.n+' de 4 · '+G.nome+'</span><span class="ptx">'+G.tx+'</span>';
+    if(G.seg)h+='<button type="button" class="pseg" data-g="'+G.seg+'">Próximo: '+GRUPOS[G.seg].nome+' →</button>';
+    else h+='<button type="button" class="pseg" data-guia="1">Rever o guia</button>';
+    h+='<button type="button" class="pfe" aria-label="Esconder as orientações">×</button>';
+    passo.innerHTML=h; passo.hidden=false;
+  }
+  passo.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('button'):null; if(!b)return;
+    if(b.classList.contains('pfe')){grava(K_DICAS,'0');if(cxDicas)cxDicas.checked=false;mostraPasso();return;}
+    if(b.getAttribute('data-guia')){abre();return;}
+    var g=b.getAttribute('data-g'); if(g)vaiGrupo(g);
+  });
+  if(window.MutationObserver)new MutationObserver(mostraPasso).observe(document.body,{attributes:true,attributeFilter:['data-g']});
+
+  /* escolha do instrumento dentro do guia */
+  function marcaInst(){Array.prototype.forEach.call(gInst.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-k')===sI.value?'true':'false');});}
+  if(sI&&gInst){
+    Array.prototype.forEach.call(sI.options,function(o){
+      var b=document.createElement('button'); b.type='button'; b.setAttribute('data-k',o.value); b.textContent=o.textContent;
+      b.addEventListener('click',function(){
+        if(sI.value!==o.value){sI.value=o.value;sI.dispatchEvent(new Event('change'));}
+        grava('cordas-inst',o.value); marcaInst();
+      });
+      gInst.appendChild(b);
+    });
+    sI.addEventListener('change',marcaInst);
+  }
+
+  /* abrir e fechar */
+  var antes=null;
+  function abre(){
+    antes=document.activeElement; if(cxDicas)cxDicas.checked=dicasOn(); if(gInst)marcaInst();
+    fundo.hidden=false; document.documentElement.style.overflow='hidden';
+    var f=fundo.querySelector('#gInst button[aria-pressed="true"]')||fundo.querySelector('button'); if(f)f.focus();
+  }
+  function fecha(){
+    fundo.hidden=true; document.documentElement.style.overflow=''; grava(K_VISTO,'1');
+    if(antes&&antes.focus){try{antes.focus();}catch(e){}}
+  }
+  bt.addEventListener('click',abre);
+  document.getElementById('guiaX').addEventListener('click',fecha);
+  document.getElementById('guiaOk').addEventListener('click',function(){fecha();vaiGrupo('i','tInst');});
+  fundo.addEventListener('click',function(e){if(e.target===fundo)fecha();});
+  Array.prototype.forEach.call(fundo.querySelectorAll('.gPassos button'),function(b){
+    b.addEventListener('click',function(){fecha();vaiGrupo(b.getAttribute('data-g'),b.getAttribute('data-aba'));});
+  });
+  if(cxDicas)cxDicas.addEventListener('change',function(){grava(K_DICAS,cxDicas.checked?'1':'0');mostraPasso();});
+  document.addEventListener('keydown',function(e){
+    if(fundo.hidden)return;
+    if(e.key==='Escape'){e.preventDefault();fecha();return;}
+    if(e.key==='Tab'){
+      var f=Array.prototype.filter.call(fundo.querySelectorAll('button,input'),function(x){return !x.disabled;});
+      if(!f.length)return; var a=f[0], z=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}
+      else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}
+    }
+  });
+
+  /* aba de abertura: Instrumento na primeira visita; depois, a última usada */
+  if(nav)nav.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('button'):null; if(b&&b.id)grava(K_ABA,b.id);});
+  var primeira=!le(K_VISTO), ult=le(K_ABA), alvo=document.getElementById(primeira?'tInst':(ult||''));
+  if(alvo&&alvo.getAttribute('aria-pressed')!=='true')alvo.click();
+  mostraPasso();
+  if(primeira)abre();
 })();
 </script>
 <script>
