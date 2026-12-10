@@ -637,6 +637,25 @@ body.estreito .oitMapa{max-width:none!important}
 .gPe{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}
 .gPe label{font-size:14px;display:flex;align-items:center;gap:7px}
 .gPe .gOk{font:inherit;font-weight:800;font-size:15.5px;color:#fff;background:var(--gi);border:none;border-radius:999px;padding:11px 20px;cursor:pointer;min-height:46px}
+.gNota{font-size:14.5px;color:var(--body);margin:0 0 10px}
+.gNiv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gNiv button{font:inherit;text-align:left;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.gNiv button b{font-weight:800;font-size:15px}
+.gNiv button span{font-size:12.5px;line-height:1.35;color:var(--body)}
+.gNiv button[aria-pressed="true"]{border-color:var(--ink);background:#fff;box-shadow:0 0 0 2px var(--ink) inset}
+.gCiclo{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gCiclo li{display:flex;align-items:center;gap:6px;margin:0}
+.gCiclo li+li::before{content:"→";color:var(--body);font-weight:800}
+.gCiclo button{font:inherit;display:inline-flex;align-items:center;gap:8px;border:2px solid transparent;border-radius:999px;padding:6px 14px 6px 6px;cursor:pointer;background:var(--gc2);color:var(--ink);font-weight:800;font-size:15px;min-height:42px}
+.gCiclo button:hover{border-color:var(--gc)}
+.gCiclo .cn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gc);color:#fff;font-size:14px}
+.gCiclo [data-g="i"]{--gc:var(--gi);--gc2:#FBEADB}.gCiclo [data-g="t"]{--gc:var(--gt);--gc2:#E0F0EE}.gCiclo [data-g="m"]{--gc:var(--gm);--gc2:#ECE6FA}.gCiclo [data-g="p"]{--gc:var(--gp);--gc2:#FBE3EF}
+.gPe .gOpc{display:flex;flex-direction:column;gap:4px}
+.gPe .gBts{display:flex;gap:8px;flex-wrap:wrap}
+.gPe .gSec{font:inherit;font-weight:800;font-size:15px;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:10px 16px;cursor:pointer;min-height:46px}
+.passo .pniv{font:inherit;font-size:13px;font-weight:800;color:var(--ink);background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;min-height:32px;white-space:nowrap}
+.seg.abas button[data-acima]:not([aria-pressed="true"]){display:none}
+body.todasAbas .seg.abas button[data-acima]:not([aria-pressed="true"]){display:inline-flex;opacity:.55}
 @media (max-width:720px){
  .btGuia{padding:6px 10px;font-size:13px;min-height:36px}
  .btGuia .gtx{display:none}
@@ -645,6 +664,10 @@ body.estreito .oitMapa{max-width:none!important}
  .guia h2{font-size:21px}
  .gInst{grid-template-columns:repeat(2,minmax(0,1fr))}
  .gPassos{grid-template-columns:1fr}
+ .gNiv{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gCiclo button{font-size:14px;padding:5px 12px 5px 5px}
+ .gPe .gBts{width:100%}
+ .gPe .gBts button{flex:1 1 auto}
 }
 </style>
 </head>
@@ -708,22 +731,28 @@ body.estreito .oitMapa{max-width:none!important}
 <p>Uma ferramenta livre para você estudar <b>viola, violino, violoncelo ou contrabaixo</b> por conta própria, entre uma aula e outra. Quase tudo aqui se ouve: <b>toque em uma nota para escutá-la</b>.</p>
 <h3>1. Qual é o seu instrumento?</h3>
 <div class="gInst" id="gInst" role="group" aria-label="Escolha o instrumento"></div>
-<h3>2. Siga o roteiro</h3>
-<p>A ferramenta tem quatro áreas, na ordem de um bom estudo. Toque em uma delas para ir até lá.</p>
-<ol class="gPassos">
-<li><button type="button" data-g="i" data-aba="tInst"><span class="gn">Passo 1 · Instrumento</span><span class="gt">Conheça e afine</span><span class="gd">As partes do instrumento, as cordas e as posições. Antes de tocar, use o <b>Afinador</b>.</span></button></li>
-<li><button type="button" data-g="t" data-aba="tArco"><span class="gn">Passo 2 · Técnica</span><span class="gt">Arco, dedos e mudanças</span><span class="gd">Como segurar e conduzir o arco, a ação dos dedos e a mudança de posição: a base do som e da afinação.</span></button></li>
-<li><button type="button" data-g="m" data-aba="tEsc"><span class="gn">Passo 3 · Música</span><span class="gt">Escalas e arpejos</span><span class="gd">Escalas, arpejos, cromático e oitavas em todas as tonalidades, com a digitação de cada nota.</span></button></li>
-<li><button type="button" data-g="p" data-aba="tRot"><span class="gn">Passo 4 · Prática</span><span class="gt">Sua rotina de estudo</span><span class="gd">Uma rotina para cada dia da semana, jogos de ouvido, intervalos, compassos e repertório brasileiro.</span></button></li>
-</ol>
-<h3>Dicas para começar</h3>
+<h3>2. Em que nível você está?</h3>
+<p class="gNota">O nível escolhe as abas que aparecem e o estudo que a Rotina propõe. Mude quando sentir que está pronto.</p>
+<div class="gNiv" id="gNiv" role="group" aria-label="Escolha o nível"></div>
+<h3>3. Cada dia de estudo é uma volta completa</h3>
+<p class="gNota">Não é preciso terminar a técnica para chegar à música: em todo estudo você passa pelas quatro áreas, um pouco de cada. Toque numa etapa para ir até lá.</p>
+<ol class="gCiclo" id="gCiclo"></ol>
+<p class="gNota">A <b>Rotina</b> abre e fecha a volta: no começo ela diz o que estudar hoje; no fim, você marca o que fez e pensa no que repetir amanhã.</p>
+<h3>4. O mapa da ferramenta</h3>
+<ul class="gPassos">
+<li><button type="button" data-g="i" data-aba="tInst"><span class="gn">Área · Instrumento</span><span class="gt">Conhecer e afinar</span><span class="gd">As partes do instrumento, as cordas e as posições, e o <b>Afinador</b>.</span></button></li>
+<li><button type="button" data-g="t" data-aba="tArco"><span class="gn">Área · Técnica</span><span class="gt">Arco, dedos e mudanças</span><span class="gd">Os movimentos que fazem o som e a afinação. É o aquecimento de cada dia.</span></button></li>
+<li><button type="button" data-g="m" data-aba="tEsc"><span class="gn">Área · Música</span><span class="gt">Escalas, arpejos e mais</span><span class="gd">As tonalidades, com a digitação de cada nota, para ouvir e tocar junto.</span></button></li>
+<li><button type="button" data-g="p" data-aba="tRot"><span class="gn">Área · Prática</span><span class="gt">Rotina, ouvido e repertório</span><span class="gd">O plano do dia, jogos de ouvido, intervalos, compassos e canções brasileiras.</span></button></li>
+</ul>
+<h3>Dicas</h3>
 <ul class="gDicas">
 <li>Em cada aba, o botão <b>Ajustar</b> muda a tonalidade, a posição, o arco e a velocidade.</li>
 <li>Comece devagar. Aumente a velocidade só quando a afinação estiver segura.</li>
 <li>No celular, instale a ferramenta: no menu do navegador, toque em <b>Instalar app</b> ou <b>Adicionar à Tela de Início</b>. Depois ela funciona sem internet.</li>
 <li>O Autônomos não substitui o professor. Leve as suas dúvidas para a aula.</li>
 </ul>
-<div class="gPe"><label><input type="checkbox" id="guiaDicas" checked> Mostrar o próximo passo no alto de cada área</label><button type="button" class="gOk" id="guiaOk">Começar pelo instrumento</button></div>
+<div class="gPe"><div class="gOpc"><label><input type="checkbox" id="guiaDicas" checked> Mostrar a etapa da sessão no alto de cada aba</label><label><input type="checkbox" id="guiaTodas"> Mostrar também as abas de outros níveis</label></div><div class="gBts"><button type="button" class="gSec" id="guiaInst">Conhecer o instrumento</button><button type="button" class="gOk" id="guiaOk">Começar o estudo de hoje</button></div></div>
 </section>
 </div>
 <div class="rodape">
@@ -6559,7 +6588,7 @@ function rotDataDe(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2
 function rotSegunda(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x;}
 function rotDeData(s){var p=String(s||'').split('-');if(p.length!==3)return new Date();return new Date(+p[0],+p[1]-1,+p[2]);}
 function rotSemanasDesde(s){return Math.max(0,Math.round((rotSegunda(new Date())-rotSegunda(rotDeData(s)))/(7*864e5)));}
-function rotNivel(){if(S.rotN==null){var v=parseInt(rotLS('cordas-rotina-nivel')||'0',10)||0;S.rotN=Math.max(0,Math.min(3,v));}return S.rotN;}
+function rotNivel(){var v=parseInt(rotLS('cordas-rotina-nivel')||'0',10)||0;S.rotN=Math.max(0,Math.min(3,v));return S.rotN;}
 function rotMudaNivel(n){S.rotN=n;rotLS('cordas-rotina-nivel',String(n));rotLS('cordas-rotina-nivel-desde',rotHoje());}
 function rotPerfil(){try{var v=JSON.parse(rotLS('cordas-rotina-perfil')||'null');if(v&&typeof v==='object'&&v.dias&&v.dias.length===7)return v;}catch(e){}return null;}
 function rotGuardaPerfil(P){rotLS('cordas-rotina-perfil',JSON.stringify(P));}
@@ -7115,82 +7144,140 @@ carregaAmostras();
 })();
 </script>
 <script>
-/* ---- guia: boas-vindas, roteiro e próximo passo ---- */
+/* ---- guia: nível, sessão de estudo em ciclo e etapa de cada aba ---- */
 (function(){
-  var K_VISTO='autonomos-guia-visto', K_DICAS='autonomos-guia-dicas', K_ABA='autonomos-aba';
+  var K_VISTO='autonomos-guia-visto', K_DICAS='autonomos-guia-dicas', K_ABA='autonomos-aba', K_TODAS='autonomos-todas-abas', K_NIV='cordas-rotina-nivel';
   function le(k){try{return localStorage.getItem(k);}catch(e){return null;}}
   function grava(k,v){try{localStorage.setItem(k,v);}catch(e){}}
   var fundo=document.getElementById('guiaFundo'), bt=document.getElementById('btGuia'),
-      passo=document.getElementById('passo'), cxDicas=document.getElementById('guiaDicas'),
-      sI=document.getElementById('selInst'), gInst=document.getElementById('gInst');
+      passo=document.getElementById('passo'), cxDicas=document.getElementById('guiaDicas'), cxTodas=document.getElementById('guiaTodas'),
+      sI=document.getElementById('selInst'), gInst=document.getElementById('gInst'), gNiv=document.getElementById('gNiv'), gCiclo=document.getElementById('gCiclo');
   if(!fundo||!bt||!passo)return;
   var nav=document.querySelector('.seg.abas');
-  var GRUPOS={
-    i:{n:1,nome:'Instrumento',tx:'Conheça as partes e as cordas do seu instrumento. Antes de estudar, afine no <b>Afinador</b>.',seg:'t'},
-    t:{n:2,nome:'Técnica',tx:'Comece pelo <b>Arco</b>, depois a ação dos <b>Dedos</b> e a <b>Mudança</b> de posição. Toque devagar e ouça cada nota.',seg:'m'},
-    m:{n:3,nome:'Música',tx:'Escolha a tonalidade e a posição em <b>Ajustar</b>. Ouça a escala, depois toque junto com a ferramenta.',seg:'p'},
-    p:{n:4,nome:'Prática',tx:'Na <b>Rotina</b>, monte o seu perfil e siga o estudo do dia. Volte aqui todos os dias.',seg:null}
-  };
-  function vaiGrupo(g,aba){
-    var a=aba&&document.getElementById(aba);
-    if(a){if(a.getAttribute('aria-pressed')!=='true')a.click();}
-    else{var b=document.querySelector('#grupos [data-g="'+g+'"]'); if(b)b.click();}
-    try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){window.scrollTo(0,0);}
+
+  /* um só nível para a ferramenta inteira: o mesmo da Rotina */
+  var NIVEIS=[
+    {nome:'Iniciante',sub:'cordas soltas e primeiros dedos, 1.ª posição'},
+    {nome:'Básico',sub:'padrões de mão em duas tonalidades, 1.ª posição'},
+    {nome:'Intermediário',sub:'quatro cordas, duas oitavas e mudança de posição'},
+    {nome:'Avançado',sub:'posições altas, golpes de arco e ornamentos'}];
+  /* a partir de que nível cada aba aparece */
+  var DESDE={tInst:0,tAfi:0,tArco:0,tDed:0,tEsc:0,tRot:0,tExp:0,tCmp:0,tRep:0,tArp:1,tInt:1,tMud:2,tCrom:2,tOit:2,tFun:2,tOrn:3};
+  function nivel(){var v=parseInt(le(K_NIV)||'0',10);return (v>=0&&v<=3)?v:0;}
+  function todas(){return le(K_TODAS)==='1';}
+
+  /* a sessão de estudo: cinco etapas, cada uma numa área */
+  var ETAPAS=[
+    {n:1,nome:'Afinar',aba:'tAfi',g:'i',tx:'Afine as quatro cordas antes de tocar. Ouvido atento desde o começo.'},
+    {n:2,nome:'Aquecer',aba:'tArco',g:'t',tx:'Arco e dedos, devagar: som cheio, mão leve. Poucos minutos bastam.'},
+    {n:3,nome:'Estudar',aba:'tEsc',g:'m',tx:'Uma tonalidade por vez. Ouça, toque junto e só depois aumente a velocidade.'},
+    {n:4,nome:'Tocar',aba:'tRep',g:'p',tx:'Toque uma canção inteira, do começo ao fim, como se fosse para alguém ouvir.'},
+    {n:5,nome:'Avaliar',aba:'tRot',g:'p',tx:'Marque o que fez. O que saiu bem? O que vale repetir amanhã?'}];
+  /* em que etapa fica cada aba */
+  var ETAPA_DA={tAfi:0,tArco:1,tDed:1,tMud:1,tEsc:2,tArp:2,tCrom:2,tOit:2,tOrn:2,tFun:2,tRep:3,tExp:3,tInt:3,tCmp:3,tRot:4};
+  var DICA_NIV={
+    tArco:['Cordas soltas, arco inteiro, contando os tempos.','Cordas soltas e primeiros dedos com o arco solto.','Divisões do arco e troca de cordas sem ruído.','Golpes de arco e dinâmicas.'],
+    tEsc:['Escalas de uma oitava na 1.ª posição.','Escalas em duas tonalidades, 1.ª posição.','Escalas de duas oitavas com mudança de posição.','Escalas em posições altas e em várias oitavas.']};
+
+  function vaiAba(id){var a=document.getElementById(id); if(a&&a.getAttribute('aria-pressed')!=='true')a.click(); try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){window.scrollTo(0,0);}}
+  function ativa(){var a=nav&&nav.querySelector('button[aria-pressed="true"]');return a?a.id:'';}
+
+  /* abas do nível: as de níveis acima ficam escondidas (a aba aberta nunca some) */
+  function aplicaNivel(){
+    var n=nivel(), t=todas();
+    document.body.classList.toggle('todasAbas',t);
+    if(nav)Array.prototype.forEach.call(nav.querySelectorAll('button'),function(b){
+      var d=DESDE[b.id]; if(d!=null&&d>n)b.setAttribute('data-acima',NIVEIS[d].nome); else b.removeAttribute('data-acima');});
+    mostraPasso();
   }
+
   function dicasOn(){return le(K_DICAS)!=='0';}
   function mostraPasso(){
-    var g=document.body.getAttribute('data-g'), G=GRUPOS[g];
-    if(!G||!dicasOn()){passo.hidden=true;passo.innerHTML='';return;}
-    var h='<span class="pn">Passo '+G.n+' de 4 · '+G.nome+'</span><span class="ptx">'+G.tx+'</span>';
-    if(G.seg)h+='<button type="button" class="pseg" data-g="'+G.seg+'">Próximo: '+GRUPOS[G.seg].nome+' →</button>';
-    else h+='<button type="button" class="pseg" data-guia="1">Rever o guia</button>';
+    var id=ativa();
+    if(!dicasOn()||!id){passo.hidden=true;passo.innerHTML='';return;}
+    var n=nivel(), h, k=ETAPA_DA[id];
+    var nv='<button type="button" class="pniv" data-guia="1" title="Mudar o nível">Nível '+NIVEIS[n].nome+'</button>';
+    if(id==='tInst'){
+      h='<span class="pn">Antes da sessão · Conhecer</span><span class="ptx">Veja as partes e as cordas do seu instrumento. Quando quiser começar, a primeira etapa é afinar.</span>'+nv+
+        '<button type="button" class="pseg" data-aba="tAfi">Etapa 1: Afinar →</button>';
+    } else if(id==='tRot'){
+      h='<span class="pn">Começo e fim da sessão</span><span class="ptx">No começo, veja o estudo de hoje. No fim, marque o que fez e pense: o que saiu bem? O que repetir amanhã?</span>'+nv+
+        '<button type="button" class="pseg" data-aba="tAfi">Começar: Afinar →</button>';
+    } else if(k!=null){
+      var E=ETAPAS[k], P=ETAPAS[k+1], dn=DICA_NIV[id]?' '+DICA_NIV[id][n]:'';
+      h='<span class="pn">Sessão · etapa '+E.n+' de 5 · '+E.nome+'</span><span class="ptx">'+E.tx+(dn?' <b>No seu nível:</b>'+dn:'')+'</span>'+nv+
+        (P?'<button type="button" class="pseg" data-aba="'+P.aba+'">Etapa '+P.n+': '+P.nome+' →</button>':'');
+    } else {passo.hidden=true;passo.innerHTML='';return;}
     h+='<button type="button" class="pfe" aria-label="Esconder as orientações">×</button>';
     passo.innerHTML=h; passo.hidden=false;
   }
   passo.addEventListener('click',function(e){
     var b=e.target.closest?e.target.closest('button'):null; if(!b)return;
     if(b.classList.contains('pfe')){grava(K_DICAS,'0');if(cxDicas)cxDicas.checked=false;mostraPasso();return;}
-    if(b.getAttribute('data-guia')){abre();return;}
-    var g=b.getAttribute('data-g'); if(g)vaiGrupo(g);
+    if(b.getAttribute('data-guia')){abre(gNiv);return;}
+    var a=b.getAttribute('data-aba'); if(a)vaiAba(a);
   });
-  if(window.MutationObserver)new MutationObserver(mostraPasso).observe(document.body,{attributes:true,attributeFilter:['data-g']});
+  if(window.MutationObserver&&nav)new MutationObserver(function(){setTimeout(mostraPasso,0);}).observe(nav,{attributes:true,subtree:true,attributeFilter:['aria-pressed']});
+  /* quem muda o nível dentro da Rotina muda o da ferramenta toda */
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-rotn]'))setTimeout(aplicaNivel,0);},true);
 
-  /* escolha do instrumento dentro do guia */
-  function marcaInst(){Array.prototype.forEach.call(gInst.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-k')===sI.value?'true':'false');});}
+  /* instrumento, nível e ciclo dentro do guia */
+  function marca(box,attr,val){Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',b.getAttribute(attr)===String(val)?'true':'false');});}
   if(sI&&gInst){
     Array.prototype.forEach.call(sI.options,function(o){
       var b=document.createElement('button'); b.type='button'; b.setAttribute('data-k',o.value); b.textContent=o.textContent;
       b.addEventListener('click',function(){
         if(sI.value!==o.value){sI.value=o.value;sI.dispatchEvent(new Event('change'));}
-        grava('cordas-inst',o.value); marcaInst();
+        grava('cordas-inst',o.value); marca(gInst,'data-k',sI.value);
       });
       gInst.appendChild(b);
     });
-    sI.addEventListener('change',marcaInst);
+    sI.addEventListener('change',function(){marca(gInst,'data-k',sI.value);});
   }
+  NIVEIS.forEach(function(N,i){
+    var b=document.createElement('button'); b.type='button'; b.setAttribute('data-n',i);
+    b.innerHTML='<b>'+N.nome+'</b><span>'+N.sub+'</span>';
+    b.addEventListener('click',function(){
+      grava(K_NIV,String(i)); grava('cordas-rotina-nivel-desde',(function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);})(new Date()));
+      marca(gNiv,'data-n',i); aplicaNivel();});
+    gNiv.appendChild(b);
+  });
+  ETAPAS.forEach(function(E){
+    var li=document.createElement('li'), b=document.createElement('button'); b.type='button'; b.setAttribute('data-g',E.g);
+    b.innerHTML='<span class="cn">'+E.n+'</span><span class="ct">'+E.nome+'</span>';
+    b.addEventListener('click',function(){fecha();vaiAba(E.aba);});
+    li.appendChild(b); gCiclo.appendChild(li);
+  });
 
   /* abrir e fechar */
   var antes=null;
-  function abre(){
-    antes=document.activeElement; if(cxDicas)cxDicas.checked=dicasOn(); if(gInst)marcaInst();
+  function abre(foco){
+    antes=document.activeElement; if(cxDicas)cxDicas.checked=dicasOn(); if(cxTodas)cxTodas.checked=todas();
+    if(sI)marca(gInst,'data-k',sI.value); marca(gNiv,'data-n',nivel());
     fundo.hidden=false; document.documentElement.style.overflow='hidden';
-    var f=fundo.querySelector('#gInst button[aria-pressed="true"]')||fundo.querySelector('button'); if(f)f.focus();
+    if(foco&&foco.scrollIntoView){try{foco.scrollIntoView({block:'center'});}catch(e){}}
+    var f=(foco&&foco.querySelector('button[aria-pressed="true"]'))||fundo.querySelector('#gInst button[aria-pressed="true"]')||fundo.querySelector('button'); if(f)f.focus();
   }
-  function fecha(){
+  function fecha(volta){
     fundo.hidden=true; document.documentElement.style.overflow=''; grava(K_VISTO,'1');
-    if(antes&&antes.focus){try{antes.focus();}catch(e){}}
+    /* a Rotina já desenhada passa a mostrar o nível novo */
+    if(ativa()==='tRot'){var nb=document.querySelector('[data-rotn="'+nivel()+'"]'); if(nb&&!nb.classList.contains('sel'))nb.click();}
+    if(volta===true&&antes&&antes!==document.body&&antes.focus){try{antes.focus();}catch(e){}}
+    else if(document.activeElement&&document.activeElement.blur){try{document.activeElement.blur();}catch(e){}}
   }
-  bt.addEventListener('click',abre);
-  document.getElementById('guiaX').addEventListener('click',fecha);
-  document.getElementById('guiaOk').addEventListener('click',function(){fecha();vaiGrupo('i','tInst');});
-  fundo.addEventListener('click',function(e){if(e.target===fundo)fecha();});
+  bt.addEventListener('click',function(){abre();});
+  document.getElementById('guiaX').addEventListener('click',function(){fecha(true);});
+  document.getElementById('guiaOk').addEventListener('click',function(){fecha();vaiAba('tRot');var nb=document.querySelector('[data-rotn="'+nivel()+'"]'); if(nb&&!nb.classList.contains('sel'))nb.click();});
+  document.getElementById('guiaInst').addEventListener('click',function(){fecha();vaiAba('tInst');});
+  fundo.addEventListener('click',function(e){if(e.target===fundo)fecha(true);});
   Array.prototype.forEach.call(fundo.querySelectorAll('.gPassos button'),function(b){
-    b.addEventListener('click',function(){fecha();vaiGrupo(b.getAttribute('data-g'),b.getAttribute('data-aba'));});
+    b.addEventListener('click',function(){fecha();vaiAba(b.getAttribute('data-aba'));});
   });
   if(cxDicas)cxDicas.addEventListener('change',function(){grava(K_DICAS,cxDicas.checked?'1':'0');mostraPasso();});
+  if(cxTodas)cxTodas.addEventListener('change',function(){grava(K_TODAS,cxTodas.checked?'1':'0');aplicaNivel();});
   document.addEventListener('keydown',function(e){
     if(fundo.hidden)return;
-    if(e.key==='Escape'){e.preventDefault();fecha();return;}
+    if(e.key==='Escape'){e.preventDefault();fecha(true);return;}
     if(e.key==='Tab'){
       var f=Array.prototype.filter.call(fundo.querySelectorAll('button,input'),function(x){return !x.disabled;});
       if(!f.length)return; var a=f[0], z=f[f.length-1];
@@ -7203,7 +7290,7 @@ carregaAmostras();
   if(nav)nav.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('button'):null; if(b&&b.id)grava(K_ABA,b.id);});
   var primeira=!le(K_VISTO), ult=le(K_ABA), alvo=document.getElementById(primeira?'tInst':(ult||''));
   if(alvo&&alvo.getAttribute('aria-pressed')!=='true')alvo.click();
-  mostraPasso();
+  aplicaNivel();
   if(primeira)abre();
 })();
 </script>
