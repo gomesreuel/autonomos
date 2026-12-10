@@ -815,6 +815,7 @@ body.todasAbas .seg.abas button[data-acima]:not([aria-pressed="true"]){display:i
 <div class="rodape">
 <p><b>Autônomos é livre.</b> Uma ferramenta gratuita de estudo de viola, violino, violoncelo e contrabaixo, aberta a todos os estudantes de cordas friccionadas do Brasil: no conservatório, na escola, no projeto social, na orquestra jovem ou em casa. Use, compartilhe e leve para a sua aula. Os quadros são gerados por regras fixas e não substituem o professor, que adapta cada exercício à mão e ao momento do estudante.</p>
 <p><b>Origem.</b> Nasceu na pesquisa de mestrado de Reuel Gomes da Silva no Programa de Pós-Graduação em Educação Profissional e Tecnológica (ProfEPT), Instituto Federal de Sergipe, Campus Aracaju, sob orientação do Prof. Dr. José Osman dos Santos. 2026.</p>
+<p><b>Privacidade.</b> O Autônomos não pede cadastro, e o seu estudo (instrumento, nível, rotina) fica guardado só neste aparelho. Para saber quantas pessoas usam a ferramenta, contamos as visitas de forma anônima com o GoatCounter: sem cookies e sem identificar ninguém. Contamos também, em totais, as instalações no celular e as abas e os instrumentos mais usados.</p>
 <p><b>Contato.</b> Dúvidas, sugestões e relatos de uso são bem-vindos.</p>
 <div class="ctLista"><a class="ctItem" href="mailto:reuel.aulas@gmail.com?subject=Aut%C3%B4nomos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span><b>E-mail</b><span>reuel.aulas@gmail.com</span></span></a><a class="ctItem" href="https://www.instagram.com/moda.docente/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg><span><b>@moda.docente</b><span>MODA · Movimento de Orientação do Docente de Arte</span></span></a><button type="button" class="ctItem ctAval" data-aval="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/></svg><span><b>Avaliar o Autônomos</b><span>Dê de 1 a 5 estrelas e conte o que achou</span></span></button></div>
 <p><b>Licença.</b> O código está sob a licença MIT; os textos e os materiais didáticos, sob a Creative Commons Atribuição-CompartilhaIgual 4.0 (CC BY-SA 4.0). Use, compartilhe e adapte, dando o crédito; quem adaptar os textos mantém a mesma licença.</p>
@@ -7428,6 +7429,33 @@ carregaAmostras();
     document.getElementById('cvEstrelas').addEventListener('click',function(e){var b=e.target.closest('button[data-n]'); if(b)abre(+b.getAttribute('data-n'));});
     document.getElementById('cvDepois').addEventListener('click',function(){grava(K_ADIA,hoje());esconde();});
   }
+})();
+</script>
+<script>
+/* ---- contagem anônima de uso (GoatCounter): sem cookies e sem identificar ninguém.
+   Só conta no site publicado; em pré-visualizações e cópias locais não faz nada. ---- */
+(function(){
+  if(!/\.github\.io$/.test(location.hostname))return;
+  var CONTA='https://autonomos.goatcounter.com/count';
+  var s=document.createElement('script'); s.async=true; s.src='https://gc.zgo.at/count.js';
+  s.setAttribute('data-goatcounter',CONTA); document.head.appendChild(s);
+  function evento(caminho,titulo){
+    var n=0;(function vai(){
+      if(window.goatcounter&&window.goatcounter.count){try{window.goatcounter.count({path:caminho,title:titulo||caminho,event:true});}catch(e){}}
+      else if(++n<8)setTimeout(vai,1500);
+    })();
+  }
+  function umaVez(chave,fn){try{if(sessionStorage.getItem(chave))return;sessionStorage.setItem(chave,'1');}catch(e){}fn();}
+  var instalado=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches;
+  /* instalações e uso do app instalado (uma vez por dia) */
+  window.addEventListener('appinstalled',function(){evento('app/instalou','Instalou o app');});
+  if(instalado){try{var d=new Date().toISOString().slice(0,10);if(localStorage.getItem('autonomos-gc-dia')!==d){localStorage.setItem('autonomos-gc-dia',d);evento('app/uso-do-dia','Usou o app instalado (por dia)');}}catch(e){}}
+  /* abas e instrumentos mais usados (cada um uma vez por visita) */
+  var nav=document.querySelector('.seg.abas');
+  if(nav)nav.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b&&b.id)umaVez('gc-aba-'+b.id,function(){evento('aba/'+b.id.slice(1).toLowerCase(),'Aba: '+b.textContent.trim());});});
+  var sI=document.getElementById('selInst');
+  function inst(){if(sI&&sI.value)umaVez('gc-inst-'+sI.value,function(){evento('instrumento/'+sI.value,'Instrumento: '+sI.options[sI.selectedIndex].textContent);});}
+  if(sI){sI.addEventListener('change',inst);setTimeout(inst,3000);}
 })();
 </script>
 <script>
