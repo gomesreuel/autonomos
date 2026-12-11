@@ -2333,7 +2333,7 @@ function desenha(){
               : 'Dedilhado de Simandl: a corda solta e, a cada grupo de três semitons, os dedos 1, 2 e 4. A mão desloca-se um grupo de cada vez.')
              +' Cada corda vai da solta até a altura da corda vizinha. A sequência soa da corda mais grave para a mais aguda.')
           : 'Cada passo é um semitom. Devagar, a nota alterada usa o dedo da nota natural; depressa, o quarto dedo toca a nota mais aguda. A sequência soa da corda mais grave para a mais aguda.';
-        var arcC=(S.arcEsc!=null&&typeof aplicaArcada==='function')?aplicaArcada(listaP.length,ARCADAS[S.arcEsc]):null;
+        var arcC=(S.arcEsc!=null&&typeof aplicaArcada==='function')?aplicaArcada(listaP.length,ARC_ESC[S.arcEsc]):null;
         out.push(quadroHTML(gid,cNome(spec),legC,b.svg,pauta(listaP,gid,EST,arcC),lista,spec[0]==='ld'));
       });
     });
@@ -2373,13 +2373,13 @@ function desenha(){
         if(!lista.some(function(q){return (((q.midi%12)+12)%12)===pcT;}))
           leg+=' <b>Nesta posição a tônica não cai sob a mão</b>, nem nos dedos nem nas cordas soltas: a escala aparece sem ela, e é por isso que o anel não se vê aqui.';
       }
-      var arcQ=(S.arcEsc!=null&&typeof aplicaArcada==='function')?aplicaArcada(lista.length,ARCADAS[S.arcEsc]):null;
+      var arcQ=(S.arcEsc!=null&&typeof aplicaArcada==='function')?aplicaArcada(lista.length,ARC_ESC[S.arcEsc]):null;
       out.push(quadroHTML(gid,c.nome+' · '+pd.rot,leg,braco(rows,c.tons,gid,EST),pauta(lista,gid,EST,arcQ),lista,!!c.desc,!!(c.desc&&GUARDA[gid].completa)));
     });
   }
   if(S.tipo!=='crom'&&S.arcEsc!=null&&typeof svgBarraArco==='function'){
     var rg=regiaoArco(), gg=GOLPES[S.aG==null?2:S.aG];
-    out.unshift('<section class="q arco-topo"><h3>Arco \u00b7 '+ARCADAS[S.arcEsc].rot+'</h3>'+
+    out.unshift('<section class="q arco-topo"><h3>Arco \u00b7 '+(ARC_ESC[S.arcEsc].tab?ARC_ESC[S.arcEsc].num+'. ':'')+ARC_ESC[S.arcEsc].rot+'</h3>'+dicaEsc(ARC_ESC[S.arcEsc])+
       '<p class="note"><b>'+gg.n+'. '+gg.nome+'</b> \u2014 '+gg.nota+' Ajuste o golpe e a parte do arco na aba <b>Arco</b>. Em «Subindo e voltando», a escala ganha uma moldura que fecha a fórmula: começa por tônica, terça e segunda, sobe da tônica até a tônica mais aguda ao alcance da mão, repete-a, desce e termina terça, segunda, tônica. Em duas oitavas são 36 notas, e as fórmulas de duas, três, quatro e seis notas fecham. A pauta mostra a subida e depois a descida.</p>'+
       '<div class="painel">'+svgBarraArco(rg.a,rg.b,EST).svg+'</div></section>');
   }
@@ -2548,7 +2548,7 @@ function tocaSeq(gid,dir,btn){
   var passo=(60/S.bpm), R=RITMOS[S.ritEsc||0], comp=S.metComp||4, prep=S.metPrep?comp:0;
   /* mão esquerda e mão direita juntas: a fórmula de arcada escolhida governa a
      duração de cada nota e move a barra do arco. */
-  var fArc=(S.arcEsc!=null&&typeof aplicaArcada==='function')?ARCADAS[S.arcEsc]:null, A=null, fases=null;
+  var fArc=(S.arcEsc!=null&&typeof aplicaArcada==='function')?ARC_ESC[S.arcEsc]:null, A=null, fases=null;
   if(fArc){
     /* com arcada, a subida e a descida são duas frases: a nota do topo
        repete-se, a fórmula recomeça na volta e o arco segue alternando */
@@ -3102,6 +3102,29 @@ function arcadaDe(n){
     i=0; if(a)for(var k=0;k<L.length;k++)if(assinArc(L[k],n)===a){i=k;break;}
   }
   S.aLig=i; S.aLigN=n; S.aLigCod=L[i].cod||null; return L[i];
+}
+/* ---- as arcadas das abas Escalas e Arpejos ----
+   Yost manda praticar as Fórmulas I (escala de duas oitavas) e II (arpejos) com
+   os seis golpes e com fórmulas de grupos de quatro, seis e oito notas, além da
+   escala ou do arpejo inteiro numa arcada (staccato firme, pp. 4-7). Aqui entram
+   as Tabelas 1, 3 e 2 inteiras, na ordem e com a numeração do autor. */
+var ARC_ESC=(function(){
+  var L=[], vistos={};
+  function chave(g){return aplicaArcada(24,{g:g}).map(function(q){return q.e+q.tam+(q.ini?'^':'');}).join(',');}
+  function poe(x){var c=chave(x.g); if(vistos[c])return; vistos[c]=1; L.push(x);}
+  [[1,'Tabela 1 de Yost · quatro notas'],[3,'Tabela 3 de Yost · seis notas'],[2,'Tabela 2 de Yost · oito notas']].forEach(function(p){
+    YOST_TAB[p[0]].f.forEach(function(cod,i){var g=yostGrupos(cod);
+      if(vistos[chave(g)])return; poe({id:'E'+p[0]+'.'+(i+1),tab:p[0],num:i+1,cod:cod,grupo:p[1],rot:yostNome(cod),g:g});});});
+  var gU='A escala ou o arpejo inteiro numa arcada (Fórmulas I e II)';
+  poe({id:'Eu1',grupo:gU,rot:'tudo ligado numa arcada',g:[{n:0,e:'l'}]});
+  poe({id:'Eu2',grupo:gU,rot:'tudo em staccato ligado numa arcada (staccato firme)',g:[{n:0,e:'ls'}]});
+  poe({id:'Eu3',grupo:gU,rot:'tudo em louré numa arcada',g:[{n:0,e:'lt'}]});
+  ARCADAS.forEach(function(x){if(!x.tab)poe({id:x.id,grupo:'Outras fórmulas de uso corrente',rot:x.rot,g:x.g});});
+  return L;
+})();
+function dicaEsc(f){
+  var t=f.tab?'Tabela '+f.tab+' de Yost, fórmula '+f.num+', em grupos de '+numx(YOST_TAB[f.tab].n)+' notas. ':(f.g[0].n===0?'Yost, Fórmulas I e II: a escala ou o arpejo numa arcada só (o autor sobe numa arcada e desce noutra). ':'');
+  return '<p class="note dicaY">'+t+dicaYost(f)+' Quando a fórmula não divide o total de notas, o último grupo sai mais curto.</p>';
 }
 function dicaYost(f){
   var temLig=false,temSolta=false,stacc=false;
@@ -8124,11 +8147,14 @@ var sA=document.getElementById('selArc');
 (function(){
   var gT=document.createElement('optgroup');gT.label='Tabela 1 de Yost \u00b7 quatro notas';
   var gO=document.createElement('optgroup');gO.label='Outras f\u00f3rmulas de uso corrente';
-  ARCADAS.forEach(function(x,i){
+  /* as tabelas de Yost para escalas e arpejos: 4, 6 e 8 notas, e a escala inteira numa arcada */
+  var gs={}, ord=[];
+  ARC_ESC.forEach(function(x,i){
+    if(!gs[x.grupo]){gs[x.grupo]=document.createElement('optgroup');gs[x.grupo].label=x.grupo;ord.push(x.grupo);}
     var o=document.createElement('option');o.value=String(i);
-    o.textContent=(x.tab?(i+1)+'. ':'')+x.rot;
-    (x.tab?gT:gO).appendChild(o);});
-  sA.appendChild(gT);sA.appendChild(gO);
+    o.textContent=(x.tab?x.num+'. ':'')+x.rot;
+    gs[x.grupo].appendChild(o);});
+  ord.forEach(function(k){sA.appendChild(gs[k]);});
 })();
 sA.addEventListener('change',function(){S.arcEsc=(this.value==='')?null:parseInt(this.value,10);desenha();});
 document.getElementById('selMet').addEventListener('change',function(){S.metro=this.checked;});
