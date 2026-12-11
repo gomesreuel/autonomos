@@ -914,6 +914,36 @@ body.tabH .pads.fms .cel.fm svg{height:auto;width:100%;max-width:100%;aspect-rat
 body.tabH .pads.fms .cel.fm span{display:none}
 body.tabH .rot:has(+ .pads.fms) .dica{display:none}
 body.tabH .rot .fmNome{font-weight:700;text-transform:none;letter-spacing:0;margin-left:4px}
+/* tablet, aba Arco: tudo o que se toca cabe na tela ao lado da figura. As escolhas vêm primeiro,
+   em fileiras de uma linha; os textos de explicação descem para o fim da coluna. */
+body.tabH section.q:has(.minis) .tabDir{display:flex;flex-direction:column;min-width:0}
+body.tabH section.q:has(.minis) .tabDir>.note{order:9;font-size:13px;line-height:1.45;margin:8px 0 0}
+body.tabH section.q:has(.minis) .tabDir>h3{font-size:16.5px;line-height:1.25;margin:0 0 6px}
+body.tabH section.q:has(.minis) .tabDir .rot{margin:6px 0 4px}
+body.tabH .minis{gap:5px;margin:0 0 6px}
+body.tabH .mini{gap:6px}
+body.tabH .miniR{width:46px;font-size:10px}
+body.tabH .miniB{flex:1 1 auto;flex-wrap:nowrap;gap:4px;overflow:visible;padding:1px 0}
+body.tabH button.mb{flex:1 1 auto;min-width:30px;min-height:36px;font-size:12.5px;padding:5px 6px}
+body.tabH button.mb .mbL{display:none}
+body.tabH button.mb .mbC{display:inline}
+body.tabH .cdTit button.mb{flex:none;min-height:30px}
+body.tabH .cruzDuo{margin-bottom:4px}
+body.tabH .cruzDuo .pads.pps .cel{min-height:34px;padding-top:4px;padding-bottom:4px;font-size:13px}
+body.tabH .gcel{width:32px;height:32px}
+body.tabH .repLinha .repBts .rep{min-width:34px;min-height:36px;font-size:14px}
+body.tabH section.q:has(.minis) .tabEsq>.rot:first-child{margin-top:0}
+body.tabH section.q:has(.minis) .tabEsq .pads.fms{margin-bottom:2px}
+body.tabV .tabDuo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}
+body.tabV .miniR{width:38px;font-size:9px}
+body.tabV button.mb{font-size:11px;padding:4px 3px;min-width:24px}
+body.tabV .cruzDuo{gap:4px 8px}
+body.tabV .cruzDuo .pads.pps .cel{font-size:11.5px;padding-left:6px;padding-right:4px}
+body.tabV .gcel{width:28px;height:28px}
+/* o título da aba e as cores das cordas numa linha só, e o aviso do som mais discreto */
+body.tabH #titulo{display:inline-block;vertical-align:middle;margin:2px 14px 6px 0}
+body.tabH #leg{display:inline-flex;vertical-align:middle;margin:0 0 6px}
+body.tabH #somEstado{margin:2px 0;font-size:11.5px}
 /* barra do arco mais baixa no celular */
 @media (max-width:720px){
  section.q:not(.emfoco) > .painel.arcoFixo{height:43px!important}
@@ -3159,15 +3189,24 @@ function tabletQ(){
   if(!forca&&!window.matchMedia('(pointer:coarse)').matches)return false;
   return window.matchMedia('(orientation:landscape) and (max-height:920px)').matches;
 }
+/* tablet em pé: só a aba Arco ganha as duas colunas, para os botões ficarem à mão sem rolar */
+function tabletEmPeQ(){
+  if(estreitoQ()||!window.matchMedia)return false;
+  var forca=/[?&]tablet=1/.test(location.search);
+  if(!forca&&!window.matchMedia('(pointer:coarse)').matches)return false;
+  return window.matchMedia('(orientation:portrait) and (max-width:1100px)').matches;
+}
 function arrumaTab(){
-  var tab=tabletQ();
+  var emPe=tabletEmPeQ(), tab=tabletQ()||emPe;
   document.body.classList.toggle('tabH',tab);
+  document.body.classList.toggle('tabV',emPe);
   if(!tab)return;
   var g=document.getElementById('grupos'), tp=document.getElementById('topo');
   var alto=(g?g.offsetHeight:0)+(tp?tp.offsetHeight:0);
   document.documentElement.style.setProperty('--topoTab',(alto+8)+'px');
   Array.prototype.forEach.call(document.querySelectorAll('section.q'),function(sec){
     if(sec.querySelector(':scope > .tabDuo')||sec.querySelector('#oLinhas'))return;
+    if(emPe&&!sec.querySelector('.minis'))return;
     var filhos=Array.prototype.slice.call(sec.children);
     function fig(c){return c.matches('.painel:not(.rola):not(.rolaMapa), .afiPainel, .cartaoFixo, .arcoFixo, .cordasFixo');}
     var temFig=filhos.some(fig), esq=[];
@@ -3187,6 +3226,9 @@ function arrumaTab(){
     duo.className='tabDuo'; e.className='tabEsq'; d.className='tabDir';
     filhos.forEach(function(c){(esq.indexOf(c)>=0?e:d).appendChild(c);});
     duo.appendChild(e); duo.appendChild(d); sec.appendChild(duo);
+    /* aba Arco: as fórmulas de arcada descem para baixo da figura, e à direita ficam só as escolhas */
+    if(d.querySelector('.minis')){var fm=d.querySelector('.pads.fms');
+      if(fm){var rf=fm.previousElementSibling; if(rf&&rf.matches('p.rot'))e.appendChild(rf); e.appendChild(fm);}}
     /* se a figura não cabe inteira na altura da tela, ela rola com a página */
     if(e.scrollHeight>e.clientHeight+4)e.classList.add('alto');
   });
