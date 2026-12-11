@@ -898,6 +898,14 @@ section.q:has(#aToca.tocando) .pads .cel.sel::after{content:"\25A0";position:abs
  section.q:has(.cartaoFixo) .rot{font-size:11px;margin:6px 0 4px}
  section.q:has(.cartaoFixo) .gradeDed{gap:4px}
 }
+/* barra do arco mais baixa no celular */
+@media (max-width:720px){
+ section.q:not(.emfoco) > .painel.arcoFixo{height:43px!important}
+ section.q:not(.emfoco) > .painel.arcoFixo svg{height:35px!important}
+ section.q:not(.emfoco) > .painel.arcoFixo + .painel.cordasFixo{top:43px!important}
+ section.q:has(.cordasFixo) > .painel:not(.cordasFixo) svg{height:35px!important}
+ .cartaoFixo>.painel:first-child svg{height:35px!important}
+}
 </style>
 </head>
 <body>
@@ -2954,14 +2962,15 @@ function svgArcada(f,n,sel){
 }
 /* ---- a barra do arco: talão à esquerda, ponta à direita ---- */
 function svgBarraArco(a,b,estreito){
-  var W=estreito?344:600, H=estreito?74:84, X0=estreito?14:30, L=W-2*X0, y=estreito?34:38, s=[];
+  /* no celular a barra fica baixa: talão e ponta escritos dentro dela */
+  var W=estreito?344:600, H=estreito?36:84, X0=estreito?14:30, L=W-2*X0, y=estreito?24:38, s=[];
   s.push('<svg id="svgArco" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="O arco, do talão à ponta, com o trecho usado em destaque">');
   s.push('<rect x="'+X0+'" y="'+(y-7)+'" width="'+L+'" height="14" rx="7" fill="#efe9dc" stroke="#d8d0bf"/>');
   s.push('<rect id="arcoUso" x="'+(X0+a*L)+'" y="'+(y-7)+'" width="'+((b-a)*L)+'" height="14" rx="7" fill="#cfe0dd" stroke="var(--accent)" stroke-width="1.6"/>');
   s.push('<circle id="arcoCur" cx="'+(X0+a*L)+'" cy="'+y+'" r="'+(estreito?9:10.5)+'" fill="var(--accent)" opacity="0"/>');
-  s.push('<text x="'+X0+'" y="'+(y+(estreito?26:30))+'" font-size="'+(estreito?12.5:14)+'" fill="#4A5560">talão</text>');
-  s.push('<text x="'+(X0+L)+'" y="'+(y+(estreito?26:30))+'" font-size="'+(estreito?12.5:14)+'" text-anchor="end" fill="#4A5560">ponta</text>');
-  s.push('<text id="arcoDir" x="'+(X0+L/2)+'" y="'+(y-16)+'" font-size="'+(estreito?13:15)+'" text-anchor="middle" fill="var(--accent)" font-weight="700"></text>');
+  s.push('<text x="'+(estreito?X0+8:X0)+'" y="'+(y+(estreito?3.5:30))+'" font-size="'+(estreito?9.5:14)+'" fill="#4A5560">talão</text>');
+  s.push('<text x="'+(estreito?X0+L-8:X0+L)+'" y="'+(y+(estreito?3.5:30))+'" font-size="'+(estreito?9.5:14)+'" text-anchor="end" fill="#4A5560">ponta</text>');
+  s.push('<text id="arcoDir" x="'+(X0+L/2)+'" y="'+(y-(estreito?12:16))+'" font-size="'+(estreito?11:15)+'" text-anchor="middle" fill="var(--accent)" font-weight="700"></text>');
   s.push('</svg>');
   return {svg:s.join(''),X0:X0,L:L};
 }
@@ -3124,15 +3133,31 @@ function apertaFms(){
     if(!n){n=document.createElement('b');n.className='fmNome';p.insertBefore(n,p.firstChild.nextSibling);}
     n.textContent=sel.getAttribute('aria-label')||'';}
 }
-/* no celular: corta o branco de cima da pauta do cartão fixo, sem mudar a escala */
+/* no celular: corta o branco de cima de todas as pautas, sem mudar a escala.
+   Vale para cada pauta nova que aparece em qualquer aba. */
 function apertaPauta(){
-  var sv=document.querySelector('.cartaoFixo #aPainel svg'); if(!sv)return;
   if(!(window.matchMedia&&window.matchMedia('(max-width:720px)').matches))return;
-  var vb=(sv.getAttribute('viewBox')||'').split(/[ ,]+/).map(Number); if(vb.length!==4||vb[1]!==0)return;
-  var b; try{b=sv.getBBox();}catch(e){return;}
-  var y=Math.max(0,Math.floor(b.y-5)); if(y<4)return;
-  sv.setAttribute('viewBox',[vb[0],y,vb[2],vb[3]-y].join(' '));
+  Array.prototype.forEach.call(document.querySelectorAll('svg[aria-label^="As notas na pauta"]:not([data-ap])'),function(sv){
+    var vb=(sv.getAttribute('viewBox')||'').split(/[ ,]+/).map(Number);
+    if(vb.length!==4||vb[1]!==0){sv.setAttribute('data-ap','0');return;}
+    if(!sv.getBoundingClientRect().height)return;
+    var b; try{b=sv.getBBox();}catch(e){return;}
+    sv.setAttribute('data-ap','1');
+    var y=Math.max(0,Math.floor(b.y-5)); if(y<4)return;
+    sv.setAttribute('viewBox',[vb[0],y,vb[2],vb[3]-y].join(' '));
+  });
 }
+(function(){
+  function ini(){
+    if(!window.MutationObserver)return;
+    var pend=false;
+    new MutationObserver(function(){ if(pend)return; pend=true;
+      (window.requestAnimationFrame||setTimeout)(function(){pend=false;apertaPauta();}); })
+      .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','aria-pressed']});
+    apertaPauta();
+  }
+  if(document.body)ini(); else document.addEventListener('DOMContentLoaded',ini);
+})();
 function ligaRep(depois){
   apertaFms();
   apertaPauta();
