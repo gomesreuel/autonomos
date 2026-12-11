@@ -792,6 +792,13 @@ body.estreito #titulo{margin-top:8px}
  .pads.pps{gap:4px;margin-bottom:10px}
  .pads.pps .cel{padding:5px 2px;font-size:11px;line-height:1.15;min-height:32px;border-radius:8px}
 }
+
+/* ---- aba Arco no celular: a barra do arco fica presa no alto junto com o quadro das cordas ---- */
+@media (max-width:720px){
+ section.q:not(.emfoco)>.painel.arcoFixo{position:sticky;top:0;z-index:23;height:56px;box-sizing:border-box;margin-bottom:0;padding:4px 8px;background:var(--card);border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
+ section.q:not(.emfoco)>.painel.arcoFixo svg{height:46px!important;width:100%!important;min-width:0!important}
+ section.q:not(.emfoco)>.painel.arcoFixo+.painel.cordasFixo{top:56px;margin-top:0;border-top:1px dashed var(--line);border-top-left-radius:0;border-top-right-radius:0}
+}
 </style>
 </head>
 <body>
@@ -2977,7 +2984,7 @@ function desenhaArco(EST){
   o.push('</div>');
   o.push('<p class="note" style="margin:-4px 0 12px"><b>'+golpe.n+'. '+golpe.nome+'</b> \u2014 '+golpe.nota+' Dinâmica: '+golpe.din+'. '+
     (golpe.reg==='movel'?'Aqui, '+reg.rot+'.':'')+'</p>');
-  o.push('<div class="painel">'+svgBarraArco(reg.a,reg.b,EST).svg+'</div>');
+  o.push('<div class="painel arcoFixo">'+svgBarraArco(reg.a,reg.b,EST).svg+'</div>');
   o.push('<div class="painel cordasFixo">'+(duplas?svgDuplas(cj.pares,pad,m,EST):svgCruzamento(cj,pad,m,EST))+'</div>');
   o.push('<div class="barra"><button class="b btoca" id="aToca">Tocar</button>'+
          '<span class="cont" id="arcoCont" aria-live="polite"></span></div>');
