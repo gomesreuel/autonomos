@@ -898,6 +898,8 @@ section.q:has(#aToca.tocando) .pads .cel.sel::after{content:"\25A0";position:abs
  section.q:has(.cartaoFixo) .rot{font-size:11px;margin:6px 0 4px}
  section.q:has(.cartaoFixo) .gradeDed{gap:4px}
 }
+/* aba Instrumento: as figuras cabem na largura da tela, sem barra de rolagem */
+body.estreito .painel.rola svg.figInst,body.estreito .painel.rola svg.figLarga{min-width:0;width:100%}
 /* barra do arco mais baixa no celular */
 @media (max-width:720px){
  section.q:not(.emfoco) > .painel.arcoFixo{height:43px!important}
