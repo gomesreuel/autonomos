@@ -35,6 +35,16 @@ input[type=range]{flex:1;min-width:112px;accent-color:var(--accent);height:30px}
 #bpmVal::after{content:" bpm";font-weight:400;color:var(--body)}
 .aviso.carregando{background:#E3EFEE;color:#0F5E63}
 .ctrl2{display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
+/* escolhas em minibotões: um toque em vez de abrir uma lista */
+.minis{display:flex;flex-direction:column;gap:6px;margin:4px 0 12px}
+.mini{display:flex;align-items:center;gap:8px;min-width:0}
+.miniR{flex:none;width:50px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--body)}
+.miniB{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;min-width:0;padding:2px 1px;scrollbar-width:none}
+.miniB::-webkit-scrollbar{display:none}
+button.mb{flex:none;font:inherit;font-size:12.5px;font-weight:700;line-height:1.1;padding:6px 11px;min-height:34px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--accent);cursor:pointer;white-space:nowrap}
+button.mb.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.mb:focus-visible{outline:2.5px solid var(--ink);outline-offset:1px}
+@media (min-width:721px){.miniB{flex-wrap:wrap;overflow:visible}.miniR{width:58px;font-size:11px}}
 table.grade{border-collapse:separate;border-spacing:5px;margin:0 0 16px}
 table.grade .cab{font-size:13.5px;font-weight:700;color:var(--accent);text-align:center;padding:0 4px}
 button.cel{font:inherit;font-size:14px;font-weight:600;color:var(--accent);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;min-width:58px;min-height:40px}
@@ -2750,6 +2760,35 @@ function desenhaMud(EST){
 }
 /* ---- arco: golpes fundamentais e cruzamento de cordas ----
    Procedimento de Gaylord Yost, The Key to the Mastery of Bowing (1938). */
+var GOLPE_CURTO=['Arco inteiro','Um terço','Notas curtas','Spiccato','Staccato firme','Staccato numa arcada'];
+function miniGrupo(rot,campo,itens,sel){
+  return '<div class="mini" role="group" aria-label="'+rot+'"><span class="miniR">'+rot+'</span><div class="miniB">'+
+    itens.map(function(x){var s=(x.v===sel);
+      return '<button type="button" class="mb'+(s?' sel':'')+'" data-mini="'+campo+'" data-v="'+x.v+'" aria-pressed="'+(s?'true':'false')+'"'+(x.tit?' title="'+x.tit+'" aria-label="'+x.tit+'"':'')+'>'+x.t+'</button>';}).join('')+
+    '</div></div>';
+}
+function minisArco(modo,golpe,CJ,comCordas){
+  var o='<div class="minis">';
+  o+=miniGrupo('Estudo','aModo',[{v:'cruz',t:'Soltas',tit:'Cruzamento de cordas soltas'},{v:'dedos',t:'Com dedos',tit:'Cruzamento com dedilhado'},{v:'duplas',t:'Duplas',tit:'Cordas duplas'}],modo);
+  o+=miniGrupo('Golpe','aG',GOLPES.map(function(g,i){return {v:i,t:g.n+' · '+GOLPE_CURTO[i],tit:g.n+'. '+g.nome};}),S.aG);
+  if(golpe.reg==='movel')o+=miniGrupo('Arco','aReg',REGS.map(function(R,i){return {v:i,t:eCap(R.rot.replace(/^n[oa] /,'')),tit:'Parte do arco: '+R.rot};}),S.aReg);
+  if(comCordas)o+=miniGrupo('Cordas','aCj',CJ.map(function(c,i){return {v:i,t:eCap(c.rot.replace(/^cordas /,'')),tit:eCap(c.rot)};}),S.aCj);
+  return o+'</div>';
+}
+/* um toque muda a escolha e redesenha; o botão escolhido rola para ficar à vista */
+function ligaMinis(aoMudar){
+  Array.prototype.forEach.call(document.querySelectorAll('#conteudo button.mb[data-mini]'),function(b){
+    b.addEventListener('click',function(){
+      var c=b.getAttribute('data-mini'), v=b.getAttribute('data-v');
+      S[c]=(c==='aModo')?v:parseInt(v,10);
+      if(aoMudar)aoMudar(c);
+      desenha();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#conteudo .miniB'),function(r){
+    var s=r.querySelector('.mb.sel'); if(s&&r.scrollWidth>r.clientWidth)r.scrollLeft=Math.max(0,s.offsetLeft-r.offsetLeft-r.clientWidth/2+s.offsetWidth/2);
+  });
+}
 var GOLPES=[
  {n:1,nome:'Arco inteiro, rápido',reg:'inteiro',din:'pp e depois ff',
   nota:'Todo o comprimento do arco em cada nota, do talão à ponta e de volta.',dur:1.0,lig:1},
@@ -3102,17 +3141,7 @@ function desenhaArco(EST){
   o.push('<p class="note">Estudo da mão direita: as cordas soam soltas, para que a atenção fique inteira no arco. '+
     (duplas?'Nas cordas duplas o arco percorre duas cordas ao mesmo tempo, de modo igual e seguro; os dedos pousam juntos (Kummer, §13).'
           :'Yost trata o cruzamento de cordas como a maior dificuldade do arco, e manda praticar cada movimento junto com o seu reverso.')+'</p>');
-  o.push('<div class="ctrl2">');
-  o.push('<label class="cx">Estudo <select id="aModo">'+
-    ['<option value="cruz"'+(duplas?'':' selected')+'>Cruzamento de cordas soltas</option>',
-     '<option value="dedos">Cruzamento com dedilhado</option>',
-     '<option value="duplas"'+(duplas?' selected':'')+'>Cordas duplas</option>'].join('')+'</select></label>');
-  o.push('<label class="cx">Golpe <select id="aG">'+GOLPES.map(function(g,i2){return '<option value="'+i2+'"'+(i2===S.aG?' selected':'')+'>'+g.n+'. '+g.nome+'</option>';}).join('')+'</select></label>');
-  if(golpe.reg==='movel')
-    o.push('<label class="cx">Parte do arco <select id="aReg">'+REGS.map(function(R,i2){return '<option value="'+i2+'"'+(i2===S.aReg?' selected':'')+'>'+eCap(R.rot)+'</option>';}).join('')+'</select></label>');
-  if(!duplas)
-    o.push('<label class="cx">Cordas <select id="aCj">'+CJ.map(function(c,i2){return '<option value="'+i2+'"'+(i2===S.aCj?' selected':'')+'>'+eCap(c.rot)+'</option>';}).join('')+'</select></label>');
-  o.push('</div>');
+  o.push(minisArco(duplas?'duplas':'cruz',golpe,CJ,!duplas));
   o.push('<p class="note" style="margin:-4px 0 12px"><b>'+golpe.n+'. '+golpe.nome+'</b> \u2014 '+golpe.nota+' Dinâmica: '+golpe.din+'. '+
     (golpe.reg==='movel'?'Aqui, '+reg.rot+'.':'')+'</p>');
   o.push('<div class="painel arcoFixo">'+svgBarraArco(reg.a,reg.b,EST).svg+'</div>');
@@ -3138,11 +3167,7 @@ function desenhaArco(EST){
   o.push('</section>');
   document.getElementById('conteudo').innerHTML=o.join('');
   document.getElementById('titulo').textContent='Arco \u00b7 '+I.nome;
-  var md=document.getElementById('aModo');
-  md.addEventListener('change',function(){S.aModo=this.value;desenha();});
-  function liga(id,campo){var el=document.getElementById(id);
-    if(el)el.addEventListener('change',function(){S[campo]=parseInt(this.value,10);desenha();});}
-  liga('aG','aG'); liga('aReg','aReg'); liga('aCj','aCj');
+  ligaMinis();
   ligaRep(function(){if(!arcoTocando())guiaArco(-1);});
   Array.prototype.forEach.call(document.querySelectorAll('.pads .cel[data-lig]'),function(b){
     b.addEventListener('click',function(){var i3=parseInt(b.getAttribute('data-lig'),10);
@@ -3213,19 +3238,7 @@ function desenhaCruzDedos(EST){
   var o=[];
   o.push('<section class="q"><h3>'+eCap(pad.rot)+' com dedilhado · '+cj.rot+' · '+pd.rot+'</h3>');
   o.push('<p class="note">Yost trata o cruzamento de cordas como a maior dificuldade do arco, e diz que o problema mais importante é coordenar, <b>num só e mesmo exercício</b>, o movimento e o seu reverso. Aqui o par de cordas recebe um dedo de cada lado: muda-se o dedilhado e o braço tem de reencontrar o nível das cordas com outra mão.</p>');
-  o.push('<div class="ctrl2">');
-  o.push('<label class="cx">Estudo <select id="aModo">'+
-    '<option value="cruz">Cruzamento de cordas soltas</option>'+
-    '<option value="dedos" selected>Cruzamento com dedilhado</option>'+
-    '<option value="duplas">Cordas duplas</option></select></label>');
-  o.push('<label class="cx">Cordas <select id="aCj">'+CJ.map(function(c,i2){
-    return '<option value="'+i2+'"'+(i2===S.aCj?' selected':'')+'>'+eCap(c.rot)+'</option>';}).join('')+'</select></label>');
-  o.push('<label class="cx">Golpe <select id="aG">'+GOLPES.map(function(g,i2){
-    return '<option value="'+i2+'"'+(i2===S.aG?' selected':'')+'>'+g.n+'. '+g.nome+'</option>';}).join('')+'</select></label>');
-  if(golpe.reg==='movel')
-    o.push('<label class="cx">Parte do arco <select id="aReg">'+REGS.map(function(R,i2){
-      return '<option value="'+i2+'"'+(i2===S.aReg?' selected':'')+'>'+eCap(R.rot)+'</option>';}).join('')+'</select></label>');
-  o.push('</div>');
+  o.push(minisArco('dedos',golpe,CJ,true));
   /* o cartão fixo: a barra do arco, a célula na pauta, as repetições e o guia */
   if(bons){
     o.push('<p class="rot">A célula, '+(S.fRev?'com o movimento reverso':'num sentido só')+'</p>');
@@ -3267,10 +3280,7 @@ function desenhaCruzDedos(EST){
   o.push('</section>');
   document.getElementById('conteudo').innerHTML=o.join('');
   document.getElementById('titulo').textContent='Arco · cruzamento com dedilhado · '+I.nome;
-  document.getElementById('aModo').addEventListener('change',function(){S.aModo=this.value;desenha();});
-  document.getElementById('aCj').addEventListener('change',function(){S.aCj=parseInt(this.value,10);S.fA=null;S.fG=null;desenha();});
-  document.getElementById('aG').addEventListener('change',function(){S.aG=parseInt(this.value,10);desenha();});
-  var ar=document.getElementById('aReg'); if(ar)ar.addEventListener('change',function(){S.aReg=parseInt(this.value,10);desenha();});
+  ligaMinis(function(c){if(c==='aCj'){S.fA=null;S.fG=null;}});
   ligaRep(function(){if(!arcoTocando())guiaArco(-1);});
   var fRevCx=document.getElementById('fRev'); if(fRevCx)fRevCx.addEventListener('change',function(){S.fRev=this.checked;desenha();});
   Array.prototype.forEach.call(document.querySelectorAll('.pads .cel[data-lig]'),function(b){
