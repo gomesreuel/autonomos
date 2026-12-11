@@ -900,6 +900,20 @@ section.q:has(#aToca.tocando) .pads .cel.sel::after{content:"\25A0";position:abs
 }
 /* aba Instrumento: as figuras cabem na largura da tela, sem barra de rolagem */
 body.estreito .painel.rola svg.figInst,body.estreito .painel.rola svg.figLarga{min-width:0;width:100%}
+/* tablet deitado: duas colunas, a figura fixa à esquerda */
+body.tabH .tabDuo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:22px;align-items:start}
+body.tabH .tabEsq{position:sticky;top:var(--topoTab,130px);max-height:calc(100vh - var(--topoTab,130px) - 10px);overflow:auto;overscroll-behavior:contain}
+body.tabH .tabEsq.alto{position:static;max-height:none;overflow:visible}
+body.tabH .tabEsq>*:first-child,body.tabH .tabDir>*:first-child{margin-top:0}
+body.tabH .tabEsq .painel{margin-bottom:10px}
+body.tabH .tabEsq .cartaoFixo svg,body.tabH .tabEsq .arcoFixo svg,body.tabH .tabEsq .cordasFixo svg,body.tabH .tabEsq .painel:not(.rola):not(.rolaMapa) svg{min-width:0!important;width:100%!important;height:auto!important;max-height:none!important}
+body.tabH .tabEsq .cartaoFixo .painel{overflow:hidden}
+body.tabH .pads.fms{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+body.tabH .pads.fms .cel.fm{padding:3px 2px;border-radius:8px;gap:0;min-height:0;justify-content:center}
+body.tabH .pads.fms .cel.fm svg{height:auto;width:100%;max-width:100%;aspect-ratio:68/21}
+body.tabH .pads.fms .cel.fm span{display:none}
+body.tabH .rot:has(+ .pads.fms) .dica{display:none}
+body.tabH .rot .fmNome{font-weight:700;text-transform:none;letter-spacing:0;margin-left:4px}
 /* barra do arco mais baixa no celular */
 @media (max-width:720px){
  section.q:not(.emfoco) > .painel.arcoFixo{height:43px!important}
@@ -3127,7 +3141,7 @@ function repBts(){
 /* no celular: só o símbolo da arcada, recortado e grande; o nome da escolhida vai no título */
 function apertaFms(){
   var g=document.querySelector('.pads.fms'); if(!g)return;
-  if(!(window.matchMedia&&window.matchMedia('(max-width:720px)').matches))return;
+  if(!(window.matchMedia&&window.matchMedia('(max-width:720px)').matches)&&!document.body.classList.contains('tabH'))return;
   Array.prototype.forEach.call(g.querySelectorAll('.cel.fm svg'),function(v){
     v.setAttribute('viewBox','2 9 68 21');v.removeAttribute('width');v.removeAttribute('height');});
   var sel=g.querySelector('.cel.sel'),p=g.previousElementSibling;
@@ -3135,10 +3149,51 @@ function apertaFms(){
     if(!n){n=document.createElement('b');n.className='fmNome';p.insertBefore(n,p.firstChild.nextSibling);}
     n.textContent=sel.getAttribute('aria-label')||'';}
 }
+/* ---- tablet deitado: duas colunas. A figura (braço, pauta ou quadro do arco)
+   fica fixa à esquerda; textos e controles ficam à direita, sem rolar a página
+   para ver o desenho. ---- */
+function tabletQ(){
+  if(estreitoQ()||!window.matchMedia)return false;
+  var forca=/[?&]tablet=1/.test(location.search);
+  if(!forca&&!window.matchMedia('(pointer:coarse)').matches)return false;
+  return window.matchMedia('(orientation:landscape) and (max-height:920px)').matches;
+}
+function arrumaTab(){
+  var tab=tabletQ();
+  document.body.classList.toggle('tabH',tab);
+  if(!tab)return;
+  var g=document.getElementById('grupos'), tp=document.getElementById('topo');
+  var alto=(g?g.offsetHeight:0)+(tp?tp.offsetHeight:0);
+  document.documentElement.style.setProperty('--topoTab',(alto+8)+'px');
+  Array.prototype.forEach.call(document.querySelectorAll('section.q'),function(sec){
+    if(sec.querySelector(':scope > .tabDuo')||sec.querySelector('#oLinhas'))return;
+    var filhos=Array.prototype.slice.call(sec.children);
+    function fig(c){return c.matches('.painel:not(.rola):not(.rolaMapa), .afiPainel, .cartaoFixo, .arcoFixo, .cordasFixo');}
+    var temFig=filhos.some(fig), esq=[];
+    /* a pauta vai junto da figura quando, à direita, ficaria longe dela */
+    var acima=0;
+    filhos.forEach(function(c,k){
+      var pauta=c.matches('.painel.rola, .painel.rolaMapa');
+      var leva=temFig?(fig(c)||(pauta&&acima>window.innerHeight*0.45)):pauta;
+      if(!leva){ acima+=c.offsetHeight; return; }
+      var ant=filhos[k-1]; if(ant&&ant.matches('p.rot')&&esq.indexOf(ant)<0)esq.push(ant);
+      if(esq.indexOf(c)<0)esq.push(c);
+      var j=k+1; while(filhos[j]&&filhos[j].matches('p.dica, div.proximo')){esq.push(filhos[j]);j++;}
+      if(filhos[j]&&filhos[j].matches('div.barra')&&(pauta||j===k+1))esq.push(filhos[j]);
+    });
+    if(!esq.length)return;
+    var duo=document.createElement('div'), e=document.createElement('div'), d=document.createElement('div');
+    duo.className='tabDuo'; e.className='tabEsq'; d.className='tabDir';
+    filhos.forEach(function(c){(esq.indexOf(c)>=0?e:d).appendChild(c);});
+    duo.appendChild(e); duo.appendChild(d); sec.appendChild(duo);
+    /* se a figura não cabe inteira na altura da tela, ela rola com a página */
+    if(e.scrollHeight>e.clientHeight+4)e.classList.add('alto');
+  });
+}
 /* no celular: corta o branco de cima de todas as pautas, sem mudar a escala.
    Vale para cada pauta nova que aparece em qualquer aba. */
 function apertaPauta(){
-  if(!(window.matchMedia&&window.matchMedia('(max-width:720px)').matches))return;
+  if(!(window.matchMedia&&window.matchMedia('(max-width:720px)').matches)&&!document.body.classList.contains('tabH'))return;
   Array.prototype.forEach.call(document.querySelectorAll('svg[aria-label^="As notas na pauta"]:not([data-ap])'),function(sv){
     var vb=(sv.getAttribute('viewBox')||'').split(/[ ,]+/).map(Number);
     if(vb.length!==4||vb[1]!==0){sv.setAttribute('data-ap','0');return;}
@@ -3154,9 +3209,9 @@ function apertaPauta(){
     if(!window.MutationObserver)return;
     var pend=false;
     new MutationObserver(function(){ if(pend)return; pend=true;
-      (window.requestAnimationFrame||setTimeout)(function(){pend=false;apertaPauta();}); })
+      (window.requestAnimationFrame||setTimeout)(function(){pend=false;arrumaTab();apertaPauta();}); })
       .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','aria-pressed']});
-    apertaPauta();
+    arrumaTab(); apertaPauta();
   }
   if(document.body)ini(); else document.addEventListener('DOMContentLoaded',ini);
 })();
