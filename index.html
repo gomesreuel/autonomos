@@ -799,6 +799,14 @@ body.estreito #titulo{margin-top:8px}
  section.q:not(.emfoco)>.painel.arcoFixo svg{height:46px!important;width:100%!important;min-width:0!important}
  section.q:not(.emfoco)>.painel.arcoFixo+.painel.cordasFixo{top:56px;margin-top:0;border-top:1px dashed var(--line);border-top-left-radius:0;border-top-right-radius:0}
 }
+
+/* ---- aba Arco: repetições em botões ---- */
+.repGrupo{flex-wrap:nowrap}
+.repBts{display:inline-flex;gap:5px}
+.repBts .rep{font:inherit;font-size:15px;font-weight:800;min-width:44px;min-height:40px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--accent);cursor:pointer;font-variant-numeric:tabular-nums}
+.repBts .rep.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.repBts .rep:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+@media (max-width:720px){.repBts .rep{min-width:40px;min-height:36px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -2937,6 +2945,23 @@ function svgArcoGeo(){
   return {X0:X0,L:W-2*X0};
 }
 /* ---- a aba ---- */
+/* repetições do estudo de arco: botões 3, 4, 6 e 8 */
+function repBts(){
+  var o='<span class="cx repGrupo" role="group" aria-label="Repetições">Repetições <span class="repBts">';
+  [3,4,6,8].forEach(function(n){var s=(S.aRep===n);
+    o+='<button type="button" class="rep'+(s?' sel':'')+'" data-rep="'+n+'" aria-pressed="'+(s?'true':'false')+'">'+n+'</button>';});
+  return o+'</span></span>';
+}
+function ligaRep(depois){
+  Array.prototype.forEach.call(document.querySelectorAll('.repBts .rep'),function(b){
+    b.addEventListener('click',function(){
+      S.aRep=parseInt(b.getAttribute('data-rep'),10);
+      Array.prototype.forEach.call(document.querySelectorAll('.repBts .rep'),function(x){var s=(x===b);
+        x.classList.toggle('sel',s);x.setAttribute('aria-pressed',s?'true':'false');});
+      if(depois)depois();
+    });
+  });
+}
 function desenhaArco(EST){
   limpaArco();
   if(S.aModo==null)S.aModo='cruz';
@@ -2980,7 +3005,7 @@ function desenhaArco(EST){
     o.push('<label class="cx">Parte do arco <select id="aReg">'+REGS.map(function(R,i2){return '<option value="'+i2+'"'+(i2===S.aReg?' selected':'')+'>'+eCap(R.rot)+'</option>';}).join('')+'</select></label>');
   if(!duplas)
     o.push('<label class="cx">Cordas <select id="aCj">'+CJ.map(function(c,i2){return '<option value="'+i2+'"'+(i2===S.aCj?' selected':'')+'>'+eCap(c.rot)+'</option>';}).join('')+'</select></label>');
-  o.push('<label class="cx">Repetições <input type="number" id="aRep" min="1" max="30" step="1" value="'+S.aRep+'"></label>');
+  o.push(repBts());
   o.push('</div>');
   o.push('<p class="note" style="margin:-4px 0 12px"><b>'+golpe.n+'. '+golpe.nome+'</b> \u2014 '+golpe.nota+' Dinâmica: '+golpe.din+'. '+
     (golpe.reg==='movel'?'Aqui, '+reg.rot+'.':'')+'</p>');
@@ -3014,9 +3039,7 @@ function desenhaArco(EST){
   function liga(id,campo){var el=document.getElementById(id);
     if(el)el.addEventListener('change',function(){S[campo]=parseInt(this.value,10);desenha();});}
   liga('aG','aG'); liga('aReg','aReg'); liga('aCj','aCj');
-  var rp=document.getElementById('aRep');
-  if(rp)rp.addEventListener('change',function(){var v=parseInt(this.value,10);
-    if(isNaN(v)||v<1)v=1; if(v>30)v=30; S.aRep=v; this.value=v;});
+  ligaRep();
   Array.prototype.forEach.call(document.querySelectorAll('.pads .cel[data-lig]'),function(b){
     b.addEventListener('click',function(){S.aLig=parseInt(b.getAttribute('data-lig'),10);desenha();
       var t=document.getElementById('aToca'); if(t)t.click();});
@@ -3097,7 +3120,7 @@ function desenhaCruzDedos(EST){
       return '<option value="'+i2+'"'+(i2===S.aReg?' selected':'')+'>'+eCap(R.rot)+'</option>';}).join('')+'</select></label>');
   o.push('<label class="cx">Arcada <select id="aLig">'+ARCADAS.map(function(x,i2){
     return '<option value="'+i2+'"'+(i2===S.aLig?' selected':'')+'>'+(x.tab?(i2+1)+'. ':'')+x.rot+'</option>';}).join('')+'</select></label>');
-  o.push('<label class="cx">Repetições <input type="number" id="aRep" min="1" max="30" step="1" value="'+S.aRep+'"></label>');
+  o.push(repBts());
   o.push('<label class="cx"><input type="checkbox" id="fRev"'+(S.fRev?' checked':'')+'> com o movimento reverso</label>');
   o.push('</div>');
   o.push('<p class="rot">Padrão de cruzamento</p><div class="pads">');
@@ -3140,7 +3163,7 @@ function desenhaCruzDedos(EST){
   document.getElementById('aG').addEventListener('change',function(){S.aG=parseInt(this.value,10);desenha();});
   var ar=document.getElementById('aReg'); if(ar)ar.addEventListener('change',function(){S.aReg=parseInt(this.value,10);desenha();});
   document.getElementById('aLig').addEventListener('change',function(){S.aLig=parseInt(this.value,10);desenha();});
-  document.getElementById('aRep').addEventListener('change',function(){S.aRep=Math.max(1,Math.min(30,parseInt(this.value,10)||4));desenha();});
+  ligaRep(desenha);
   document.getElementById('fRev').addEventListener('change',function(){S.fRev=this.checked;desenha();});
   Array.prototype.forEach.call(document.querySelectorAll('.cel[data-pad]'),function(b){
     b.addEventListener('click',function(){S.aPad=parseInt(b.getAttribute('data-pad'),10);desenha();});});
