@@ -1000,6 +1000,26 @@ body.tabH.deitado .tabEsq .painel{padding-top:4px;padding-bottom:4px;margin-bott
 body.tabH.deitado .tabEsq .arcoFixo,body.tabH.deitado .tabEsq .cordasFixo,body.tabH.deitado .tabEsq .cartaoFixo{position:static;height:auto!important;top:auto}
 body.tabH.deitado .tabDir>h3{font-size:16px}
 body.tabH.deitado .tabDir .note{font-size:12.5px;line-height:1.4}
+/* fórmulas de arcada pela tabela de Yost: filtro pelo tamanho da ligadura */
+.ligF{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0 0 6px}
+.ligF .ligFr{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.ligF .lf{min-width:34px;min-height:30px;padding:2px 9px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.ligF .lf.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pads.fms .cel.fm[hidden]{display:none!important}
+.rot .tabY{font-weight:600;text-transform:none;letter-spacing:0;margin-left:4px}
+.note.dicaY{font-size:12.5px;line-height:1.4;margin:6px 0 10px;color:var(--muted)}
+@media (max-width:720px){
+ .pads.fms.n6,.pads.fms.n8{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .pads.fms.n12,.pads.fms.n16{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .rot:has(+ .ligF) .dica{display:none}
+ .ligF{gap:3px}
+ .ligF .ligFr{display:none}
+ .ligF .lf{min-width:30px;min-height:28px;font-size:12.5px;padding:2px 7px}
+ .note.dicaY{font-size:11.5px;margin:4px 0 8px}
+}
+body.tabH .pads.fms.n6,body.tabH .pads.fms.n8{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.tabH .pads.fms.n12,body.tabH .pads.fms.n16{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.tabH .rot:has(+ .ligF) .dica{display:none}
 /* barra do arco mais baixa no celular */
 @media (max-width:720px){
  section.q:not(.emfoco) > .painel.arcoFixo{height:43px!important}
@@ -3031,6 +3051,100 @@ var ARCADAS=[
  {id:'dl3', rot:'uma solta, três ligadas',    g:[{n:1,e:'d'},{n:3,e:'l'}]},
  {id:'uma', rot:'tudo numa arcada',           g:[{n:0,e:'l'}]}
 ];
+/* ---- as tabelas de arcadas de Yost, pelo tamanho da célula ----
+   Em «The Key to the Mastery of Bowing» (1938) a tabela muda com o número de
+   notas do padrão (p. 9): Tabela 1 para 4 notas e Tabela 2 para 8 (o padrão de 4
+   com o seu reverso); Tabela 3 para 6 e Tabela 4 para 12 (o de 6 com o reverso);
+   Tabela 9 para 16 (p. 12). Assim cada ligadura começa sempre no mesmo ponto do
+   cruzamento. Código de cada fórmula, na ordem do autor: d destacada · s staccato ·
+   L ligadas · S staccato ligado · T louré; o número diz quantas notas. */
+var YOST_TAB={1:{n:4,p:9,f:["4d", "4s", "2L 2s", "2s 2L", "2L 2d", "2d 2L", "2T 2T", "2S 2S", "2L 2T", "2T 2L", "2L 2S", "2S 2L", "2L 2L", "4T", "4S", "s 3S", "3S s"]},2:{n:8,p:9,f:["8d", "8s", "2L 4s 2L", "2s 2L 2L 2s", "2L 2s 2L 2s", "2s 2L 2s 2L", "2L 6s", "s 2S 2s 2S s", "2S 2S 2S 2S", "2L 2d 2L 2d", "2d 2L 2d 2L", "2T 2T 2T 2T", "2L 2T 2L 2T", "2T 2L 2T 2L", "2L 2S 2L 2S", "2S 2L 2S 2L", "s 3S 3S s", "3S 2s 3S", "s 3S s 3S", "3S s 3S s", "4T 4T", "4S 4S", "2L 2L 2L 2L"]},3:{n:6,p:9,f:["6d", "6s", "3T 3T", "3S 3S", "3L 3L", "2L 2L 2L", "2L 4L", "4L 2L", "2T 2T 2T", "2S 2S 2S", "2S s 2S s", "s 2S s 2S", "2s 2S 2s", "4s 2L", "2L 4s", "d 2L d 2L", "2L d 2L d", "4d 2L", "2L 4d", "2d 2L 2d", "4S 2S", "2S 4S", "6T", "6S", "6L", "d 5S", "5S d", "3L 3S", "3S 3L", "3d 3L", "3L 3d", "3d 3s", "3L 3s", "3s 3L"]},4:{n:12,p:9,f:["12d", "12s", "2S 2S 2S 2S 2S 2S", "2T 2T 2T 2T 2T 2T", "s 2S s 2S s 2S s 2S", "2S s 2S s 2S s 2S s", "2s 2S 4s 2S 2s", "d 2L d 2L d 2L d 2L", "2L d 2L d 2L d 2L d", "4s 2L 4s 2L", "4d 2L 4d 2L", "2L 4s 2L 4s", "2L 4d 2L 4d", "2d 2L 4d 2L 2d", "3T 3T 3T 3T", "3S 3S 3S 3S", "3L 3L 3L 3L", "4L 2L 4L 2L", "2L 4L 2L 4L", "4L 2L 2L 4L", "4S 2S 4S 2S", "2S 4S 4S 2S", "4S 2S 2S 4S", "6T 6T", "6S 6S", "6L 6L", "6d 6L", "6s 6L", "6d 6s", "2L 10s", "2L 4S 2L 4S", "3L 3S 3L 3S", "3S 3L 3S 3L", "3d 3L 3d 3L", "3L 3d 3L 3d", "3d 3s 3d 3s", "3s 3d 3s 3d", "3L 3s 3L 3s", "3s 3L 3s 3L", "12S", "12L"]},9:{n:16,p:12,f:["16d", "16s", "2S 2S 2S 2S 2S 2S 2S 2S", "3S s 3S s 3S s 3S s", "s 3S s 3S s 3S s 3S", "3S s 3S s s 3S s 3S", "s 3S s 3S 3S s 3S s", "4S 4S 4S 4S", "8S 8S", "16S"]}};
+var NUMX={1:'uma',2:'duas',3:'três',4:'quatro',5:'cinco',6:'seis',8:'oito',10:'dez',12:'doze',16:'dezesseis'};
+function numx(n){return NUMX[n]||String(n);}
+function yostTok(t){var m=/^(\d*)([dsLST])$/.exec(t);return {n:m[1]?parseInt(m[1],10):1,c:m[2]};}
+function yostGrupos(cod){var g=[];cod.split(' ').forEach(function(t){var k=yostTok(t);
+  if(k.c==='d'||k.c==='s'){for(var i=0;i<k.n;i++)g.push({n:1,e:k.c});}
+  else g.push({n:k.n,e:k.c==='L'?'l':k.c==='S'?'ls':'lt'});});return g;}
+function yostFrase(t){var k=yostTok(t),w=numx(k.n);
+  if(k.c==='d')return k.n===1?'uma destacada':w+' destacadas';
+  if(k.c==='s')return k.n===1?'uma em staccato':w+' em staccato';
+  return w+(k.c==='L'?' ligadas':k.c==='S'?' em staccato ligado':' em louré');}
+function yostNome(cod){var t=cod.split(' ');
+  if(t.length===1){var k0=yostTok(t[0]);
+    if(k0.c==='d')return 'destacadas'; if(k0.c==='s')return 'staccato';
+    return yostFrase(t[0])+', numa arcada';}
+  /* um período que se repete diz-se uma vez só */
+  for(var p=1;p<=t.length/2;p++){ if(t.length%p)continue; var ok=true;
+    for(var i=p;i<t.length;i++)if(t[i]!==t[i-p]){ok=false;break;}
+    if(!ok)continue;
+    if(p===1){var k1=yostTok(t[0]),w=numx(k1.n);
+      return (k1.c==='L'?'ligadas':k1.c==='S'?'staccato ligado':'louré')+', '+w+' a '+w;}
+    return t.slice(0,p).map(yostFrase).join(', ')+(t.length/p===2?', duas vezes':', '+numx(t.length/p)+' vezes');}
+  return t.map(yostFrase).join(', ');}
+var ARCX={};
+function yostTabsDe(n){return n===4?[1]:n===8?[2]:n===6?[3]:n===12?[4]:n===16?[9,2]:null;}
+function ligsDe(x){var lg=[];(x.g||[]).forEach(function(q){if(q.n>1&&lg.indexOf(q.n)<0)lg.push(q.n);});return lg;}
+/* as fórmulas que servem a uma célula de n notas: a tabela de Yost, ou a lista geral */
+function arcadasPara(n){
+  var ts=yostTabsDe(n); if(!ts)return ARCADAS;
+  if(ARCX[n])return ARCX[n];
+  var L=[]; ts.forEach(function(t){ YOST_TAB[t].f.forEach(function(cod,i){
+    var g=yostGrupos(cod);
+    L.push({id:'Y'+t+'.'+(i+1),tab:t,num:i+1,cod:cod,rot:yostNome(cod)+(t!==ts[0]?' (Tabela '+t+', em cada metade)':''),g:g,ligs:ligsDe({g:g})});});});
+  return (ARCX[n]=L);
+}
+function assinArc(f,n){return aplicaArcada(n,f).map(function(q){return q.e+q.tam+(q.ini?'^':'');}).join(',');}
+/* a fórmula escolhida; se a célula mudou de tamanho, procura a mesma arcada na nova tabela */
+function arcadaDe(n){
+  var L=arcadasPara(n), i=S.aLig;
+  if(S.aLigN!==n||i==null||i>=L.length){
+    var ant=S.aLigCod?{g:yostGrupos(S.aLigCod)}:((S.aLigN==null&&i!=null&&ARCADAS[i])?ARCADAS[i]:null), a=ant?assinArc(ant,n):null;
+    i=0; if(a)for(var k=0;k<L.length;k++)if(assinArc(L[k],n)===a){i=k;break;}
+  }
+  S.aLig=i; S.aLigN=n; S.aLigCod=L[i].cod||null; return L[i];
+}
+function dicaYost(f){
+  var temLig=false,temSolta=false,stacc=false;
+  (f.g||[]).forEach(function(q){ if(q.n>1||q.n===0)temLig=true; else temSolta=true; if(q.e==='s'||q.e==='ls')stacc=true;});
+  if(temLig&&temSolta)return 'Yost: quando ligadas e soltas se misturam, as ligadas vão com o arco inteiro e as soltas alternam ponta e talão (p. 3).';
+  if(stacc)return 'Yost: o staccato se pratica firme e leve, no talão, no meio e na ponta; a pressão vem do punho, não do braço inteiro (pp. 2-3).';
+  return 'Yost: pratique no talão, no meio e na ponta do arco (p. 3).';
+}
+/* a grade das fórmulas: a tabela certa para a célula e um filtro pelo tamanho da ligadura */
+function gradeArcadas(L,n){
+  var ts=yostTabsDe(n), tam=[], semLig=false;
+  L.forEach(function(x){var lg=x.ligs||ligsDe(x); if(!lg.length)semLig=true; lg.forEach(function(k){if(tam.indexOf(k)<0)tam.push(k);});});
+  tam.sort(function(a,b){return a-b;});
+  var opc=[-1].concat(semLig?[0]:[]).concat(tam);
+  if(S.aLigF==null||opc.indexOf(S.aLigF)<0)S.aLigF=-1;
+  var o=['<p class="rot">Fórmula de arcada'+(ts?' <span class="tabY">· Tabela '+ts[0]+' de Yost, '+numx(n)+' notas</span>':'')+' <span class="dica">· toque para ouvir; toque de novo para parar</span></p>'];
+  if(tam.length>1){
+    o.push('<div class="ligF" role="group" aria-label="Notas por ligadura"><span class="ligFr">Ligadura</span>');
+    opc.forEach(function(k){var s=(k===S.aLigF);
+      o.push('<button type="button" class="lf'+(s?' sel':'')+'" data-lf="'+k+'" aria-pressed="'+(s?'true':'false')+'">'+(k<0?'todas':k===0?'sem':k)+'</button>');});
+    o.push('</div>');
+  }
+  o.push('<div class="pads fms n'+n+'">');
+  L.forEach(function(x,i2){var sel=(i2===S.aLig), nm=(x.num?x.num+'. ':'')+x.rot;
+    o.push('<button class="cel fm'+(sel?' sel':'')+'" data-lig="'+i2+'" data-ligs="'+(x.ligs||ligsDe(x)).join(' ')+'" aria-pressed="'+(sel?'true':'false')+'" aria-label="'+nm+'" title="'+nm+'">'+
+      svgArcada(x,Math.min(n,16),sel)+'<span>'+nm+'</span></button>');});
+  o.push('</div>');
+  var f=L[S.aLig]; if(f)o.push('<p class="note dicaY">'+dicaYost(f)+'</p>');
+  return o.join('');
+}
+function aplicaFiltroLig(){
+  var fz=(S.aLigF==null?-1:S.aLigF);
+  Array.prototype.forEach.call(document.querySelectorAll('.pads.fms .cel.fm'),function(b){
+    var lg=(b.getAttribute('data-ligs')||'').split(' ').filter(Boolean).map(Number);
+    b.hidden=!(fz<0||(fz===0?!lg.length:lg.indexOf(fz)>=0)||b.classList.contains('sel'));});
+  Array.prototype.forEach.call(document.querySelectorAll('.ligF .lf'),function(b){
+    var s=(parseInt(b.getAttribute('data-lf'),10)===fz); b.classList.toggle('sel',s); b.setAttribute('aria-pressed',s?'true':'false');});
+}
+function ligaFiltroLig(){
+  Array.prototype.forEach.call(document.querySelectorAll('.ligF .lf'),function(b){
+    b.addEventListener('click',function(){S.aLigF=parseInt(b.getAttribute('data-lf'),10); aplicaFiltroLig();});});
+  aplicaFiltroLig();
+}
 /* para cada nota: direção do arco (1 baixo, -1 cima), estilo, lugar no grupo */
 function aplicaArcada(n,f){
   var out=[],d=1,i=0,gi=0;
@@ -3230,8 +3344,11 @@ function apertaFms(){
   var g=document.querySelector('.pads.fms'); if(!g)return;
   if(!(window.matchMedia&&window.matchMedia('(max-width:720px)').matches)&&!document.body.classList.contains('tabH'))return;
   Array.prototype.forEach.call(g.querySelectorAll('.cel.fm svg'),function(v){
-    v.setAttribute('viewBox','2 9 68 21');v.removeAttribute('width');v.removeAttribute('height');});
+    var W=parseFloat((v.getAttribute('viewBox')||'0 0 82 34').split(/[ ,]+/)[2])||82;
+    if(!v.getAttribute('data-ap')){v.setAttribute('viewBox','2 9 '+(W-14)+' 21');v.setAttribute('data-ap','1');}
+    v.removeAttribute('width');v.removeAttribute('height');v.style.aspectRatio=(W-14)+'/21';});
   var sel=g.querySelector('.cel.sel'),p=g.previousElementSibling;
+  if(p&&p.classList.contains('ligF'))p=p.previousElementSibling;
   if(sel&&p&&p.classList.contains('rot')){var n=p.querySelector('.fmNome');
     if(!n){n=document.createElement('b');n.className='fmNome';p.insertBefore(n,p.firstChild.nextSibling);}
     n.textContent=sel.getAttribute('aria-label')||'';}
@@ -3310,7 +3427,9 @@ function arrumaTab(){
     duo.appendChild(e); duo.appendChild(d); sec.appendChild(duo);
     /* aba Arco: as fórmulas de arcada descem para baixo da figura, e à direita ficam só as escolhas */
     if(d.querySelector('.minis')&&(!deit||cel)){var fm=d.querySelector('.pads.fms');
-      if(fm){var rf=fm.previousElementSibling; if(rf&&rf.matches('p.rot'))e.appendChild(rf); e.appendChild(fm);}}
+      if(fm){var lf=(fm.previousElementSibling&&fm.previousElementSibling.matches('.ligF'))?fm.previousElementSibling:null,
+        rf=(lf||fm).previousElementSibling, dy=(fm.nextElementSibling&&fm.nextElementSibling.matches('.dicaY'))?fm.nextElementSibling:null;
+        if(rf&&rf.matches('p.rot'))e.appendChild(rf); if(lf)e.appendChild(lf); e.appendChild(fm); if(dy)e.appendChild(dy);}}
     /* se a figura não cabe inteira na altura da tela, ela rola com a página */
     if(e.scrollHeight>e.clientHeight+4)e.classList.add('alto');
   });
@@ -3341,6 +3460,7 @@ function apertaPauta(){
   if(document.body)ini(); else document.addEventListener('DOMContentLoaded',ini);
 })();
 function ligaRep(depois){
+  ligaFiltroLig();
   apertaFms();
   apertaPauta();
   Array.prototype.forEach.call(document.querySelectorAll('.repBts .rep'),function(b){
@@ -3382,7 +3502,7 @@ function desenhaArco(EST){
   /* com o movimento reverso: o padrão seguido do seu reverso, no mesmo estudo (Yost) */
   if(!duplas&&S.fRev){var rv=(rev&&rev!==pad)?rev.v:pad.v.slice().reverse();
     pad={rot:pad.rot,v:pad.v.concat(rv),nBase:pad.v.length};}
-  var f=ARCADAS[S.aLig], m=aplicaArcada(pad.v.length,f);
+  var LA=arcadasPara(pad.v.length), f=arcadaDe(pad.v.length), m=aplicaArcada(pad.v.length,f);
   var o=[];
   o.push('<section class="q"><h3>'+eCap(pad.rot)+' \u00b7 '+(duplas?'cordas duplas':cj.rot)+'</h3>');
   o.push('<p class="note">Estudo da mão direita: as cordas soam soltas, para que a atenção fique inteira no arco. '+
@@ -3393,13 +3513,7 @@ function desenhaArco(EST){
     (golpe.reg==='movel'?'Aqui, '+reg.rot+'.':'')+'</p>');
   o.push('<div class="painel arcoFixo">'+svgBarraArco(reg.a,reg.b,EST).svg+'</div>');
   o.push('<div class="painel cordasFixo">'+(duplas?svgDuplas(cj.pares,pad,m,EST):svgCruzamento(cj,pad,m,EST))+repLinha(duplas?'':'<label class="cx rev"><input type="checkbox" id="fRev"'+(S.fRev?' checked':'')+'> com o movimento reverso</label>')+'</div>');
-  o.push('<p class="rot">Fórmula de arcada <span class="dica">· toque para ouvir; toque de novo para parar</span></p><div class="pads fms">');
-  ARCADAS.forEach(function(x,i2){
-    var sel=(i2===S.aLig);
-    o.push('<button class="cel fm'+(sel?' sel':'')+'" data-lig="'+i2+'" aria-pressed="'+(sel?'true':'false')+'" aria-label="'+x.rot+'">'+
-      svgArcada(x,Math.min(4,pad.v.length),sel)+'<span>'+x.rot+'</span></button>');
-  });
-  o.push('</div>');
+  o.push(gradeArcadas(LA,pad.v.length));
   o.push('<p class="rot">Padrão</p><div class="pads pps">');
   L.forEach(function(x,i2){
     var sel=duplas?(i2===S.aPadD):(i2===S.aPad);
@@ -3490,7 +3604,7 @@ function desenhaCruzDedos(EST){
   var lista=[], bons=(nA&&nG);
   if(bons)vetor.forEach(function(k){lista.push(k===0?nA:nG);});
   var listas=bons?combos.map(function(cb){return vetor.map(function(k){return k===0?cb.nA:cb.nG;});}):[];
-  var f=ARCADAS[S.aLig], m=bons?aplicaArcada(lista.length,f):[];
+  var LA=arcadasPara(vetor.length), f=arcadaDe(vetor.length), m=bons?aplicaArcada(lista.length,f):[];
   var o=[];
   o.push('<section class="q"><h3>'+eCap(pad.rot)+' com dedilhado · '+cj.rot+' · '+pd.rot+'</h3>');
   o.push('<p class="note">Yost trata o cruzamento de cordas como a maior dificuldade do arco, e diz que o problema mais importante é coordenar, <b>num só e mesmo exercício</b>, o movimento e o seu reverso. Aqui o par de cordas recebe um dedo de cada lado: muda-se o dedilhado e o braço tem de reencontrar o nível das cordas com outra mão.</p>');
@@ -3503,13 +3617,7 @@ function desenhaCruzDedos(EST){
   }else{
     o.push('<p class="aviso">Esta combinação não cai sob a mão nesta posição. Escolha outro dedo na grade.</p>');
   }
-  o.push('<p class="rot">Fórmula de arcada <span class="dica">· toque para ouvir; toque de novo para parar</span></p><div class="pads fms">');
-  ARCADAS.forEach(function(x,i2){
-    var sel=(i2===S.aLig);
-    o.push('<button class="cel fm'+(sel?' sel':'')+'" data-lig="'+i2+'" aria-pressed="'+(sel?'true':'false')+'" aria-label="'+x.rot+'">'+
-      svgArcada(x,4,sel)+'<span>'+x.rot+'</span></button>');
-  });
-  o.push('</div>');
+  o.push(gradeArcadas(LA,vetor.length));
   /* o padrão de cruzamento e a grade de dedilhados, lado a lado: cada casa é um dedo na corda aguda e outro na grave */
   o.push('<div class="cruzDuo"><div><div class="cdTit"><p class="rot">Cruzamento</p></div><div class="pads pps">');
   L.forEach(function(x,i2){
