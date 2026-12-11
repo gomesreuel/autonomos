@@ -826,6 +826,11 @@ section.q:has(#aToca.tocando) .pads .cel.sel::after{content:"\25A0";position:abs
  .repLinha .cont{font-size:11.5px}
 }
 
+/* caixa do movimento reverso no rodapé do cartão fixo, ao lado do guia */
+.repRodape{flex:1 1 100%;display:flex;align-items:center;gap:8px;min-width:0}
+.repRodape .cont{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.repRodape .cx.rev{flex:none;margin:0;font-size:12.5px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+@media (max-width:720px){.repRodape .cx.rev{font-size:12px}}
 /* ---- aba Arco: ícones de arcada ainda menores no celular; cartão fixo do estudo com dedilhado ---- */
 .cartaoFixo{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:6px 8px;margin:0 0 12px}
 .cartaoFixo>.painel{border:0;border-radius:0;margin:0;padding:2px 0;background:transparent;box-shadow:none}
@@ -2964,10 +2969,10 @@ function corre(x0,x1,ms,rotulo){
   ARAF=requestAnimationFrame(f);
 }
 /* guia das repetições do estudo de arco: uma parte para cada repetição */
-function repLinha(){
+function repLinha(extra){
   var h='';for(var k=0;k<S.aRep;k++)h+='<i></i>';
   return '<div class="repLinha">'+repBts()+'<div class="repGuia" id="arcoGuia" aria-hidden="true">'+h+'</div>'+
-    '<span class="cont" id="arcoCont" aria-live="polite">toque numa arcada</span>'+
+    (extra?'<div class="repRodape">':'')+'<span class="cont" id="arcoCont" aria-live="polite">toque numa arcada</span>'+(extra?extra+'</div>':'')+
     '<button class="b btoca" id="aToca" hidden>Tocar</button></div>';
 }
 function guiaArco(r,reps){
@@ -3210,13 +3215,12 @@ function desenhaCruzDedos(EST){
   if(golpe.reg==='movel')
     o.push('<label class="cx">Parte do arco <select id="aReg">'+REGS.map(function(R,i2){
       return '<option value="'+i2+'"'+(i2===S.aReg?' selected':'')+'>'+eCap(R.rot)+'</option>';}).join('')+'</select></label>');
-  o.push('<label class="cx"><input type="checkbox" id="fRev"'+(S.fRev?' checked':'')+'> com o movimento reverso</label>');
   o.push('</div>');
   /* o cartão fixo: a barra do arco, a célula na pauta, as repetições e o guia */
   if(bons){
     o.push('<p class="rot">A célula, '+(S.fRev?'com o movimento reverso':'num sentido só')+'</p>');
     o.push('<div class="cartaoFixo"><div class="painel">'+svgBarraArco(reg.a,reg.b,EST).svg+'</div>'+
-      '<div class="painel rola" id="aPainel">'+pauta(lista,'aCruz',EST,m)+'</div>'+repLinha()+'</div>');
+      '<div class="painel rola" id="aPainel">'+pauta(lista,'aCruz',EST,m)+'</div>'+repLinha('<label class="cx rev"><input type="checkbox" id="fRev"'+(S.fRev?' checked':'')+'> com o movimento reverso</label>')+'</div>');
   }else{
     o.push('<p class="aviso">Esta combinação não cai sob a mão nesta posição. Escolha outro dedo na grade.</p>');
   }
@@ -3258,7 +3262,7 @@ function desenhaCruzDedos(EST){
   document.getElementById('aG').addEventListener('change',function(){S.aG=parseInt(this.value,10);desenha();});
   var ar=document.getElementById('aReg'); if(ar)ar.addEventListener('change',function(){S.aReg=parseInt(this.value,10);desenha();});
   ligaRep(function(){if(!arcoTocando())guiaArco(-1);});
-  document.getElementById('fRev').addEventListener('change',function(){S.fRev=this.checked;desenha();});
+  var fRevCx=document.getElementById('fRev'); if(fRevCx)fRevCx.addEventListener('change',function(){S.fRev=this.checked;desenha();});
   Array.prototype.forEach.call(document.querySelectorAll('.pads .cel[data-lig]'),function(b){
     b.addEventListener('click',function(){var i3=parseInt(b.getAttribute('data-lig'),10);
       if(i3===S.aLig&&arcoTocando()){document.getElementById('aToca').click();return;}
