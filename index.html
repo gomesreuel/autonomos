@@ -940,6 +940,51 @@ body.tabV button.mb{font-size:11px;padding:4px 3px;min-width:24px}
 body.tabV .cruzDuo{gap:4px 8px}
 body.tabV .cruzDuo .pads.pps .cel{font-size:11.5px;padding-left:6px;padding-right:4px}
 body.tabV .gcel{width:28px;height:28px}
+/* celular deitado, aba Arco: a tela é baixa, então tudo encolhe para a figura e todos os botões
+   caberem juntos, em duas colunas, sem rolar */
+body.celH .tabDuo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px}
+body.celH .tabEsq{top:4px;max-height:calc(100vh - 8px - var(--baixoCel,0px));overflow-x:hidden}
+body.celH .tabEsq>*{max-width:100%;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
+body.celH .tabEsq .pads.fms .cel.fm{min-width:0}
+body.celH section.q:has(.minis){padding-top:6px;padding-bottom:6px;scroll-margin-top:2px}
+body.celH section.q:has(.minis) .tabDir>h3{order:8;font-size:13px;margin:8px 0 0}
+body.celH section.q:has(.minis) .tabEsq>.rot:first-child{display:none}
+body.celH section.q:has(.minis) .rot{font-size:10px;margin:3px 0 2px}
+body.celH .minis{gap:3px;margin:0 0 4px}
+body.celH .mini{gap:4px}
+body.celH .miniR{width:36px;font-size:8.5px;letter-spacing:0}
+body.celH .miniB{gap:3px;padding:0}
+body.celH button.mb{min-height:24px;font-size:10.5px;padding:2px 3px;min-width:22px;border-width:1px}
+body.celH .cdTit{margin:0 0 2px;gap:4px}
+body.celH .cdTit button.mb{min-height:20px;padding:1px 7px;font-size:10px}
+body.celH .cruzDuo{gap:2px 8px;margin:0}
+body.celH .cruzDuo .pads.pps{gap:2px}
+body.celH .cruzDuo .pads.pps .cel{min-height:22px;padding:2px 6px;font-size:10.5px;line-height:1.1;border-radius:7px}
+body.celH .tabDir>.pads.pps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:0 0 4px}
+body.celH .tabDir>.pads.pps .cel{min-height:24px;padding:2px 5px;font-size:10.5px;line-height:1.1;border-radius:7px;min-width:0}
+body.celH .gradeDed{gap:2px}
+body.celH .gcel{width:21px;height:21px;border-radius:6px;font-size:11px;border-width:1px}
+body.celH .gcab{font-size:9.5px;line-height:1.05;padding:0 1px}
+body.celH .gcab span{font-size:8px}
+body.celH .tabEsq .painel{margin-bottom:4px;padding:2px 6px}
+body.celH .tabEsq .cartaoFixo{position:static;padding:2px 6px;margin:0 0 4px;box-shadow:none}
+body.celH.tabH .tabDuo .tabEsq .cartaoFixo>.painel:first-child svg,body.celH.tabH .tabDuo .tabEsq .painel.arcoFixo svg{height:26px!important;width:100%!important;min-width:0!important}
+body.celH.tabH .tabDuo .tabEsq .cartaoFixo>.painel.rola svg,body.celH.tabH .tabDuo .tabEsq .painel.cordasFixo svg{display:block;width:auto!important;height:auto!important;max-height:var(--figCel,108px)!important;max-width:100%!important;min-width:0!important;margin:0 auto}
+body.celH .repLinha{gap:2px 6px;padding:2px 0 0;margin-top:2px}
+body.celH .repLinha .repGrupo{font-size:10.5px;gap:4px}
+body.celH .repLinha .repBts{gap:2px}
+body.celH .repLinha .repBts .rep{min-width:22px;min-height:22px;font-size:11px;padding:0 2px;border-radius:6px;border-width:1px}
+body.celH .repLinha .cont,body.celH .repRodape .cx.rev{font-size:10px}
+body.celH .repGuia i{height:6px}
+body.celH .tabEsq .pads.fms{grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;margin:0}
+body.celH .tabEsq .pads.fms .cel.fm{padding:1px;border-radius:6px;border-width:1px}
+body.celH #titulo{font-size:15px;margin:0 10px 2px 0}
+body.celH #leg{margin:0 0 2px}
+@media (min-width:721px){body.celH .grupos,body.celH .topo{position:static}}
+@media (max-width:720px){
+ body.celH .grupos button{min-height:34px;flex-direction:row;gap:5px;font-size:11px;padding:2px 4px;border-radius:10px}
+ body.celH .grupos button svg{width:17px;height:17px}
+}
 /* o título da aba e as cores das cordas numa linha só, e o aviso do som mais discreto */
 body.tabH #titulo{display:inline-block;vertical-align:middle;margin:2px 14px 6px 0}
 body.tabH #leg{display:inline-flex;vertical-align:middle;margin:0 0 6px}
@@ -3208,6 +3253,14 @@ function tabletEmPeQ(){
   if(!forca&&!window.matchMedia('(pointer:coarse)').matches)return false;
   return window.matchMedia('(orientation:portrait) and (max-width:1100px)').matches;
 }
+/* celular deitado: tela larga e baixa */
+function celDeitadoQ(){
+  if(!window.matchMedia)return false;
+  var forca=/[?&](celular|tablet)=1/.test(location.search);
+  if(!forca&&!window.matchMedia('(pointer:coarse)').matches)return false;
+  return window.matchMedia('(orientation:landscape) and (max-height:520px)').matches;
+}
+var CEL_ULT=null;
 function arrumaTab(){
   var emPe=tabletEmPeQ(), tab=tabletQ()||emPe;
   document.body.classList.toggle('tabH',tab);
@@ -3215,10 +3268,24 @@ function arrumaTab(){
   /* celular deitado: pouca altura, o cabeçalho deixa de ficar preso no alto */
   var deit=tab&&!emPe&&window.innerHeight<=500;
   document.body.classList.toggle('deitado',deit);
+  var cel=tab&&!emPe&&celDeitadoQ();
+  document.body.classList.toggle('celH',cel);
+  if(!cel)CEL_ULT=null;
   if(!tab)return;
   var g=document.getElementById('grupos'), tp=document.getElementById('topo');
   var alto=deit?0:(g?g.offsetHeight:0)+(tp?tp.offsetHeight:0);
-  document.documentElement.style.setProperty('--topoTab',(alto+8)+'px');
+  document.documentElement.style.setProperty('--topoTab',(cel?4:(alto+8))+'px');
+  if(cel){
+    /* a figura ocupa o que sobra da altura, descontadas as repetições e as fórmulas */
+    document.documentElement.style.setProperty('--figCel',Math.max(56,Math.min(150,window.innerHeight-232))+'px');
+    /* na aba Arco, a página posiciona-se no estudo, para a figura e os botões caberem juntos */
+    var secA=document.querySelector('section.q .minis'); secA=secA&&secA.closest('section.q');
+    if(!secA)CEL_ULT=null;
+    else if(CEL_ULT!==S.tipo||secA.getBoundingClientRect().top>-20){CEL_ULT=S.tipo;
+      var alinha=function(){try{var alvo=secA.querySelector('.tabDuo')||secA, y=alvo.getBoundingClientRect().top;
+        if(secA.isConnected&&y>8)window.scrollTo(0,Math.max(0,window.pageYOffset+y-4));}catch(e){}};
+      (window.requestAnimationFrame||setTimeout)(alinha); setTimeout(alinha,260);}
+  }
   Array.prototype.forEach.call(document.querySelectorAll('section.q'),function(sec){
     if(sec.querySelector(':scope > .tabDuo')||sec.querySelector('#oLinhas'))return;
     if(emPe&&!sec.querySelector('.minis'))return;
@@ -3242,7 +3309,7 @@ function arrumaTab(){
     filhos.forEach(function(c){(esq.indexOf(c)>=0?e:d).appendChild(c);});
     duo.appendChild(e); duo.appendChild(d); sec.appendChild(duo);
     /* aba Arco: as fórmulas de arcada descem para baixo da figura, e à direita ficam só as escolhas */
-    if(d.querySelector('.minis')&&!deit){var fm=d.querySelector('.pads.fms');
+    if(d.querySelector('.minis')&&(!deit||cel)){var fm=d.querySelector('.pads.fms');
       if(fm){var rf=fm.previousElementSibling; if(rf&&rf.matches('p.rot'))e.appendChild(rf); e.appendChild(fm);}}
     /* se a figura não cabe inteira na altura da tela, ela rola com a página */
     if(e.scrollHeight>e.clientHeight+4)e.classList.add('alto');
