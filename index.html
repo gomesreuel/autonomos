@@ -807,6 +807,24 @@ body.estreito #titulo{margin-top:8px}
 .repBts .rep.sel{background:var(--accent);border-color:var(--accent);color:#fff}
 .repBts .rep:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
 @media (max-width:720px){.repBts .rep{min-width:40px;min-height:36px;font-size:14px}}
+
+/* ---- aba Arco: sem botão Tocar; repetições e guia dentro do cartão fixo ---- */
+.repLinha{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:6px 2px 2px;margin-top:4px;border-top:1px dashed var(--line)}
+.repLinha .repGrupo{font-size:13px;gap:6px}
+.repGuia{display:flex;gap:4px;align-items:center;flex:1 1 90px;min-width:70px}
+.repGuia i{flex:1 1 0;max-width:36px;height:9px;border-radius:5px;background:var(--line);transition:background .15s}
+.repGuia i.feito{background:var(--accent);opacity:.4}
+.repGuia i.agora{background:var(--accent)}
+.repLinha .cont{font-size:12.5px;color:var(--body);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:0}
+.rot .dica{font-weight:500;text-transform:none;letter-spacing:0;color:var(--body)}
+.pads .cel.sel{position:relative}
+section.q:has(#aToca.tocando) .pads .cel.sel::after{content:"\25A0";position:absolute;top:2px;right:4px;font-size:9px;line-height:1;color:#fff;opacity:.9}
+@media (max-width:720px){
+ .repLinha{gap:6px 8px;padding:4px 0 0}
+ .repLinha .repGrupo{font-size:12px}
+ .repLinha .repBts .rep{min-width:34px;min-height:32px;font-size:13px;padding:0 6px}
+ .repLinha .cont{font-size:11.5px}
+}
 </style>
 </head>
 <body>
@@ -2900,9 +2918,24 @@ function corre(x0,x1,ms,rotulo){
   }
   ARAF=requestAnimationFrame(f);
 }
+/* guia das repetições do estudo de arco: uma parte para cada repetição */
+function repLinha(){
+  var h='';for(var k=0;k<S.aRep;k++)h+='<i></i>';
+  return '<div class="repLinha">'+repBts()+'<div class="repGuia" id="arcoGuia" aria-hidden="true">'+h+'</div>'+
+    '<span class="cont" id="arcoCont" aria-live="polite">toque numa arcada</span>'+
+    '<button class="b btoca" id="aToca" hidden>Tocar</button></div>';
+}
+function guiaArco(r,reps){
+  var g=document.getElementById('arcoGuia'), c=document.getElementById('arcoCont'); if(!g)return;
+  var n=reps||S.aRep, h='';
+  if(g.children.length!==n){for(var k=0;k<n;k++)h+='<i></i>';g.innerHTML=h;}
+  Array.prototype.forEach.call(g.children,function(e,k){e.className=(r<0)?'':(k<r?'feito':(k===r?'agora':''));});
+  if(c)c.textContent=(r<0)?'toque numa arcada':('repetição '+(r+1)+' de '+n);
+}
+function arcoTocando(){var t=document.getElementById('aToca');return !!(t&&TOCANDO&&TOCANDO.el===t);}
 function tocaArco(cj,pad,dirs,golpe,reg,reps,btn){
   if(TOCANDO&&TOCANDO.el===btn){paraTudo();limpaArco();
-    var c0=document.getElementById('arcoCont'); if(c0)c0.textContent=''; return;}
+    guiaArco(-1); return;}
   paraTudo(); limpaArco();
   if(!audio()){avisa('Este navegador não reproduz som nesta página. Os desenhos continuam valendo.');return;}
   marcaBotao(btn); seq=[];
@@ -2914,7 +2947,7 @@ function tocaArco(cj,pad,dirs,golpe,reg,reps,btn){
       pad.v.forEach(function(k,i){
         var q=dirs[i], baixo=(q.dir===1), midis=notasDoPasso(cj,pad,k);
         ev.push({t:t0+i*passo, midis:midis, dur:dur*duraDe(q.e)/0.62, vis:function(){
-          if(i===0&&cont)cont.textContent='repetição '+(r0+1)+' de '+reps;
+          if(i===0)guiaArco(r0,reps);
           var e=document.getElementById('arco-n'+i);
           if(e){e.classList.add('on');AANIM.push(setTimeout(function(){e.classList.remove('on');},Math.min(400,passo*850)));}
           if(q.ini){
@@ -2926,7 +2959,7 @@ function tocaArco(cj,pad,dirs,golpe,reg,reps,btn){
     })(r,t);
     t+=pad.v.length*passo+passo*0.4;
   }
-  agendaSeq(ev,function(){restauraBotao(); if(cont)cont.textContent=''; limpaArco();},S.metro,pad.v.length);
+  agendaSeq(ev,function(){restauraBotao(); guiaArco(-1); limpaArco();},S.metro,pad.v.length);
 }
 function regiaoArco(){
   var golpe=GOLPES[S.aG==null?2:S.aG], ri=(S.aReg==null?1:S.aReg);
@@ -3007,15 +3040,12 @@ function desenhaArco(EST){
     o.push('<label class="cx">Parte do arco <select id="aReg">'+REGS.map(function(R,i2){return '<option value="'+i2+'"'+(i2===S.aReg?' selected':'')+'>'+eCap(R.rot)+'</option>';}).join('')+'</select></label>');
   if(!duplas)
     o.push('<label class="cx">Cordas <select id="aCj">'+CJ.map(function(c,i2){return '<option value="'+i2+'"'+(i2===S.aCj?' selected':'')+'>'+eCap(c.rot)+'</option>';}).join('')+'</select></label>');
-  o.push(repBts());
   o.push('</div>');
   o.push('<p class="note" style="margin:-4px 0 12px"><b>'+golpe.n+'. '+golpe.nome+'</b> \u2014 '+golpe.nota+' Dinâmica: '+golpe.din+'. '+
     (golpe.reg==='movel'?'Aqui, '+reg.rot+'.':'')+'</p>');
   o.push('<div class="painel arcoFixo">'+svgBarraArco(reg.a,reg.b,EST).svg+'</div>');
-  o.push('<div class="painel cordasFixo">'+(duplas?svgDuplas(cj.pares,pad,m,EST):svgCruzamento(cj,pad,m,EST))+'</div>');
-  o.push('<div class="barra"><button class="b btoca" id="aToca">Tocar</button>'+
-         '<span class="cont" id="arcoCont" aria-live="polite"></span></div>');
-  o.push('<p class="rot">Fórmula de arcada</p><div class="pads fms">');
+  o.push('<div class="painel cordasFixo">'+(duplas?svgDuplas(cj.pares,pad,m,EST):svgCruzamento(cj,pad,m,EST))+repLinha()+'</div>');
+  o.push('<p class="rot">Fórmula de arcada <span class="dica">· toque para ouvir; toque de novo para parar</span></p><div class="pads fms">');
   ARCADAS.forEach(function(x,i2){
     var sel=(i2===S.aLig);
     o.push('<button class="cel fm'+(sel?' sel':'')+'" data-lig="'+i2+'" aria-pressed="'+(sel?'true':'false')+'" aria-label="'+x.rot+'">'+
@@ -3041,14 +3071,17 @@ function desenhaArco(EST){
   function liga(id,campo){var el=document.getElementById(id);
     if(el)el.addEventListener('change',function(){S[campo]=parseInt(this.value,10);desenha();});}
   liga('aG','aG'); liga('aReg','aReg'); liga('aCj','aCj');
-  ligaRep();
+  ligaRep(function(){if(!arcoTocando())guiaArco(-1);});
   Array.prototype.forEach.call(document.querySelectorAll('.pads .cel[data-lig]'),function(b){
-    b.addEventListener('click',function(){S.aLig=parseInt(b.getAttribute('data-lig'),10);desenha();
+    b.addEventListener('click',function(){var i3=parseInt(b.getAttribute('data-lig'),10);
+      if(i3===S.aLig&&arcoTocando()){document.getElementById('aToca').click();return;}
+      S.aLig=i3;desenha();
       var t=document.getElementById('aToca'); if(t)t.click();});
   });
   Array.prototype.forEach.call(document.querySelectorAll('.pads .cel[data-pad]'),function(b){
     b.addEventListener('click',function(){
       var v=parseInt(b.getAttribute('data-pad'),10);
+      if(v===(duplas?S.aPadD:S.aPad)&&arcoTocando()){document.getElementById('aToca').click();return;}
       if(duplas)S.aPadD=v; else S.aPad=v;
       desenha();
       var t=document.getElementById('aToca'); if(t)t.click();});
