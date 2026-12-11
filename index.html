@@ -770,6 +770,28 @@ body.estreito #titulo{margin-top:8px}
  section.q:not(.emfoco)>.painel.cordasFixo{position:sticky;top:0;z-index:22;padding:6px 8px;box-shadow:0 6px 14px rgba(20,48,46,.14)}
  section.q:not(.emfoco)>.painel.cordasFixo svg{height:min(132px,20vh)!important;width:100%!important;min-width:0!important}
 }
+
+/* ---- aba Arco no celular: letra menor e quadrados mais baixos, para rolar menos ---- */
+@media (max-width:720px){
+ section.q:has(.cordasFixo)>h3{font-size:16px;margin-bottom:4px}
+ section.q:has(.cordasFixo) .note{font-size:12.5px;line-height:1.4;margin-bottom:8px}
+ section.q:has(.cordasFixo) .ctrl2{gap:6px 8px;margin-bottom:8px}
+ section.q:has(.cordasFixo) .ctrl2 .cx{font-size:12.5px}
+ section.q:has(.cordasFixo) .ctrl2 select,section.q:has(.cordasFixo) .ctrl2 input[type=number]{font-size:13px;min-height:34px;padding-top:4px;padding-bottom:4px}
+ section.q:has(.cordasFixo)>.painel:not(.cordasFixo){padding:4px 8px;margin-bottom:6px}
+ section.q:has(.cordasFixo)>.painel:not(.cordasFixo) svg{height:46px!important;width:100%!important;min-width:0!important}
+ section.q:not(.emfoco)>.painel.cordasFixo{padding:4px 6px}
+ section.q:not(.emfoco)>.painel.cordasFixo svg{height:min(108px,16vh)!important}
+ section.q:has(.cordasFixo)>.barra{margin:4px 0 8px}
+ section.q:has(.cordasFixo)>.barra .b{min-height:40px;font-size:14.5px;padding-top:6px;padding-bottom:6px}
+ section.q:has(.cordasFixo) .rot{font-size:11px;margin:6px 0 4px}
+ .pads.fms{gap:4px;margin-bottom:10px}
+ .pads.fms .cel.fm{padding:3px 2px 4px;border-radius:8px;gap:1px;min-height:0}
+ .pads.fms .cel.fm svg{height:14px}
+ .pads.fms .cel.fm span{font-size:9.5px;line-height:1.12;-webkit-line-clamp:2}
+ .pads.pps{gap:4px;margin-bottom:10px}
+ .pads.pps .cel{padding:5px 2px;font-size:11px;line-height:1.15;min-height:32px;border-radius:8px}
+}
 </style>
 </head>
 <body>
