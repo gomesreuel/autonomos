@@ -230,6 +230,14 @@ details.fontes summary::after,details.mod summary b::after{content:"";width:8px;
 details[open].fontes summary::after,details[open].mod summary b::after{transform:rotate(-135deg) translateY(-1px)}
 details.fontes[open] summary{margin-bottom:14px}
 .rodape p{max-width:820px}
+/* o rodapé fica recolhido num botão discreto, para a página rolar menos */
+.rodape{margin-top:28px;padding-top:10px}
+details.sobre>summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 2px;font-size:13px;font-weight:700;color:var(--body);opacity:.85}
+details.sobre>summary span{font-weight:400}
+details.sobre>summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);margin-left:4px;flex:none}
+details.sobre[open]>summary::after{transform:rotate(-135deg) translateY(-1px)}
+details.sobre[open]>summary{margin-bottom:10px}
+@media (max-width:720px){details.sobre>summary span{display:none}}
 table.trilha{font-size:14.5px}
 @media (min-width:721px) and (min-height:501px){
  .seg.abas{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}
@@ -965,6 +973,7 @@ section.q:has(#aToca.tocando) .pads .cel.sel::after{content:"\25A0";position:abs
 </section>
 </div>
 <div class="rodape">
+<details class="sobre"><summary>Sobre o Autônomos<span> · origem, privacidade, contato, licença e fontes</span></summary>
 <p><b>Autônomos é livre.</b> Uma ferramenta gratuita de estudo de viola, violino, violoncelo e contrabaixo, aberta a todos os estudantes de cordas friccionadas do Brasil: no conservatório, na escola, no projeto social, na orquestra jovem ou em casa. Use, compartilhe e leve para a sua aula. Os quadros são gerados por regras fixas e não substituem o professor, que adapta cada exercício à mão e ao momento do estudante.</p>
 <p><b>Origem.</b> Nasceu na pesquisa de mestrado de Reuel Gomes da Silva no Programa de Pós-Graduação em Educação Profissional e Tecnológica (ProfEPT), Instituto Federal de Sergipe, Campus Aracaju, sob orientação do Prof. Dr. José Osman dos Santos. 2026.</p>
 <p><b>Privacidade.</b> O Autônomos não pede cadastro, e o seu estudo (instrumento, nível, rotina) fica guardado só neste aparelho. Para saber quantas pessoas usam a ferramenta, contamos as visitas de forma anônima com o GoatCounter: sem cookies e sem identificar ninguém. Contamos também, em totais, as instalações no celular e as abas e os instrumentos mais usados.</p>
@@ -982,6 +991,7 @@ section.q:has(#aToca.tocando) .pads .cel.sel::after{content:"\25A0";position:abs
 <p><b>Compassos.</b> O compasso simples e a ordem dos passos seguem E. Willems, <i>Solfejo: curso elementar</i>, pp. 22-29. O compasso composto segue o conteúdo do plano de curso de Teoria e Percepção Musical 2 do Conservatório de Música de Sergipe (2025). O compasso misto segue as estruturas de pulsações de J. E. Gramani, <i>Rítmica</i>, pp. 60-63. Obras protegidas: usa-se a ordem e o procedimento, e os ritmos são sorteados pela página.</p>
 <p><b>Repertório.</b> As canções vêm da 2.ª parte, «Folclore», de BRASIL. Ministério da Educação e Cultura. <i>Música na escola primária</i>. Biblioteca da Professora Brasileira, 1962, pp. 97-141, edição ampliada da coletânea do Serviço de Educação Musical e Artística (SEMA) publicada pelo INEP. As melodias e as letras são tradicionais, de domínio público. A transcrição foi feita nesta pesquisa sobre um exemplar digitalizado e deve ser conferida com o livro antes do uso em aula. A ferramenta transpõe cada melodia pela tônica e calcula corda e dedo nota a nota na posição escolhida, com as mesmas regras de dedilhado das escalas.</p>
 <p><b>Sobre o som.</b> A página procura amostras reais do instrumento em duas bibliotecas, nesta ordem: smplr e WebAudioFont. Se a rede não permitir carregar nenhuma das duas, ela sintetiza o som por um modelo de corda friccionada, com as ressonâncias aproximadas do corpo de cada instrumento, e avisa no alto da página. Nesse caso a altura das notas continua exata, mas o timbre é apenas uma aproximação.</p>
+</details>
 </details>
 </div>
 </div>
