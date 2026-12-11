@@ -3122,8 +3122,18 @@ function apertaFms(){
     if(!n){n=document.createElement('b');n.className='fmNome';p.insertBefore(n,p.firstChild.nextSibling);}
     n.textContent=sel.getAttribute('aria-label')||'';}
 }
+/* no celular: corta o branco de cima da pauta do cartão fixo, sem mudar a escala */
+function apertaPauta(){
+  var sv=document.querySelector('.cartaoFixo #aPainel svg'); if(!sv)return;
+  if(!(window.matchMedia&&window.matchMedia('(max-width:720px)').matches))return;
+  var vb=(sv.getAttribute('viewBox')||'').split(/[ ,]+/).map(Number); if(vb.length!==4||vb[1]!==0)return;
+  var b; try{b=sv.getBBox();}catch(e){return;}
+  var y=Math.max(0,Math.floor(b.y-5)); if(y<4)return;
+  sv.setAttribute('viewBox',[vb[0],y,vb[2],vb[3]-y].join(' '));
+}
 function ligaRep(depois){
   apertaFms();
+  apertaPauta();
   Array.prototype.forEach.call(document.querySelectorAll('.repBts .rep'),function(b){
     b.addEventListener('click',function(){
       S.aRep=parseInt(b.getAttribute('data-rep'),10);
