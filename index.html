@@ -1697,8 +1697,9 @@ function pauta(lista,id,estreito,arc){
     lista.forEach(function(q,i){ if(q.pausa||q.peq||idxs[i]<0)return;
       var r=-idxs[i]*(SP/2)+3.4*SP+(q.tp?(estreito?12:15):0); if(r>alc)alc=r;});
     extraD=Math.max(0,alc+(estreito?17:20)-((-lo)*(SP/2)+(estreito?24:28)));}
-  /* a digitação escreve-se por cima da pauta, como nas partes de cordas: uma linha só, acima de tudo */
-  var topoDedo=(estreito?19:23);
+  /* a digitação escreve-se por cima da pauta, como nas partes de cordas: cada número logo acima da sua nota,
+     por cima da haste, da barra, da ligadura e do ponto que ela tiver */
+  var topoDedo=(estreito?13:16);
   var YM=(estreito?22:30)+hi*(SP/2)+12+topoArc+topoOrn+topoDedo, H=YM+(-lo)*(SP/2)+(estreito?54:66)-(estreito?18:22)+(ritmo?(estreito?16:20):0)+extraD;
   /* com ritmo, a largura de cada nota segue a sua duração */
   var xs=[], xa=X0;
@@ -1715,7 +1716,7 @@ function pauta(lista,id,estreito,arc){
       s.push('<text x="'+(xA0+k*armP)+'" y="'+(YM-(ix+dC)*(SP/2)+SP*0.38)+'" font-size="'+(SP*1.22)+'" font-weight="700" text-anchor="middle" fill="#17302F">'+(arm.s>0?'♯':'♭')+'</text>');});}
   if(lista.cifra){[0,1].forEach(function(k){
     s.push('<text x="'+(X0-(estreito?27:33)-cifD/2)+'" y="'+(YM+k*2*SP-SP*0.22)+'" font-size="'+(SP*2.25)+'" font-weight="800" text-anchor="middle" fill="#17302F">'+lista.cifra[k]+'</text>');});}
-  var yCorda=YM+(-lo)*(SP/2)+(estreito?24:28)+extraD, yDedo=(estreito?15:18);
+  var yCorda=YM+(-lo)*(SP/2)+(estreito?24:28)+extraD, teto=[], dedoPos=[], fD=(estreito?12.5:15), yF=null, topoF=1e9;
   var RX=(estreito?7.4:9), RY=(estreito?5.6:6.8), HASTE=3.4*SP;
   var grupos=ritmo?barras(figs):[], noGrupo={};
   grupos.forEach(function(g,gi){for(var k=g.de;k<=g.ate;k++)noGrupo[k]=gi;});
@@ -1783,8 +1784,9 @@ function pauta(lista,id,estreito,arc){
       }
       if(q.peq&&q.tracada)
         s.push('<line x1="'+(hx-7*kp)+'" y1="'+(y-11)+'" x2="'+(hx+8*kp)+'" y2="'+(y-20)+'" stroke="'+cor+'" stroke-width="1.6"/>');
-    }
-    s.push('<text x="'+x+'" y="'+yDedo+'" font-size="'+(estreito?13.5:16.5)+'" font-weight="700" text-anchor="middle" fill="'+cor+'" pointer-events="none">'+q.dedo+'</text>');
+      teto[i]=Math.min(y-RY*kp-1, dir>0?hy:1e9);
+    } else teto[i]=y-RY*kp-1;
+    dedoPos[i]=s.length; s.push('');
     s.push('<text x="'+x+'" y="'+yCorda+'" font-size="'+(estreito?11:13)+'" text-anchor="middle" fill="#8b8276" pointer-events="none">'+q.corda+'</text>');
     s.push('</g>');
   });
@@ -1798,7 +1800,8 @@ function pauta(lista,id,estreito,arc){
     var maxC=Math.max.apply(null,figs.slice(g.de,g.ate+1).map(function(f){return f.caudas;}));
     function yEm(x){return r.yA+(r.yB-r.yA)*((x-r.xA)/((r.xB-r.xA)||1));}
     if(lista[g.de].tp){var xq=(r.xA+r.xB)/2;
-      s.push('<text x="'+xq+'" y="'+(yEm(xq)+(d>0?-(estreito?6:7):(estreito?15:18)))+'" font-size="'+(estreito?13:15.5)+'" font-weight="800" font-style="italic" text-anchor="middle" fill="#17302F">'+lista[g.de].tp+'</text>');}
+      s.push('<text x="'+xq+'" y="'+(yEm(xq)+(d>0?-(estreito?6:7):(estreito?15:18)))+'" font-size="'+(estreito?13:15.5)+'" font-weight="800" font-style="italic" text-anchor="middle" fill="#17302F">'+lista[g.de].tp+'</text>');
+      if(d>0)for(var kq=g.de;kq<=g.ate;kq++){if(Math.abs(xs[kq]-xq)<PASSO*0.8)teto[kq]=Math.min(teto[kq],yEm(xs[kq])-(estreito?19:23));}}
     for(var b=0;b<maxC;b++){
       var k=g.de;
       while(k<=g.ate){
@@ -1814,6 +1817,21 @@ function pauta(lista,id,estreito,arc){
       }
     }
   });
+  lista.forEach(function(q,i){
+    if(!q.liga)return;
+    var fimL=Math.min(i+q.liga-1,lista.length-1), altoL=YM;
+    for(var k=i;k<=fimL;k++){var yy=(YM-idxs[k]*(SP/2))-(dirs[k]>0&&figs[k]?HASTE:0); if(yy<altoL)altoL=yy;}
+    var yLL=altoL-(estreito?11:14), xaL=xs[i]-5, xbL=xs[fimL]+5, hL=(estreito?13:16);
+    for(var k2=i;k2<=fimL;k2++){var tL=(xs[k2]-xaL)/((xbL-xaL)||1); if(teto[k2]!=null)teto[k2]=Math.min(teto[k2],yLL-hL*Math.max(2*tL*(1-tL),0.34)-3);}
+  });
+  function fechaDedos(){
+    if(yF)return; yF=[];
+    lista.forEach(function(q,i){
+      if(dedoPos[i]==null)return;
+      yF[i]=Math.max(fD+1,teto[i]-(estreito?4:5)); if(yF[i]-fD<topoF)topoF=yF[i]-fD;
+      s[dedoPos[i]]='<text x="'+xs[i]+'" y="'+yF[i]+'" font-size="'+fD+'" font-weight="800" text-anchor="middle" fill="'+SC[q.corda]+'" pointer-events="none">'+q.dedo+'</text>';
+    });
+  }
   if(arc){
     var curvas=[], alturaMin=YM, topoCurva=(estreito?13:16);
     arc.forEach(function(q,i){
@@ -1825,20 +1843,24 @@ function pauta(lista,id,estreito,arc){
         s.push('<circle cx="'+x+'" cy="'+ym+'" r="'+(estreito?1.9:2.3)+'" fill="#17302F"/>');
       else if(q.e==='d'||q.e==='lt')
         s.push('<line x1="'+(x-(estreito?5:6))+'" y1="'+ym+'" x2="'+(x+(estreito?5:6))+'" y2="'+ym+'" stroke="#17302F" stroke-width="'+(estreito?1.7:2)+'" stroke-linecap="round"/>');
+      if((q.e==='s'||q.e==='ls'||q.e==='d'||q.e==='lt')&&teto[i]!=null)teto[i]=Math.min(teto[i],ym-4);
       if(!q.ini)return;
       var fim=Math.min(i+q.tam-1,lista.length-1), xb=xs[fim], alto=YM;
       for(var k=i;k<=fim;k++){var yy=YM-idxs[k]*(SP/2); if(yy<alto)alto=yy;}
       var yL=alto-(estreito?20:24);
       curvas.push({x:x,xb:xb,yL:yL,tam:q.tam,dir:q.dir});
+      if(q.tam>1)for(var kc=i;kc<=fim;kc++){var tc=(xs[kc]-(x-5))/((xb-x+10)||1); if(teto[kc]!=null)teto[kc]=Math.min(teto[kc],yL-topoCurva*Math.max(2*tc*(1-tc),0.34)-3);}
       if(yL-(q.tam>1?topoCurva:0)<alturaMin)alturaMin=yL-(q.tam>1?topoCurva:0);
     });
-    var ySinal=Math.max((estreito?13:15)+topoDedo,alturaMin-(estreito?8:10));
+    fechaDedos();
+    var ySinal=Math.max(estreito?13:15,Math.min(alturaMin-(estreito?8:10),topoF-(estreito?3:4)));
     curvas.forEach(function(c){
       if(c.tam>1)
         s.push('<path d="M'+(c.x-5)+' '+c.yL+'Q'+((c.x+c.xb)/2)+' '+(c.yL-topoCurva)+' '+(c.xb+5)+' '+c.yL+'" fill="none" stroke="#17302F" stroke-width="1.7"/>');
       s.push('<text x="'+c.x+'" y="'+ySinal+'" font-size="'+(estreito?14:16)+'" text-anchor="middle" fill="var(--accent)" font-weight="700">'+(c.dir===1?'⊓':'V')+'</text>');
     });
   }
+  fechaDedos();
   /* as ligaduras do ornamento, como Kummer as imprime sobre a execução */
   var topoL=YM;
   lista.forEach(function(q,i){
@@ -1859,7 +1881,7 @@ function pauta(lista,id,estreito,arc){
     var alto=(figs[i]&&dirs[i]>0)||q.peq?Math.min(yc,pontaY(i)):yc;
     if(alto-RY<topoTudo)topoTudo=alto-RY;
   });
-  var ySin=Math.max((estreito?16:20)+topoDedo, Math.min(topoL,topoTudo)-(estreito?10:13));
+  var ySin=Math.max(estreito?16:20, Math.min(topoL,topoTudo,topoF)-(estreito?10:13));
   /* a onda do tr vai só até onde há espaço: numa série de trinados, um sinal
      não pode encostar no seguinte */
   var comSinal=[];
@@ -1870,7 +1892,6 @@ function pauta(lista,id,estreito,arc){
   });
   if(lista.fim){var xf=Math.min(W-20,xa-PASSO*0.25);
     s.push('<line x1="'+xf+'" y1="'+(YM-2*SP)+'" x2="'+xf+'" y2="'+(YM+2*SP)+'" stroke="#8b8276" stroke-width="1.4"/>');}
-  s.push('<text x="'+(estreito?8:26)+'" y="'+yDedo+'" font-size="'+(estreito?11.5:13.5)+'" fill="#8b8276">dedo</text>');
   s.push('<text x="'+(estreito?8:26)+'" y="'+yCorda+'" font-size="'+(estreito?11.5:13.5)+'" fill="#8b8276">corda</text>');
   s.push('</svg>');
   return s.join('');
