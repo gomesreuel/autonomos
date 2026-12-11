@@ -845,9 +845,10 @@ body.estreito #titulo{margin-top:8px}
 .repGrupo{flex-wrap:nowrap}
 .repBts{display:inline-flex;gap:5px}
 .repBts .rep{font:inherit;font-size:15px;font-weight:800;min-width:44px;min-height:40px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--accent);cursor:pointer;font-variant-numeric:tabular-nums}
+.repBts .rep{min-width:32px;min-height:36px;padding:0 6px;font-size:14px}
 .repBts .rep.sel{background:var(--accent);border-color:var(--accent);color:#fff}
 .repBts .rep:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
-@media (max-width:720px){.repBts .rep{min-width:40px;min-height:36px;font-size:14px}}
+@media (max-width:720px){.repBts .rep{min-width:28px;min-height:32px;font-size:13px}}
 
 /* ---- aba Arco: sem botão Tocar; repetições e guia dentro do cartão fixo ---- */
 .repLinha{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:6px 2px 2px;margin-top:4px;border-top:1px dashed var(--line)}
@@ -863,7 +864,8 @@ section.q:has(#aToca.tocando) .pads .cel.sel::after{content:"\25A0";position:abs
 @media (max-width:720px){
  .repLinha{gap:6px 8px;padding:4px 0 0}
  .repLinha .repGrupo{font-size:12px}
- .repLinha .repBts .rep{min-width:34px;min-height:32px;font-size:13px;padding:0 6px}
+ .repLinha .repBts{gap:3px}
+ .repLinha .repBts .rep{min-width:24px;min-height:30px;font-size:12.5px;padding:0 3px;border-radius:8px}
  .repLinha .cont{font-size:11.5px}
 }
 
@@ -3107,7 +3109,7 @@ function svgArcoGeo(){
 /* repetições do estudo de arco: botões 3, 4, 6 e 8 */
 function repBts(){
   var o='<span class="cx repGrupo" role="group" aria-label="Repetições">Repetições <span class="repBts">';
-  [3,4,6,8].forEach(function(n){var s=(S.aRep===n);
+  [1,2,3,4,6,8].forEach(function(n){var s=(S.aRep===n);
     o+='<button type="button" class="rep'+(s?' sel':'')+'" data-rep="'+n+'" aria-pressed="'+(s?'true':'false')+'">'+n+'</button>';});
   return o+'</span></span>';
 }
@@ -3318,7 +3320,7 @@ function desenhaCruzDedos(EST){
     });
   });
   o.push('</div></div></div>');
-  if(S.fSeq)o.push('<p class="note">'+(S.fLista.length?'<b>Sequência:</b> '+combos.map(function(cb,k){return (k+1)+') '+cb.nA.rotulo+' + '+cb.nG.rotulo;}).join(' · ')+'. Cada dedilhado toca '+S.aRep+' vezes e passa ao seguinte; toque numa casa numerada para tirá-la.'
+  if(S.fSeq)o.push('<p class="note">'+(S.fLista.length?'<b>Sequência:</b> '+combos.map(function(cb,k){return (k+1)+') '+cb.nA.rotulo+' + '+cb.nG.rotulo;}).join(' · ')+'. Cada dedilhado toca '+S.aRep+(S.aRep===1?' vez':' vezes')+' e passa ao seguinte; toque numa casa numerada para tirá-la.'
       :'<b>Sequência ligada.</b> Toque nas casas da grade na ordem em que quer estudar (até 8): o número mostra a ordem.')+'</p>');
   var semSolta=dA.filter(function(x){return x;}).length*dG.filter(function(x){return x;}).length;
   o.push('<p class="note">'+(nA&&nG?'<b>'+nA.rotulo+'</b> na corda '+nmA+' ('+(S.fA?S.fA+'.º dedo':'corda solta')+') e <b>'+nG.rotulo+'</b> na corda '+nmG+' ('+(S.fG?S.fG+'.º dedo':'corda solta')+'). ':'')+
