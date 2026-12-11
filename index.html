@@ -825,6 +825,27 @@ section.q:has(#aToca.tocando) .pads .cel.sel::after{content:"\25A0";position:abs
  .repLinha .repBts .rep{min-width:34px;min-height:32px;font-size:13px;padding:0 6px}
  .repLinha .cont{font-size:11.5px}
 }
+
+/* ---- aba Arco: ícones de arcada ainda menores no celular; cartão fixo do estudo com dedilhado ---- */
+.cartaoFixo{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:6px 8px;margin:0 0 12px}
+.cartaoFixo>.painel{border:0;border-radius:0;margin:0;padding:2px 0;background:transparent;box-shadow:none}
+.cartaoFixo>.painel+.painel{border-top:1px dashed var(--line)}
+@media (max-width:720px){
+ .pads.fms{gap:3px}
+ .pads.fms .cel.fm{padding:2px 1px 3px;border-radius:7px;gap:0}
+ .pads.fms .cel.fm svg{height:11px}
+ .pads.fms .cel.fm span{font-size:8.5px;line-height:1.1}
+ .cartaoFixo{position:sticky;top:0;z-index:22;padding:3px 6px;box-shadow:0 6px 14px rgba(20,48,46,.14)}
+ .cartaoFixo>.painel:first-child svg{height:44px!important;width:100%!important;min-width:0!important}
+ .cartaoFixo>.painel.rola svg{max-height:min(150px,22vh);width:auto!important}
+ section.q:has(.cartaoFixo)>h3{font-size:16px;margin-bottom:4px}
+ section.q:has(.cartaoFixo) .note{font-size:12.5px;line-height:1.4;margin-bottom:8px}
+ section.q:has(.cartaoFixo) .ctrl2{gap:6px 8px;margin-bottom:8px}
+ section.q:has(.cartaoFixo) .ctrl2 .cx{font-size:12.5px}
+ section.q:has(.cartaoFixo) .ctrl2 select{font-size:13px;min-height:34px;padding-top:4px;padding-bottom:4px}
+ section.q:has(.cartaoFixo) .rot{font-size:11px;margin:6px 0 4px}
+ section.q:has(.cartaoFixo) .gradeDed{gap:4px}
+}
 </style>
 </head>
 <body>
@@ -3174,12 +3195,24 @@ function desenhaCruzDedos(EST){
   if(golpe.reg==='movel')
     o.push('<label class="cx">Parte do arco <select id="aReg">'+REGS.map(function(R,i2){
       return '<option value="'+i2+'"'+(i2===S.aReg?' selected':'')+'>'+eCap(R.rot)+'</option>';}).join('')+'</select></label>');
-  o.push('<label class="cx">Arcada <select id="aLig">'+ARCADAS.map(function(x,i2){
-    return '<option value="'+i2+'"'+(i2===S.aLig?' selected':'')+'>'+(x.tab?(i2+1)+'. ':'')+x.rot+'</option>';}).join('')+'</select></label>');
-  o.push(repBts());
   o.push('<label class="cx"><input type="checkbox" id="fRev"'+(S.fRev?' checked':'')+'> com o movimento reverso</label>');
   o.push('</div>');
-  o.push('<p class="rot">Padrão de cruzamento</p><div class="pads">');
+  /* o cartão fixo: a barra do arco, a célula na pauta, as repetições e o guia */
+  if(bons){
+    o.push('<p class="rot">A célula, '+(S.fRev?'com o movimento reverso':'num sentido só')+'</p>');
+    o.push('<div class="cartaoFixo"><div class="painel">'+svgBarraArco(reg.a,reg.b,EST).svg+'</div>'+
+      '<div class="painel rola" id="aPainel">'+pauta(lista,'aCruz',EST,m)+'</div>'+repLinha()+'</div>');
+  }else{
+    o.push('<p class="aviso">Esta combinação não cai sob a mão nesta posição. Escolha outro dedo na grade.</p>');
+  }
+  o.push('<p class="rot">Fórmula de arcada <span class="dica">· toque para ouvir; toque de novo para parar</span></p><div class="pads fms">');
+  ARCADAS.forEach(function(x,i2){
+    var sel=(i2===S.aLig);
+    o.push('<button class="cel fm'+(sel?' sel':'')+'" data-lig="'+i2+'" aria-pressed="'+(sel?'true':'false')+'" aria-label="'+x.rot+'">'+
+      svgArcada(x,4,sel)+'<span>'+x.rot+'</span></button>');
+  });
+  o.push('</div>');
+  o.push('<p class="rot">Padrão de cruzamento</p><div class="pads pps">');
   L.forEach(function(x,i2){
     o.push('<button class="cel'+(i2===S.aPad?' sel':'')+'" data-pad="'+i2+'" aria-pressed="'+(i2===S.aPad?'true':'false')+'">'+eCap(x.rot)+'</button>');
   });
@@ -3200,15 +3233,6 @@ function desenhaCruzDedos(EST){
   var semSolta=dA.filter(function(x){return x;}).length*dG.filter(function(x){return x;}).length;
   o.push('<p class="note">'+(nA&&nG?'<b>'+nA.rotulo+'</b> na corda '+nmA+' ('+(S.fA?S.fA+'.º dedo':'corda solta')+') e <b>'+nG.rotulo+'</b> na corda '+nmG+' ('+(S.fG?S.fG+'.º dedo':'corda solta')+'). ':'')+
     'São '+semSolta+' combinações entre os dedos desta posição, e '+(dA.length*dG.length)+' contando as cordas soltas. Yost compara esse trabalho ao da escala de duas oitavas numa corda só, com os seus dezesseis tipos de dedilhado.</p>');
-  if(!bons){
-    o.push('<p class="aviso">Esta combinação não cai sob a mão nesta posição. Escolha outro dedo na grade.</p>');
-  }else{
-    o.push('<p class="rot">A célula, '+(S.fRev?'com o movimento reverso':'num sentido só')+'</p>'+
-      '<div class="painel rola" id="aPainel">'+pauta(lista,'aCruz',EST,m)+'</div>');
-    o.push('<div class="painel">'+svgBarraArco(reg.a,reg.b,EST).svg+'</div>');
-    o.push('<div class="barra"><button class="b" id="aToca">Tocar</button>'+
-      '<span class="cont" id="aCont" aria-live="polite"></span></div>');
-  }
   o.push('<p class="note" style="margin-top:12px">Golpe '+golpe.n+', '+golpe.nome.toLowerCase()+', '+reg.rot+
     (rev?'. O reverso deste padrão é «'+rev.rot+'»':'')+'. Segundo G. Yost, <i>The Key to the Mastery of Bowing</i> (1938), pp. 2-9: as Fórmulas e as suas tabelas de arcadas.</p>');
   o.push('</section>');
@@ -3218,27 +3242,32 @@ function desenhaCruzDedos(EST){
   document.getElementById('aCj').addEventListener('change',function(){S.aCj=parseInt(this.value,10);S.fA=null;S.fG=null;desenha();});
   document.getElementById('aG').addEventListener('change',function(){S.aG=parseInt(this.value,10);desenha();});
   var ar=document.getElementById('aReg'); if(ar)ar.addEventListener('change',function(){S.aReg=parseInt(this.value,10);desenha();});
-  document.getElementById('aLig').addEventListener('change',function(){S.aLig=parseInt(this.value,10);desenha();});
-  ligaRep(desenha);
+  ligaRep(function(){if(!arcoTocando())guiaArco(-1);});
   document.getElementById('fRev').addEventListener('change',function(){S.fRev=this.checked;desenha();});
+  Array.prototype.forEach.call(document.querySelectorAll('.pads .cel[data-lig]'),function(b){
+    b.addEventListener('click',function(){var i3=parseInt(b.getAttribute('data-lig'),10);
+      if(i3===S.aLig&&arcoTocando()){document.getElementById('aToca').click();return;}
+      S.aLig=i3;desenha();var t=document.getElementById('aToca'); if(t)t.click();});});
   Array.prototype.forEach.call(document.querySelectorAll('.cel[data-pad]'),function(b){
-    b.addEventListener('click',function(){S.aPad=parseInt(b.getAttribute('data-pad'),10);desenha();});});
+    b.addEventListener('click',function(){var v=parseInt(b.getAttribute('data-pad'),10);
+      if(v===S.aPad&&arcoTocando()){document.getElementById('aToca').click();return;}
+      S.aPad=v;desenha();var t=document.getElementById('aToca'); if(t)t.click();});});
   Array.prototype.forEach.call(document.querySelectorAll('.gcel'),function(b){
     b.addEventListener('click',function(){
       S.fA=parseInt(b.getAttribute('data-fa'),10);S.fG=parseInt(b.getAttribute('data-fg'),10);desenha();
       var t=document.getElementById('aToca'); if(t)t.click();});});
   if(!bons)return;
   document.getElementById('aToca').addEventListener('click',function(){
-    if(TOCANDO&&TOCANDO.el===this){paraTudo();return;}
+    if(TOCANDO&&TOCANDO.el===this){paraTudo();guiaArco(-1);return;}
     paraTudo(); if(!audio())return; marcaBotao(this);
-    var passo=60/S.bpm, t=0, todos=[], c=document.getElementById('aCont');
+    var passo=60/S.bpm, t=0, todos=[], c=null;
     for(var r=0;r<S.aRep;r++){
       lista.forEach(function(q,i2){
         var e2=m[i2]?m[i2].e:'d', d=duraDe(e2);
         todos.push({t:t,midis:[q.midi],dur:Math.max(0.1,d*passo*0.95),
           vis:(function(qq,jj,rr){return function(){
             acende('aCruz',qq.corda,qq.dedo,qq.midi,jj,Math.max(110,passo*800));
-            if(c)c.textContent=(rr+1)+' de '+S.aRep+(S.fRev&&jj>=base.length?' · reverso':'');
+            guiaArco(rr,S.aRep); if(S.fRev&&jj>=base.length){var c2=document.getElementById('arcoCont'); if(c2)c2.textContent+=' · reverso';}
             var W2=EST?344:600, X0=EST?14:30, LL=W2-2*X0;
             var xa=X0+reg.a*LL, xb=X0+reg.b*LL, dd=m[jj]?m[jj].dir:1;
             corre(dd===1?xa:xb, dd===1?xb:xa, passo*1000*0.92, dd===1?'arco para baixo':'arco para cima');
@@ -3246,7 +3275,7 @@ function desenhaCruzDedos(EST){
         t+=passo;
       });
     }
-    agendaSeq(todos,function(){restauraBotao();if(c)c.textContent='';},S.metro,0);});
+    agendaSeq(todos,function(){restauraBotao();guiaArco(-1);},S.metro,0);});
 }
 /* ---- ação dos dedos: os padrões de quatro notas ----
    Gaylord Yost, Studies in Finger Action and Position Playing (1937), ex. III:
