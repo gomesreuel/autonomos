@@ -3099,6 +3099,7 @@ function tocaArco(cj,pad,dirs,golpe,reg,reps,btn){
         var q=dirs[i], baixo=(q.dir===1), midis=notasDoPasso(cj,pad,k);
         ev.push({t:t0+i*passo, midis:midis, dur:dur*duraDe(q.e)/0.62, vis:function(){
           if(i===0)guiaArco(r0,reps);
+          if(pad.nBase&&i===pad.nBase){var cr=document.getElementById('arcoCont'); if(cr)cr.textContent+=' · reverso';}
           var e=document.getElementById('arco-n'+i);
           if(e){e.classList.add('on');AANIM.push(setTimeout(function(){e.classList.remove('on');},Math.min(400,passo*850)));}
           if(q.ini){
@@ -3253,8 +3254,11 @@ function desenhaArco(EST){
         :(golpe.reg==='equi')?{k:'equi',rot:'no ponto de equilíbrio',a:0.24,b:0.24+(golpe.frac||0.1)}
         :(function(){var R=REGS[S.aReg],m=(R.a+R.b)/2,hh=(golpe.frac||0.25)/2;
            return {k:R.k,rot:R.rot,a:Math.max(0.02,m-hh),b:Math.min(0.98,m+hh)};})();
+  var rev=duplas?null:achaReverso(cj.n,pad.v), pad0=pad;
+  /* com o movimento reverso: o padrão seguido do seu reverso, no mesmo estudo (Yost) */
+  if(!duplas&&S.fRev){var rv=(rev&&rev!==pad)?rev.v:pad.v.slice().reverse();
+    pad={rot:pad.rot,v:pad.v.concat(rv),nBase:pad.v.length};}
   var f=ARCADAS[S.aLig], m=aplicaArcada(pad.v.length,f);
-  var rev=duplas?null:achaReverso(cj.n,pad.v);
   var o=[];
   o.push('<section class="q"><h3>'+eCap(pad.rot)+' \u00b7 '+(duplas?'cordas duplas':cj.rot)+'</h3>');
   o.push('<p class="note">Estudo da mão direita: as cordas soam soltas, para que a atenção fique inteira no arco. '+
@@ -3264,7 +3268,7 @@ function desenhaArco(EST){
   o.push('<p class="note" style="margin:-4px 0 12px"><b>'+golpe.n+'. '+golpe.nome+'</b> \u2014 '+golpe.nota+' Dinâmica: '+golpe.din+'. '+
     (golpe.reg==='movel'?'Aqui, '+reg.rot+'.':'')+'</p>');
   o.push('<div class="painel arcoFixo">'+svgBarraArco(reg.a,reg.b,EST).svg+'</div>');
-  o.push('<div class="painel cordasFixo">'+(duplas?svgDuplas(cj.pares,pad,m,EST):svgCruzamento(cj,pad,m,EST))+repLinha()+'</div>');
+  o.push('<div class="painel cordasFixo">'+(duplas?svgDuplas(cj.pares,pad,m,EST):svgCruzamento(cj,pad,m,EST))+repLinha(duplas?'':'<label class="cx rev"><input type="checkbox" id="fRev"'+(S.fRev?' checked':'')+'> com o movimento reverso</label>')+'</div>');
   o.push('<p class="rot">Fórmula de arcada <span class="dica">· toque para ouvir; toque de novo para parar</span></p><div class="pads fms">');
   ARCADAS.forEach(function(x,i2){
     var sel=(i2===S.aLig);
@@ -3279,7 +3283,7 @@ function desenhaArco(EST){
   });
   o.push('</div>');
   if(!duplas){
-    if(rev&&rev!==pad) o.push('<p class="note">O reverso deste movimento é <b>'+rev.rot+'</b>: pratique os dois no mesmo estudo, como pede Yost.</p>');
+    if(rev&&rev!==pad0) o.push('<p class="note">O reverso deste movimento é <b>'+rev.rot+'</b>: pratique os dois no mesmo estudo, como pede Yost.</p>');
     else o.push('<p class="note">Este movimento é o seu próprio reverso: lido de trás para a frente, dá o mesmo caminho.</p>');
   }
   o.push('<p class="note" style="margin-top:14px">Procedimento de Gaylord Yost, <i>The Key to the Mastery of Bowing</i> (1938): os seis golpes fundamentais, as fórmulas de arcada e o cruzamento de cordas com os movimentos reversos. As cordas duplas seguem também Kummer, op. 60, §13. Obras em domínio público; os padrões aqui são gerados para as cordas deste instrumento e não reproduzem a notação dos originais.</p>');
@@ -3294,6 +3298,7 @@ function desenhaArco(EST){
       S.aLig=i3;desenha();
       var t=document.getElementById('aToca'); if(t)t.click();});
   });
+  var fRevCs=document.getElementById('fRev'); if(fRevCs)fRevCs.addEventListener('change',function(){S.fRev=this.checked;desenha();});
   Array.prototype.forEach.call(document.querySelectorAll('.pads .cel[data-pad]'),function(b){
     b.addEventListener('click',function(){
       var v=parseInt(b.getAttribute('data-pad'),10);
