@@ -44,7 +44,17 @@ input[type=range]{flex:1;min-width:112px;accent-color:var(--accent);height:30px}
 button.mb{flex:none;font:inherit;font-size:12.5px;font-weight:700;line-height:1.1;padding:6px 11px;min-height:34px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--accent);cursor:pointer;white-space:nowrap}
 button.mb.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
 button.mb:focus-visible{outline:2.5px solid var(--ink);outline-offset:1px}
+button.mb .mbC{display:none}
 @media (min-width:721px){.miniB{flex-wrap:wrap;overflow:visible}.miniR{width:58px;font-size:11px}}
+/* no celular, cada fileira cabe inteira na largura: rótulos curtos e botões que se ajustam */
+@media (max-width:720px){
+ .minis{gap:5px}.mini{gap:5px}
+ .miniR{width:38px;font-size:9px;letter-spacing:.02em}
+ .miniB{flex:1 1 auto;gap:3px;flex-wrap:wrap;overflow:visible;padding:1px 0}
+ button.mb{flex:1 1 auto;min-width:26px;font-size:11px;padding:4px 4px;min-height:32px}
+ button.mb .mbL{display:none} button.mb .mbC{display:inline}
+}
+@media (max-width:375px){.miniR{width:31px;font-size:8.5px;letter-spacing:0}.mini{gap:4px}.miniB{gap:2px}button.mb{font-size:10px;padding:4px 2px;min-width:22px;border-width:1px}}
 table.grade{border-collapse:separate;border-spacing:5px;margin:0 0 16px}
 table.grade .cab{font-size:13.5px;font-weight:700;color:var(--accent);text-align:center;padding:0 4px}
 button.cel{font:inherit;font-size:14px;font-weight:600;color:var(--accent);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;min-width:58px;min-height:40px}
@@ -2761,19 +2771,20 @@ function desenhaMud(EST){
 }
 /* ---- arco: golpes fundamentais e cruzamento de cordas ----
    Procedimento de Gaylord Yost, The Key to the Mastery of Bowing (1938). */
+var GOLPE_MINI=['Arco inteiro','Um terço','Notas curtas','Spiccato','Stacc. firme','Stacc. numa arcada'];
 var GOLPE_CURTO=['Arco inteiro','Um terço','Notas curtas','Spiccato','Staccato firme','Staccato numa arcada'];
 function miniGrupo(rot,campo,itens,sel){
   return '<div class="mini" role="group" aria-label="'+rot+'"><span class="miniR">'+rot+'</span><div class="miniB">'+
     itens.map(function(x){var s=(x.v===sel);
-      return '<button type="button" class="mb'+(s?' sel':'')+'" data-mini="'+campo+'" data-v="'+x.v+'" aria-pressed="'+(s?'true':'false')+'"'+(x.tit?' title="'+x.tit+'" aria-label="'+x.tit+'"':'')+'>'+x.t+'</button>';}).join('')+
+      return '<button type="button" class="mb'+(s?' sel':'')+'" data-mini="'+campo+'" data-v="'+x.v+'" aria-pressed="'+(s?'true':'false')+'"'+(x.tit?' title="'+x.tit+'" aria-label="'+x.tit+'"':'')+'>'+(x.c!=null?'<span class="mbL">'+x.t+'</span><span class="mbC">'+((s&&x.cs!=null)?x.cs:x.c)+'</span>':x.t)+'</button>';}).join('')+
     '</div></div>';
 }
 function minisArco(modo,golpe,CJ,comCordas){
   var o='<div class="minis">';
   o+=miniGrupo('Estudo','aModo',[{v:'cruz',t:'Soltas',tit:'Cruzamento de cordas soltas'},{v:'dedos',t:'Com dedos',tit:'Cruzamento com dedilhado'},{v:'duplas',t:'Duplas',tit:'Cordas duplas'}],modo);
-  o+=miniGrupo('Golpe','aG',GOLPES.map(function(g,i){return {v:i,t:g.n+' · '+GOLPE_CURTO[i],tit:g.n+'. '+g.nome};}),S.aG);
+  o+=miniGrupo('Golpe','aG',GOLPES.map(function(g,i){return {v:i,t:g.n+' · '+GOLPE_CURTO[i],c:String(g.n),cs:g.n+' · '+GOLPE_MINI[i],tit:g.n+'. '+g.nome};}),S.aG);
   if(golpe.reg==='movel')o+=miniGrupo('Arco','aReg',REGS.map(function(R,i){return {v:i,t:eCap(R.rot.replace(/^n[oa] /,'')),tit:'Parte do arco: '+R.rot};}),S.aReg);
-  if(comCordas)o+=miniGrupo('Cordas','aCj',CJ.map(function(c,i){return {v:i,t:eCap(c.rot.replace(/^cordas /,'')),tit:eCap(c.rot)};}),S.aCj);
+  if(comCordas)o+=miniGrupo('Cordas','aCj',CJ.map(function(c,i){return {v:i,t:eCap(c.rot.replace(/^cordas /,'')),c:(c.n===4?'Todas':c.ix.map(function(k){return ESTR[k][0];}).join('·')),tit:eCap(c.rot)};}),S.aCj);
   return o+'</div>';
 }
 /* um toque muda a escolha e redesenha; o botão escolhido rola para ficar à vista */
