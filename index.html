@@ -3139,7 +3139,9 @@ function gradeArcadas(L,n){
   L.forEach(function(x){var lg=x.ligs||ligsDe(x); if(!lg.length)semLig=true; lg.forEach(function(k){if(tam.indexOf(k)<0)tam.push(k);});});
   tam.sort(function(a,b){return a-b;});
   var opc=[-1].concat(semLig?[0]:[]).concat(tam);
-  if(S.aLigF==null||opc.indexOf(S.aLigF)<0)S.aLigF=-1;
+  /* ao abrir, mostra só as fórmulas sem ligadura; os outros botões continuam lá */
+  if(S.aLigF==null)S.aLigF=semLig?0:-1;
+  else if(opc.indexOf(S.aLigF)<0)S.aLigF=-1;
   var o=['<p class="rot">Fórmula de arcada'+(ts?' <span class="tabY">· Tabela '+ts[0]+' de Yost, '+numx(n)+' notas</span>':'')+' <span class="dica">· toque para ouvir; toque de novo para parar</span></p>'];
   if(tam.length>1){
     o.push('<div class="ligF" role="group" aria-label="Notas por ligadura"><span class="ligFr">Ligadura</span>');
