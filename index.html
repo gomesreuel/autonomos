@@ -1679,7 +1679,9 @@ function pauta(lista,id,estreito,arc){
     lista.forEach(function(q,i){ if(q.pausa||q.peq||idxs[i]<0)return;
       var r=-idxs[i]*(SP/2)+3.4*SP+(q.tp?(estreito?12:15):0); if(r>alc)alc=r;});
     extraD=Math.max(0,alc+(estreito?17:20)-((-lo)*(SP/2)+(estreito?24:28)));}
-  var YM=(estreito?22:30)+hi*(SP/2)+12+topoArc+topoOrn, H=YM+(-lo)*(SP/2)+(estreito?54:66)+(ritmo?(estreito?16:20):0)+extraD;
+  /* a digitação escreve-se por cima da pauta, como nas partes de cordas: uma linha só, acima de tudo */
+  var topoDedo=(estreito?19:23);
+  var YM=(estreito?22:30)+hi*(SP/2)+12+topoArc+topoOrn+topoDedo, H=YM+(-lo)*(SP/2)+(estreito?54:66)-(estreito?18:22)+(ritmo?(estreito?16:20):0)+extraD;
   /* com ritmo, a largura de cada nota segue a sua duração */
   var xs=[], xa=X0;
   lista.forEach(function(q,i){
@@ -1695,7 +1697,7 @@ function pauta(lista,id,estreito,arc){
       s.push('<text x="'+(xA0+k*armP)+'" y="'+(YM-(ix+dC)*(SP/2)+SP*0.38)+'" font-size="'+(SP*1.22)+'" font-weight="700" text-anchor="middle" fill="#17302F">'+(arm.s>0?'♯':'♭')+'</text>');});}
   if(lista.cifra){[0,1].forEach(function(k){
     s.push('<text x="'+(X0-(estreito?27:33)-cifD/2)+'" y="'+(YM+k*2*SP-SP*0.22)+'" font-size="'+(SP*2.25)+'" font-weight="800" text-anchor="middle" fill="#17302F">'+lista.cifra[k]+'</text>');});}
-  var yDedo=YM+(-lo)*(SP/2)+(estreito?24:28)+extraD, yCorda=yDedo+(estreito?18:22);
+  var yCorda=YM+(-lo)*(SP/2)+(estreito?24:28)+extraD, yDedo=(estreito?15:18);
   var RX=(estreito?7.4:9), RY=(estreito?5.6:6.8), HASTE=3.4*SP;
   var grupos=ritmo?barras(figs):[], noGrupo={};
   grupos.forEach(function(g,gi){for(var k=g.de;k<=g.ate;k++)noGrupo[k]=gi;});
@@ -1812,7 +1814,7 @@ function pauta(lista,id,estreito,arc){
       curvas.push({x:x,xb:xb,yL:yL,tam:q.tam,dir:q.dir});
       if(yL-(q.tam>1?topoCurva:0)<alturaMin)alturaMin=yL-(q.tam>1?topoCurva:0);
     });
-    var ySinal=Math.max(estreito?13:15,alturaMin-(estreito?8:10));
+    var ySinal=Math.max((estreito?13:15)+topoDedo,alturaMin-(estreito?8:10));
     curvas.forEach(function(c){
       if(c.tam>1)
         s.push('<path d="M'+(c.x-5)+' '+c.yL+'Q'+((c.x+c.xb)/2)+' '+(c.yL-topoCurva)+' '+(c.xb+5)+' '+c.yL+'" fill="none" stroke="#17302F" stroke-width="1.7"/>');
@@ -1839,7 +1841,7 @@ function pauta(lista,id,estreito,arc){
     var alto=(figs[i]&&dirs[i]>0)||q.peq?Math.min(yc,pontaY(i)):yc;
     if(alto-RY<topoTudo)topoTudo=alto-RY;
   });
-  var ySin=Math.max(estreito?16:20, Math.min(topoL,topoTudo)-(estreito?10:13));
+  var ySin=Math.max((estreito?16:20)+topoDedo, Math.min(topoL,topoTudo)-(estreito?10:13));
   /* a onda do tr vai só até onde há espaço: numa série de trinados, um sinal
      não pode encostar no seguinte */
   var comSinal=[];
