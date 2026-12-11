@@ -134,6 +134,30 @@ p.rot{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.03em;tex
 .proximo.perto{border-style:solid;border-color:var(--accent);background:#eaf2f0;box-shadow:0 0 0 3px rgba(23,48,47,.08)}
 .proximo.perto .rot{color:var(--accent)}
 @media(prefers-reduced-motion:reduce){.proximo{transition:none}}
+/* as peças do instrumento: números que se tocam e um cartão só */
+.pecaNums{display:grid;grid-template-columns:repeat(var(--pcol,7),minmax(0,1fr));gap:5px;margin:8px 0}
+.pecaNums button.mb{min-width:0;min-height:38px;padding:2px 0;font-size:14px;border-radius:10px}
+.pecaNums.nomes button.mb{font-size:12.5px;padding:2px 4px}
+.pecaNums button.mb.sel[style]{color:#fff}
+@media (min-width:721px){.pecaNums{grid-template-columns:repeat(var(--pcolL,14),minmax(0,1fr))}}
+body.tabH .pecaNums{grid-template-columns:repeat(var(--pcol,7),minmax(0,1fr))}
+body.tabH .pecaNums button.mb{flex:none;min-height:38px;font-size:14px;padding:2px 0}
+body.tabH .pecaNums button.mb .mbL{display:inline}
+body.celH .pecaNums{gap:3px;margin:4px 0}
+body.celH .pecaNums button.mb{min-height:28px;font-size:12px}
+body.celH .pecaCard{padding:6px 10px;margin-bottom:6px}
+body.celH .pecaNome{font-size:14.5px}
+body.celH .pecaSeta{width:30px;height:30px;font-size:18px}
+body.celH .pecaCard p{font-size:12.5px;line-height:1.4;margin-top:4px}
+.pecaCard{background:var(--card);border:1.5px solid var(--line);border-left:5px solid var(--accent);border-radius:14px;padding:10px 12px;margin:0 0 10px}
+.pecaTopo{display:flex;align-items:center;gap:8px}
+.pecaNome{flex:1;display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;color:var(--ink)}
+.pecaNome span{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px}
+.pecaSeta{flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper,#F6F3EC);color:var(--accent);font:inherit;font-size:22px;font-weight:800;line-height:1;cursor:pointer}
+.pecaCard p{margin:8px 0 0;font-size:15px;line-height:1.5;color:var(--body)}
+.pecaCard .pecaDica{font-size:11.5px;opacity:.75;margin-top:6px}
+details.pecaTudo>summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--accent);padding:8px 2px;min-height:40px;display:flex;align-items:center}
+.pecaG:focus-visible{outline:2.5px solid var(--ink);outline-offset:2px}
 .peças{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:6px 0 10px;font-size:14.5px}
 .peças dt{font-weight:700;color:#17302F}
 .peças dd{margin:0;color:#4A5560}
@@ -4941,15 +4965,21 @@ function figuraCorpo(EST){
       var rotulo=p.n+'. '+(p.curto||p.nome);
       var xa=lado>0?p.x+r+1:p.x-r-1;
       var xb=lado>0?xT-6:Math.min(4+rotulo.length*fs*0.52+6, p.x-r-8);
-      s.push('<path d="M'+xa+' '+p.y+'L'+(lado>0?xb-10:xb+10)+' '+y+'H'+xb+'" fill="none" stroke="#a39a8a" stroke-width="1"/>');
-      s.push('<text x="'+xT+'" y="'+(y+4)+'" font-size="'+fs+'" fill="#3F4B55" font-weight="600">'+rotulo+'</text>');
-      s.push(marca(p.x,p.y,p.n));
+      var selP=(S.iPeca===p.n-1);
+      s.push('<g class="pecaG'+(selP?' sel':'')+'" data-pk="iPeca" data-pv="'+(p.n-1)+'" role="button" tabindex="0" aria-label="'+p.n+'. '+p.nome+'" style="cursor:pointer">');
+      s.push('<path d="M'+xa+' '+p.y+'L'+(lado>0?xb-10:xb+10)+' '+y+'H'+xb+'" fill="none" stroke="'+(selP?'#A9480F':'#a39a8a')+'" stroke-width="'+(selP?2:1)+'"/>');
+      s.push('<rect x="'+(lado>0?xT-4:0)+'" y="'+(y-11)+'" width="'+(rotulo.length*fs*0.56+10)+'" height="22" rx="6" fill="'+(selP?'#FBE9DC':'transparent')+'"/>');
+      s.push('<text x="'+xT+'" y="'+(y+4)+'" font-size="'+fs+'" fill="'+(selP?'#A9480F':'#3F4B55')+'" font-weight="'+(selP?800:600)+'">'+rotulo+'</text>');
+      if(selP)s.push('<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(r+5)+'" fill="#E0A526" opacity=".55"/>');
+      s.push('<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(r+7)+'" fill="transparent"/>');
+      s.push(marca(p.x,p.y,p.n).replace('#14302E',selP?'#A9480F':'#14302E'));
+      s.push('</g>');
     });
   });
   var semMarca=lista.map(function(p,n){return {n:n+1,nome:p[0]};}).filter(function(p){return internas[p.nome];});
   if(semMarca.length)
     s.push('<text x="4" y="'+(H-6)+'" font-size="'+(EST?10:11.2)+'" fill="#7A7166">'+
-      semMarca.map(function(p){return p.n+'. '+p.nome;}).join(' · ')+': no interior do instrumento.</text>');
+      semMarca.map(function(p){return (S.iPeca===p.n-1?'<tspan font-weight="800" fill="#A9480F">':'<tspan>')+p.n+'. '+p.nome+'</tspan>';}).join(' · ')+': no interior do instrumento.</text>');
   s.push('</svg>');
   return s.join('');
 }
@@ -4962,12 +4992,19 @@ function figuraArco(EST){
   s.push('<rect x="'+x0+'" y="'+(y+8)+'" width="'+(EST?26:34)+'" height="'+(EST?20:24)+'" rx="3" fill="#2b2b2b"/>');
   s.push('<rect x="'+(x0-(EST?14:18))+'" y="'+(y+2)+'" width="'+(EST?14:18)+'" height="'+(EST?11:13)+'" rx="3" fill="#999"/>');
   s.push('<polygon points="'+(x1-6)+','+(y-2)+' '+(x1+8)+','+(y+2)+' '+(x1+2)+','+(y+26)+' '+(x1-8)+','+(y+22)+'" fill="#6b3d14"/>');
-  function rot(x,yy,t,an){return '<text x="'+x+'" y="'+yy+'" font-size="'+(EST?10.5:12)+'" fill="#4A5560"'+(an?' text-anchor="'+an+'"':'')+'>'+t+'</text>';}
-  s.push('<line x1="'+(x0-8)+'" y1="'+(y-4)+'" x2="'+(x0-8)+'" y2="'+(y-18)+'" stroke="#9a9184" stroke-width="1.2"/>'+rot(x0-10,y-22,'Parafuso','start'));
-  s.push('<line x1="'+(x0+14)+'" y1="'+(y+34)+'" x2="'+(x0+14)+'" y2="'+(y+48)+'" stroke="#9a9184" stroke-width="1.2"/>'+rot(x0+14,y+60,'Talão','middle'));
-  s.push('<line x1="'+(W/2)+'" y1="'+(y-6)+'" x2="'+(W/2)+'" y2="'+(y-18)+'" stroke="#9a9184" stroke-width="1.2"/>'+rot(W/2,y-22,'Vareta','middle'));
-  s.push('<line x1="'+(W*0.68)+'" y1="'+(y+22)+'" x2="'+(W*0.68)+'" y2="'+(y+48)+'" stroke="#9a9184" stroke-width="1.2"/>'+rot(W*0.68,y+60,'Crina','middle'));
-  s.push('<line x1="'+(x1)+'" y1="'+(y-6)+'" x2="'+(x1)+'" y2="'+(y-18)+'" stroke="#9a9184" stroke-width="1.2"/>'+rot(x1,y-22,'Ponta','end'));
+  /* cada nome é um botão: k é a posição da peça em PARTES_ARCO */
+  function peca(k,xl,ya,yb2,xt,yt,txt,an){
+    var sel=(S.iPA===k), fs=(EST?10.5:12), lw=txt.length*fs*0.6+14, xr=(an==='start'?xt-6:an==='end'?xt-lw+6:xt-lw/2);
+    return '<g class="pecaG'+(sel?' sel':'')+'" data-pk="iPA" data-pv="'+k+'" role="button" tabindex="0" aria-label="'+txt+'" style="cursor:pointer">'+
+      '<line x1="'+xl+'" y1="'+ya+'" x2="'+xl+'" y2="'+yb2+'" stroke="'+(sel?'#A9480F':'#9a9184')+'" stroke-width="'+(sel?2.2:1.2)+'"/>'+
+      '<rect x="'+xr+'" y="'+(yt-fs-5)+'" width="'+lw+'" height="'+(fs+12)+'" rx="7" fill="'+(sel?'#FBE9DC':'transparent')+'" stroke="'+(sel?'#A9480F':'#d8d0c0')+'" stroke-width="1"/>'+
+      '<text x="'+xt+'" y="'+yt+'" font-size="'+fs+'" font-weight="'+(sel?800:600)+'" fill="'+(sel?'#A9480F':'#4A5560')+'"'+(an?' text-anchor="'+an+'"':'')+'>'+txt+'</text></g>';
+  }
+  s.push(peca(3,x0-8,y-4,y-16,x0-10,y-22,'Parafuso','start'));
+  s.push(peca(2,x0+14,y+34,y+46,x0+14,y+60,'Talão','middle'));
+  s.push(peca(0,W/2,y-6,y-16,W/2,y-22,'Vara','middle'));
+  s.push(peca(1,W*0.68,y+22,y+46,W*0.68,y+60,'Crina','middle'));
+  s.push(peca(4,x1,y-6,y-16,x1,y-22,'Cabeça','end'));
   /* as três regiões, nas cores que a aba Arco já usa */
   var yb=y+(EST?78:86), L=x1-x0;
   [[0,1/3,'#8a3b17','no talão','o arco pesa mais: som cheio'],
@@ -5023,8 +5060,11 @@ function figuraEmpunhadura(E,EST){
     s.push('<line x1="'+fx+'" y1="'+cy0+'" x2="'+p.x+'" y2="'+p.y+'" stroke="'+cores[p.n]+'" stroke-width="1" opacity=".22"/>');
   });
   posF.forEach(function(p){
-    s.push('<circle cx="'+p.x+'" cy="'+p.y+'" r="'+r+'" fill="'+cores[p.n]+'" opacity=".92"/>');
-    s.push('<text x="'+p.x+'" y="'+(p.y+(EST?3.7:4.2))+'" font-size="'+(EST?10:11.5)+'" font-weight="700" text-anchor="middle" fill="#fff">'+(p.n+1)+'</text>');
+    s.push('<g class="pecaG" data-pk="iDedo" data-pv="'+p.n+'" role="button" tabindex="0" aria-label="'+(p.n+1)+'. '+E.dedos[p.n].n+'" style="cursor:pointer">');
+    if(S.iDedo===p.n)s.push('<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(r+5)+'" fill="#E0A526" opacity=".6"/>');
+    s.push('<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(r+6)+'" fill="transparent"/>');
+    s.push('<circle cx="'+p.x+'" cy="'+p.y+'" r="'+r+'" fill="'+cores[p.n]+'" opacity=".92"'+(S.iDedo===p.n?' stroke="#14302E" stroke-width="2"':'')+'/>');
+    s.push('<text x="'+p.x+'" y="'+(p.y+(EST?3.7:4.2))+'" font-size="'+(EST?10:11.5)+'" font-weight="700" text-anchor="middle" fill="#fff">'+(p.n+1)+'</text></g>');
   });
   var yMao=cy0+ra+(EST?22:26);
   s.push(rot(fx,yMao,E.porBaixo?'a mão vem por baixo: o talão entra na palma':'a mão vem por cima','middle','#17302F'));
@@ -5049,8 +5089,11 @@ function figuraEmpunhadura(E,EST){
     return {x:x,y:y,n:n,d:d};
   });
   posL.forEach(function(p){
-    s.push('<circle cx="'+p.x+'" cy="'+p.y+'" r="'+r+'" fill="'+cores[p.n]+'" opacity=".92"/>');
-    s.push('<text x="'+p.x+'" y="'+(p.y+(EST?3.7:4.2))+'" font-size="'+(EST?10:11.5)+'" font-weight="700" text-anchor="middle" fill="#fff">'+(p.n+1)+'</text>');
+    s.push('<g class="pecaG" data-pk="iDedo" data-pv="'+p.n+'" role="button" tabindex="0" aria-label="'+(p.n+1)+'. '+E.dedos[p.n].n+'" style="cursor:pointer">');
+    if(S.iDedo===p.n)s.push('<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(r+5)+'" fill="#E0A526" opacity=".6"/>');
+    s.push('<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(r+6)+'" fill="transparent"/>');
+    s.push('<circle cx="'+p.x+'" cy="'+p.y+'" r="'+r+'" fill="'+cores[p.n]+'" opacity=".92"'+(S.iDedo===p.n?' stroke="#14302E" stroke-width="2"':'')+'/>');
+    s.push('<text x="'+p.x+'" y="'+(p.y+(EST?3.7:4.2))+'" font-size="'+(EST?10:11.5)+'" font-weight="700" text-anchor="middle" fill="#fff">'+(p.n+1)+'</text></g>');
   });
   var yBaixoL=sy+hT;
   posL.forEach(function(p){ if(p.y+r>yBaixoL)yBaixoL=p.y+r; });
@@ -5074,7 +5117,7 @@ function figuraEmpunhadura(E,EST){
     var x=(EST?6:10)+n*passo;
     s.push('<circle cx="'+(x+(EST?7:8))+'" cy="'+(yL-4)+'" r="'+(EST?7:8)+'" fill="'+cores[n]+'" opacity=".92"/>');
     s.push('<text x="'+(x+(EST?7:8))+'" y="'+(yL-0.6)+'" font-size="'+(EST?8.5:9.5)+'" font-weight="700" text-anchor="middle" fill="#fff">'+(n+1)+'</text>');
-    s.push(rot(x+(EST?17:19),yL,d.n,'start','#4A5560'));
+    s.push(rot(x+(EST?17:19),yL,d.n,'start',S.iDedo===n?'#14302E':'#4A5560').replace('<text ','<text '+(S.iDedo===n?'font-weight="800" ':'')));
   });
   s.push('</svg>');
   return s.join('');
@@ -5128,23 +5171,52 @@ function figuraFormas(EST){
   return s.join('');
 }
 /* ---- a aba ---- */
+/* As peças, uma de cada vez: uma fileira de botões iguais e um cartão só com a explicação.
+   itens: [{rot (no botão), nome, texto, cor}] ; campo: onde a escolha fica guardada em S */
+function fileiraPecas(itens,campo,comNome){
+  var n=itens.length, sel=S[campo], col=comNome?Math.min(n,3):(n>8?Math.ceil(n/2):n), o=[];
+  o.push('<div class="pecaNums'+(comNome?' nomes':'')+'" style="--pcol:'+col+';--pcolL:'+(comNome?n:(n>10?Math.ceil(n/2):n))+'" role="group" aria-label="Escolher a peça">');
+  itens.forEach(function(p,k){var s2=(k===sel);
+    o.push('<button type="button" class="mb'+(s2?' sel':'')+'" data-pk="'+campo+'" data-pv="'+k+'" aria-pressed="'+(s2?'true':'false')+'" aria-label="'+p.nome+'"'+(p.cor&&!s2?' style="border-color:'+p.cor+';color:'+p.cor+'"':(p.cor?' style="background:'+p.cor+';border-color:'+p.cor+'"':''))+'>'+p.rot+'</button>');});
+  o.push('</div>');
+  var P=itens[sel];
+  o.push('<div class="pecaCard" aria-live="polite"'+(P.cor?' style="border-left-color:'+P.cor+'"':'')+'><div class="pecaTopo">'+
+    '<button type="button" class="pecaSeta" data-pk="'+campo+'" data-pdir="-1" data-pn="'+n+'" aria-label="Anterior">‹</button>'+
+    '<div class="pecaNome">'+(comNome?'':'<span'+(P.cor?' style="background:'+P.cor+'"':'')+'>'+(sel+1)+'</span>')+P.nome+'</div>'+
+    '<button type="button" class="pecaSeta" data-pk="'+campo+'" data-pdir="1" data-pn="'+n+'" aria-label="Próxima">›</button></div>'+
+    '<p>'+P.texto+'</p><p class="pecaDica">Toque no desenho ou na fileira · '+(sel+1)+' de '+n+'</p></div>');
+  return o.join('');
+}
+function ligaPecas(){
+  Array.prototype.forEach.call(document.querySelectorAll('#conteudo [data-pk][data-pv]'),function(b){
+    function vai(){S[b.getAttribute('data-pk')]=parseInt(b.getAttribute('data-pv'),10);desenha();}
+    b.addEventListener('click',vai);
+    b.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();vai();}});});
+  Array.prototype.forEach.call(document.querySelectorAll('#conteudo .pecaSeta'),function(b){
+    b.addEventListener('click',function(){var c=b.getAttribute('data-pk'), n=parseInt(b.getAttribute('data-pn'),10);
+      S[c]=((S[c]||0)+parseInt(b.getAttribute('data-pdir'),10)+n)%n;desenha();});});
+}
 function desenhaInst(EST){
   if(S.iSec==null)S.iSec='corpo';
   if(S.iPC==null)S.iPC=0.5;
   var F=fichaInst(), o=[];
   o.push('<section class="q"><h3>'+SECOES.filter(function(x){return x.k===S.iSec;})[0].rot+' · '+I.nome+'</h3>');
-  o.push('<div class="pads">');
+  var SEC_CURTO={corpo:'Instrumento',arco:'Arco',mao:'Empunhadura',som:'Som'};
+  o.push('<div class="minis"><div class="mini"><div class="miniB" style="flex-wrap:nowrap">');
   SECOES.forEach(function(x){
-    o.push('<button class="cel'+(x.k===S.iSec?' sel':'')+'" data-sec="'+x.k+'" aria-pressed="'+(x.k===S.iSec?'true':'false')+'">'+x.rot+'</button>');
+    o.push('<button type="button" class="mb'+(x.k===S.iSec?' sel':'')+'" style="flex:1 1 auto" data-sec="'+x.k+'" aria-pressed="'+(x.k===S.iSec?'true':'false')+'" title="'+x.rot+'">'+(SEC_CURTO[x.k]||x.rot)+'</button>');
   });
-  o.push('</div>');
+  o.push('</div></div></div>');
   if(S.iSec==='corpo'){
+    var PS=partesDe(); if(S.iPeca==null||S.iPeca>=PS.length)S.iPeca=0;
     o.push('<div class="painel rola">'+figuraCorpo(EST)+'</div>');
+    o.push(fileiraPecas(PS.map(function(p,n){return {rot:String(n+1),nome:p[0],texto:p[1]};}),'iPeca',false));
+    o.push('<details class="pecaTudo"><summary>Ver todas as peças e como se segura</summary>');
     o.push('<p class="note"><b>Como se segura.</b> '+F.postura+' <b>Cravelhas.</b> '+F.cravelha+' '+F.extra+'</p>');
     o.push('<p class="note">As peças seguem a numeração dos métodos: Kummer, op. 60, p. 5, e Simandl, Livro I, p. 3, de onde vêm também as faixas, o fundo, a barra harmônica, a alma e o espigão.</p>');
-    o.push('<p class="rot">As peças, uma a uma</p><dl class="peças">');
-    partesDe().forEach(function(p,n){o.push('<dt>'+(n+1)+'. '+p[0]+'</dt><dd>'+p[1]+'</dd>');});
-    o.push('</dl>');
+    o.push('<dl class="peças">');
+    PS.forEach(function(p,n){o.push('<dt>'+(n+1)+'. '+p[0]+'</dt><dd>'+p[1]+'</dd>');});
+    o.push('</dl></details>');
   }else if(S.iSec==='mao'){
     var ES=empunhadurasDe();
     if(S.iEmp==null||S.iEmp>=ES.length)S.iEmp=0;
@@ -5154,20 +5226,25 @@ function desenhaInst(EST){
       ES.forEach(function(x,n){o.push('<button class="cel'+(n===S.iEmp?' sel':'')+'" data-emp="'+n+'" aria-pressed="'+(n===S.iEmp?'true':'false')+'">'+x.nome.split('\u00b7').pop().trim()+'</button>');});
       o.push('</div>');
     }
+    if(S.iDedo==null||S.iDedo>=E.dedos.length)S.iDedo=0;
+    var coresD=['#8a3b17','#2b5f8a','#2f6b3a','#945309','#7048a8'];
     o.push('<div class="painel rola">'+figuraEmpunhadura(E,EST)+'</div>');
+    o.push(fileiraPecas(E.dedos.map(function(p,n){return {rot:String(n+1),nome:p.n,texto:p.t,cor:coresD[n]};}),'iDedo',false));
     o.push('<p class="note">'+E.resumo+'</p>');
-    o.push('<p class="rot">Os pontos de apoio, dedo a dedo</p><dl class="peças">');
+    o.push('<details class="pecaTudo"><summary>Ver todos os pontos de apoio</summary><dl class="peças">');
     E.dedos.forEach(function(p,n){o.push('<dt>'+(n+1)+'. '+p.n+'</dt><dd>'+p.t+'</dd>');});
-    o.push('</dl>');
+    o.push('</dl></details>');
     o.push('<p class="rot">A condução</p><p class="note">'+E.conducao+'</p>');
     if(E.aviso)o.push('<p class="aviso">'+E.aviso+'</p>');
     o.push('<p class="note">Segundo '+E.fonte+'. As duas vistas são necessárias: o que distingue uma empunhadura da outra não é só onde cada dedo cai ao longo do talão, mas <b>em torno de que lado da vara</b> ele passa — e isso só a vista de frente mostra. As escolas de arco por cima concordam num ponto: o <b>polegar fica em frente ao dedo médio</b>, apoiado na cavidade do talão. Auer adverte, por sua vez, que descrever em pormenor como se segura o arco é «uma tarefa de dificuldade quase insuperável», e que nada substitui o professor: estas figuras são um mapa, não um molde.</p>');
   }else if(S.iSec==='arco'){
+    if(S.iPA==null||S.iPA>=PARTES_ARCO.length)S.iPA=0;
     o.push('<div class="painel rola">'+figuraArco(EST)+'</div>');
+    o.push(fileiraPecas(PARTES_ARCO.map(function(p){return {rot:p[0],nome:p[0],texto:p[1]};}),'iPA',true));
     o.push('<p class="note">'+F.arco+' As três regiões são as mesmas que a aba <b>Arco</b> usa para situar cada golpe. A numeração segue Kummer (op. 60, p. 5: a vara, as cerdas, o talão, a cabeça) e Simandl (Livro I, p. 3, que acrescenta o parafuso).</p>');
-    o.push('<p class="rot">As peças do arco</p><dl class="peças">');
+    o.push('<details class="pecaTudo"><summary>Ver todas as peças do arco</summary><dl class="peças">');
     PARTES_ARCO.forEach(function(p){o.push('<dt>'+p[0]+'</dt><dd>'+p[1]+'</dd>');});
-    o.push('</dl>');
+    o.push('</dl></details>');
   }else{
     o.push('<p class="rot">1. O ponto de contato</p>');
     o.push('<div class="painel">'+figuraPonto(EST)+'</div>');
@@ -5188,7 +5265,8 @@ function desenhaInst(EST){
   o.push('</section>');
   document.getElementById('conteudo').innerHTML=o.join('');
   document.getElementById('titulo').textContent='O instrumento · '+I.nome;
-  Array.prototype.forEach.call(document.querySelectorAll('.cel[data-sec]'),function(b){
+  ligaPecas();
+  Array.prototype.forEach.call(document.querySelectorAll('[data-sec]'),function(b){
     b.addEventListener('click',function(){S.iSec=b.getAttribute('data-sec');desenha();});});
   Array.prototype.forEach.call(document.querySelectorAll('.cel[data-emp]'),function(b){
     b.addEventListener('click',function(){S.iEmp=parseInt(b.getAttribute('data-emp'),10);desenha();});});
