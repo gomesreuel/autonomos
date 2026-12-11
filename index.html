@@ -753,6 +753,23 @@ body.estreito .passo.aberto .ptx{display:block;flex:1 1 100%;font-size:13.5px}
 body.estreito .passo.aberto .pniv{display:inline-block}
 body.estreito .somlinha{font-size:11.5px;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.estreito #titulo{margin-top:8px}
+
+/* ---- aba Arco: fórmulas compactas e quadro das cordas sempre à vista ---- */
+.pads.fms{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px}
+.pads.fms .cel.fm{padding:6px 4px 7px;min-width:0;min-height:0;justify-content:flex-start}
+.pads.fms .cel.fm svg{height:24px;max-width:100%}
+.pads.fms .cel.fm span{font-size:11px;line-height:1.2}
+.painel.cordasFixo{background:var(--card)}
+@media (max-width:720px){
+ .pads.fms{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .pads.fms .cel.fm{padding:5px 2px 6px;border-radius:9px;gap:2px}
+ .pads.fms .cel.fm svg{height:18px}
+ .pads.fms .cel.fm span{font-size:10px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+ .pads.pps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .pads.pps .cel{padding:7px 3px;font-size:12px;line-height:1.2;min-height:40px;min-width:0}
+ section.q:not(.emfoco)>.painel.cordasFixo{position:sticky;top:0;z-index:22;padding:6px 8px;box-shadow:0 6px 14px rgba(20,48,46,.14)}
+ section.q:not(.emfoco)>.painel.cordasFixo svg{height:min(132px,20vh)!important;width:100%!important;min-width:0!important}
+}
 </style>
 </head>
 <body>
@@ -2906,26 +2923,26 @@ function desenhaArco(EST){
   o.push('<p class="note" style="margin:-4px 0 12px"><b>'+golpe.n+'. '+golpe.nome+'</b> \u2014 '+golpe.nota+' Dinâmica: '+golpe.din+'. '+
     (golpe.reg==='movel'?'Aqui, '+reg.rot+'.':'')+'</p>');
   o.push('<div class="painel">'+svgBarraArco(reg.a,reg.b,EST).svg+'</div>');
-  o.push('<p class="rot">Fórmula de arcada</p><div class="pads">');
+  o.push('<div class="painel cordasFixo">'+(duplas?svgDuplas(cj.pares,pad,m,EST):svgCruzamento(cj,pad,m,EST))+'</div>');
+  o.push('<div class="barra"><button class="b btoca" id="aToca">Tocar</button>'+
+         '<span class="cont" id="arcoCont" aria-live="polite"></span></div>');
+  o.push('<p class="rot">Fórmula de arcada</p><div class="pads fms">');
   ARCADAS.forEach(function(x,i2){
     var sel=(i2===S.aLig);
     o.push('<button class="cel fm'+(sel?' sel':'')+'" data-lig="'+i2+'" aria-pressed="'+(sel?'true':'false')+'" aria-label="'+x.rot+'">'+
       svgArcada(x,Math.min(4,pad.v.length),sel)+'<span>'+x.rot+'</span></button>');
   });
   o.push('</div>');
-  o.push('<p class="rot">Padrão</p><div class="pads">');
+  o.push('<p class="rot">Padrão</p><div class="pads pps">');
   L.forEach(function(x,i2){
     var sel=duplas?(i2===S.aPadD):(i2===S.aPad);
     o.push('<button class="cel'+(sel?' sel':'')+'" data-pad="'+i2+'" aria-pressed="'+(sel?'true':'false')+'">'+eCap(x.rot)+'</button>');
   });
   o.push('</div>');
-  o.push('<div class="painel">'+(duplas?svgDuplas(cj.pares,pad,m,EST):svgCruzamento(cj,pad,m,EST))+'</div>');
   if(!duplas){
     if(rev&&rev!==pad) o.push('<p class="note">O reverso deste movimento é <b>'+rev.rot+'</b>: pratique os dois no mesmo estudo, como pede Yost.</p>');
     else o.push('<p class="note">Este movimento é o seu próprio reverso: lido de trás para a frente, dá o mesmo caminho.</p>');
   }
-  o.push('<div class="barra"><button class="b btoca" id="aToca">Tocar</button>'+
-         '<span class="cont" id="arcoCont" aria-live="polite"></span></div>');
   o.push('<p class="note" style="margin-top:14px">Procedimento de Gaylord Yost, <i>The Key to the Mastery of Bowing</i> (1938): os seis golpes fundamentais, as fórmulas de arcada e o cruzamento de cordas com os movimentos reversos. As cordas duplas seguem também Kummer, op. 60, §13. Obras em domínio público; os padrões aqui são gerados para as cordas deste instrumento e não reproduzem a notação dos originais.</p>');
   o.push('</section>');
   document.getElementById('conteudo').innerHTML=o.join('');
