@@ -944,6 +944,17 @@ body.tabV .gcel{width:28px;height:28px}
 body.tabH #titulo{display:inline-block;vertical-align:middle;margin:2px 14px 6px 0}
 body.tabH #leg{display:inline-flex;vertical-align:middle;margin:0 0 6px}
 body.tabH #somEstado{margin:2px 0;font-size:11.5px}
+/* celular deitado: cabeçalho solto, figura fixa à esquerda cabendo na altura da tela */
+body.deitado #grupos,body.deitado #topo{position:static!important}
+body.deitado .tabDuo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}
+body.tabH.deitado .tabEsq{top:6px;max-height:calc(100vh - 12px)}
+body.tabH.deitado .tabEsq .painel:not(.rola):not(.rolaMapa) svg,body.tabH.deitado .tabEsq .cordasFixo svg{max-height:calc(100vh - 120px)!important}
+body.tabH.deitado .tabEsq .cartaoFixo>.painel:first-child svg,body.tabH.deitado .tabEsq .arcoFixo svg{max-height:38px!important}
+body.tabH.deitado .tabEsq .cartaoFixo>.painel.rola svg{max-height:calc(100vh - 150px)!important}
+body.tabH.deitado .tabEsq .painel{padding-top:4px;padding-bottom:4px;margin-bottom:6px}
+body.tabH.deitado .tabEsq .arcoFixo,body.tabH.deitado .tabEsq .cordasFixo,body.tabH.deitado .tabEsq .cartaoFixo{position:static;height:auto!important;top:auto}
+body.tabH.deitado .tabDir>h3{font-size:16px}
+body.tabH.deitado .tabDir .note{font-size:12.5px;line-height:1.4}
 /* barra do arco mais baixa no celular */
 @media (max-width:720px){
  section.q:not(.emfoco) > .painel.arcoFixo{height:43px!important}
@@ -2446,7 +2457,7 @@ function frasesDe(gid,dir){
 /* no celular, enquanto a escala toca, o quadro ocupa a tela inteira: o braço
    com os dedos e a pauta cabem juntos, sem rolar, e voltam ao lugar no fim */
 function focoEntra(btn){
-  if(!estreitoQ()||!btn||!btn.closest)return;
+  if(!estreitoQ()||document.body.classList.contains('tabH')||!btn||!btn.closest)return;
   var sec=btn.closest('section.q'); if(!sec)return;
   sec.classList.add('emfoco'); document.body.classList.add('focoEsc');
 }
@@ -3184,10 +3195,11 @@ function apertaFms(){
    fica fixa à esquerda; textos e controles ficam à direita, sem rolar a página
    para ver o desenho. ---- */
 function tabletQ(){
-  if(estreitoQ()||!window.matchMedia)return false;
+  /* tela de toque deitada: tablet ou celular */
+  if(!window.matchMedia)return false;
   var forca=/[?&]tablet=1/.test(location.search);
   if(!forca&&!window.matchMedia('(pointer:coarse)').matches)return false;
-  return window.matchMedia('(orientation:landscape) and (max-height:920px)').matches;
+  return window.matchMedia('(orientation:landscape) and (max-height:920px) and (min-width:560px)').matches;
 }
 /* tablet em pé: só a aba Arco ganha as duas colunas, para os botões ficarem à mão sem rolar */
 function tabletEmPeQ(){
@@ -3200,9 +3212,12 @@ function arrumaTab(){
   var emPe=tabletEmPeQ(), tab=tabletQ()||emPe;
   document.body.classList.toggle('tabH',tab);
   document.body.classList.toggle('tabV',emPe);
+  /* celular deitado: pouca altura, o cabeçalho deixa de ficar preso no alto */
+  var deit=tab&&!emPe&&window.innerHeight<=500;
+  document.body.classList.toggle('deitado',deit);
   if(!tab)return;
   var g=document.getElementById('grupos'), tp=document.getElementById('topo');
-  var alto=(g?g.offsetHeight:0)+(tp?tp.offsetHeight:0);
+  var alto=deit?0:(g?g.offsetHeight:0)+(tp?tp.offsetHeight:0);
   document.documentElement.style.setProperty('--topoTab',(alto+8)+'px');
   Array.prototype.forEach.call(document.querySelectorAll('section.q'),function(sec){
     if(sec.querySelector(':scope > .tabDuo')||sec.querySelector('#oLinhas'))return;
@@ -3227,7 +3242,7 @@ function arrumaTab(){
     filhos.forEach(function(c){(esq.indexOf(c)>=0?e:d).appendChild(c);});
     duo.appendChild(e); duo.appendChild(d); sec.appendChild(duo);
     /* aba Arco: as fórmulas de arcada descem para baixo da figura, e à direita ficam só as escolhas */
-    if(d.querySelector('.minis')){var fm=d.querySelector('.pads.fms');
+    if(d.querySelector('.minis')&&!deit){var fm=d.querySelector('.pads.fms');
       if(fm){var rf=fm.previousElementSibling; if(rf&&rf.matches('p.rot'))e.appendChild(rf); e.appendChild(fm);}}
     /* se a figura não cabe inteira na altura da tela, ela rola com a página */
     if(e.scrollHeight>e.clientHeight+4)e.classList.add('alto');
