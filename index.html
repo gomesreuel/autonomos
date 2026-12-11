@@ -100,7 +100,11 @@ body.estreito .painel.rola svg{min-width:460px}
  .rodape{font-size:13.2px}
 }
 .dica{display:none}
-body.estreito .dica{display:block}
+body.estreito .dica{display:block;margin:-6px 0 4px;font-size:11px}
+/* celular em pé: o quadro das cordas e a pauta dividem a altura da tela e aparecem juntos */
+body.estreito:not(.tabH) section.q>.painel:not(.rola):has(~ .painel.rola) svg{max-height:calc((100vh - 96px)*.56);max-height:calc((100dvh - 96px)*.56)}
+body.estreito:not(.tabH) section.q>.painel:not(.rola) ~ .painel.rola svg{max-height:calc((100vh - 96px)*.38);max-height:calc((100dvh - 96px)*.38)}
+body.estreito section.q>.painel:has(+ .dica){margin-bottom:10px}
 .pt{cursor:pointer}
 .pt .disco{transition:transform .12s ease}
 .pt:hover .disco{transform:scale(1.11);transform-box:fill-box;transform-origin:center}
@@ -964,6 +968,11 @@ body.tabV button.mb{font-size:11px;padding:4px 3px;min-width:24px}
 body.tabV .cruzDuo{gap:4px 8px}
 body.tabV .cruzDuo .pads.pps .cel{font-size:11.5px;padding-left:6px;padding-right:4px}
 body.tabV .gcel{width:28px;height:28px}
+/* celular deitado: duas pautas empilhadas (escrita e execução) dividem a altura e aparecem juntas */
+body.celH .tabEsq:has(> .painel.rola ~ .painel.rola) > .painel.rola svg{max-height:calc((100vh - 84px)/2)!important;width:100%}
+body.celH .tabEsq:has(> .painel.rola ~ .painel.rola) > .rot{margin:2px 0 2px;font-size:10px}
+body.celH .tabEsq:has(> .painel.rola ~ .painel.rola) > .painel.rola{margin-bottom:4px;padding-top:2px;padding-bottom:2px}
+body.celH .tabDir.comPauta > .painel.rola svg{max-height:calc(100vh - 110px)}
 /* celular deitado, aba Arco: a tela é baixa, então tudo encolhe para a figura e todos os botões
    caberem juntos, em duas colunas, sem rolar */
 body.celH .tabDuo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px}
@@ -1765,19 +1774,21 @@ function escalaX(rows,X0,larg){
 }
 function braco(rows,tons,id,estreito){
   var X0, larg, W, ALT, topo, R, FN, FR, FC;
-  if(estreito){ W=364; X0=26; larg=W-X0-26; ALT=102; topo=54; FC=15; }
+  /* no celular, o quadro é baixo para caber na tela junto com a pauta: o nome da corda fica à esquerda da linha */
+  if(estreito){ W=364; X0=52; larg=W-X0-22; ALT=72; topo=40; FC=14; }
   else{ W=0; X0=150; larg=560; ALT=96; topo=62; FC=18; }
   var E=escalaX(rows,X0,larg);
   R=Math.max(11.5,Math.min(estreito?16.5:19,E.passo*0.42));
   FN=Math.round(R*1.02*10)/10; FR=estreito?12:14.5;
   if(!estreito) W=X0+larg+70;
   var temMud=rows.some(function(r){return !!r.mud;});
-  var H=rows.length*ALT+(estreito?24:56)+(temMud?22:0), s=[];
+  var H=rows.length*ALT+(estreito?6:56)+(temMud?22:0), s=[];
   s.push('<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="As quatro cordas com os dedos">');
   rows.forEach(function(r,i){
     var y=topo+i*ALT, cor=SC[r.nm];
     if(estreito){
-      s.push('<text x="'+X0+'" y="'+(y-38)+'" font-size="'+FC+'" font-weight="700" fill="'+cor+'">corda '+r.nm+(r.pat?' · P'+r.pat:'')+'</text>');
+      s.push('<text x="2" y="'+(y+(r.pat?1:5))+'" font-size="'+FC+'" font-weight="800" fill="'+cor+'">'+r.nm+'</text>');
+      if(r.pat)s.push('<text x="2" y="'+(y+14)+'" font-size="10.5" font-weight="700" fill="'+cor+'" opacity=".8">P'+r.pat+'</text>');
     }else{
       s.push('<text x="14" y="'+(y+6)+'" font-size="'+FC+'" font-weight="700" fill="'+cor+'">corda '+r.nm+'</text>');
       if(r.pat){
@@ -1789,7 +1800,7 @@ function braco(rows,tons,id,estreito){
         s.push('<text x="33" y="'+(y+28)+'" font-size="12.5" fill="'+cp+'" font-weight="700">padrão P'+r.pat+'</text>');
       }
     }
-    s.push('<line x1="'+(X0-14)+'" y1="'+y+'" x2="'+(X0+larg+14)+'" y2="'+y+'" stroke="'+cor+'" stroke-width="'+(1.4+i*0.8)+'" opacity=".5"/>');
+    s.push('<line x1="'+(X0-(estreito?20:14))+'" y1="'+y+'" x2="'+(X0+larg+14)+'" y2="'+y+'" stroke="'+cor+'" stroke-width="'+(1.4+i*0.8)+'" opacity=".5"/>');
     var ded=r.ps.filter(function(q){return q.dedo>0;});
     if(E.comprimido&&ded.length){
       var xs=E.x(0)+R+4, xd=E.x(ded[0].off)-R-4;
@@ -1817,7 +1828,7 @@ function braco(rows,tons,id,estreito){
         s.push('<g><circle cx="'+x+'" cy="'+y+'" r="'+(R-1.5)+'" fill="#FFFDF8" stroke="#bdb5a6" stroke-width="2"/>'+
           '<line x1="'+(x-6)+'" y1="'+(y-6)+'" x2="'+(x+6)+'" y2="'+(y+6)+'" stroke="#bdb5a6" stroke-width="2.3"/>'+
           '<line x1="'+(x-6)+'" y1="'+(y+6)+'" x2="'+(x+6)+'" y2="'+(y-6)+'" stroke="#bdb5a6" stroke-width="2.3"/>'+
-          '<text x="'+x+'" y="'+(y+R+21)+'" font-size="'+(FR-1)+'" text-anchor="middle" fill="#bdb5a6">'+(estreito?'—':'não usa')+'</text></g>');
+          '<text x="'+x+'" y="'+(y+R+(estreito?15:21))+'" font-size="'+(FR-1)+'" text-anchor="middle" fill="#bdb5a6">'+(estreito?'—':'não usa')+'</text></g>');
         return;
       }
       s.push('<g class="pt" id="'+id+'-'+q.corda+'-'+q.dedo+'" tabindex="0" role="button" data-midi="'+q.midi+
@@ -1828,7 +1839,7 @@ function braco(rows,tons,id,estreito){
       var fill=cheia?(q.dedo?cor:'#FFFDF8'):'#FFFDF8', op=cheia?'1':'.55';
       s.push('<circle class="disco" cx="'+x+'" cy="'+y+'" r="'+R+'" fill="'+fill+'" stroke="'+cor+'" stroke-width="2.3" opacity="'+op+'"/>');
       s.push('<text x="'+x+'" y="'+(y+FN*0.35)+'" font-size="'+FN+'" font-weight="700" text-anchor="middle" fill="'+((cheia&&q.dedo)?'#fff':cor)+'" opacity="'+op+'" pointer-events="none">'+q.dedo+'</text>');
-      var yr=(r.mud&&!q.solta)?(y-R-10):(y+R+21);
+      var yr=(r.mud&&!q.solta)?(y-R-10):(y+R+(estreito?15:21));
       s.push('<text x="'+x+'" y="'+yr+'" font-size="'+FR+'" text-anchor="middle" fill="#4A5560" opacity="'+op+'" pointer-events="none">'+q.rotulo+'</text>');
       s.push('</g>');
     });
@@ -3479,6 +3490,18 @@ function arrumaTab(){
       if(fm){var lf=(fm.previousElementSibling&&fm.previousElementSibling.matches('.ligF'))?fm.previousElementSibling:null,
         rf=(lf||fm).previousElementSibling, dy=(fm.nextElementSibling&&fm.nextElementSibling.matches('.dicaY'))?fm.nextElementSibling:null;
         if(rf&&rf.matches('p.rot'))e.appendChild(rf); if(lf)e.appendChild(lf); e.appendChild(fm); if(dy)e.appendChild(dy);}}
+    /* o quadro das cordas e a pauta aparecem juntos: se, empilhados à esquerda, não cabem na altura,
+       o quadro fica à esquerda e as pautas sobem para o alto da coluna da direita */
+    var brE=e.querySelector(':scope > .painel:not(.rola):not(.rolaMapa)'), prim=e.querySelector(':scope > .painel.rola');
+    if(brE&&prim&&(brE.compareDocumentPosition(prim)&4)){
+      var disp=window.innerHeight-((cel||deit)?8:alto+16);
+      if(brE.offsetHeight+prim.offsetHeight+34>disp){
+        var mover=[], nx=brE.nextElementSibling; while(nx){mover.push(nx);nx=nx.nextElementSibling;}
+        var ref=d.querySelector(':scope > h3'); ref=ref?ref.nextElementSibling:d.firstChild;
+        mover.forEach(function(x){d.insertBefore(x,ref);});
+        d.classList.add('comPauta');
+      }
+    }
     /* se a figura não cabe inteira na altura da tela, ela rola com a página */
     if(e.scrollHeight>e.clientHeight+4)e.classList.add('alto');
   });
