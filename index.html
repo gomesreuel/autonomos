@@ -146,6 +146,19 @@ p.rot{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.03em;tex
 .gcel:hover{border-color:var(--accent)}
 .gcel.sel{background:var(--accent);border-color:var(--accent)}
 @media(max-width:560px){.gcel{width:28px;height:28px}}
+/* o padrão de cruzamento e a grade dos dedos lado a lado, para caberem juntos na tela */
+.cruzDuo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:start;margin:0 0 10px}
+.cruzDuo .rot{margin-top:0}
+.cruzDuo .pads.pps{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:0}
+.cruzDuo .pads.pps .cel{min-width:0;text-align:left;padding-left:10px}
+.cruzDuo .gradeDed{margin:0;width:max-content}
+.cruzDuo>div:last-child{width:min-content}
+.cdTit{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 4px}
+.cdTit .rot{margin:0}
+.cdTit button.mb{flex:none;min-height:26px;padding:3px 9px;font-size:11px}
+.gcel{font:inherit;font-size:13px;font-weight:800;color:#fff;line-height:1;padding:0;text-align:center}
+.gcel.agora{outline:3px solid var(--gold,#E0A526);outline-offset:1px}
+@media(max-width:720px){.cruzDuo{gap:4px 8px}.cruzDuo .pads.pps .cel{padding-left:7px}}
 .cel.certa{background:#e6f2e7;border-color:#2f6b3a;color:#2f6b3a;font-weight:600}
 .cel.errada{background:#fbe7e5;border-color:#a3241d;color:#a3241d}
 .cel[disabled]{cursor:default}
@@ -3233,6 +3246,13 @@ function desenhaCruzDedos(EST){
   if(S.aG==null)S.aG=2;
   if(S.aReg==null)S.aReg=1;
   var nA=notaDoDedo(acc,pd,iAgudo,S.fA), nG=notaDoDedo(acc,pd,iGrave,S.fG);
+  /* a sequência: várias casas da grade, na ordem em que foram tocadas */
+  if(S.fSeq==null)S.fSeq=false; if(!S.fLista)S.fLista=[];
+  S.fLista=S.fLista.filter(function(p){return dA.indexOf(p[0])>=0&&dG.indexOf(p[1])>=0&&notaDoDedo(acc,pd,iAgudo,p[0])&&notaDoDedo(acc,pd,iGrave,p[1]);});
+  var emSeq=(S.fSeq&&S.fLista.length>0);
+  var combos=emSeq?S.fLista.map(function(p){return {fa:p[0],fg:p[1],nA:notaDoDedo(acc,pd,iAgudo,p[0]),nG:notaDoDedo(acc,pd,iGrave,p[1])};})
+                  :[{fa:S.fA,fg:S.fG,nA:nA,nG:nG}];
+  if(emSeq){nA=combos[0].nA;nG=combos[0].nG;}
   var L=PADR[2];
   if(S.aPad==null||S.aPad>=L.length)S.aPad=0;
   var pad=L[S.aPad], rev=achaReverso(2,pad.v);
@@ -3246,6 +3266,7 @@ function desenhaCruzDedos(EST){
   var vetor=S.fRev?base.concat(reversoDe(base)):base;
   var lista=[], bons=(nA&&nG);
   if(bons)vetor.forEach(function(k){lista.push(k===0?nA:nG);});
+  var listas=bons?combos.map(function(cb){return vetor.map(function(k){return k===0?cb.nA:cb.nG;});}):[];
   var f=ARCADAS[S.aLig], m=bons?aplicaArcada(lista.length,f):[];
   var o=[];
   o.push('<section class="q"><h3>'+eCap(pad.rot)+' com dedilhado · '+cj.rot+' · '+pd.rot+'</h3>');
@@ -3253,7 +3274,7 @@ function desenhaCruzDedos(EST){
   o.push(minisArco('dedos',golpe,CJ,true));
   /* o cartão fixo: a barra do arco, a célula na pauta, as repetições e o guia */
   if(bons){
-    o.push('<p class="rot">A célula, '+(S.fRev?'com o movimento reverso':'num sentido só')+'</p>');
+    o.push('<p class="rot">'+(emSeq&&combos.length>1?'Sequência de '+combos.length+' dedilhados'+(S.fRev?', com o reverso':''):'A célula, '+(S.fRev?'com o movimento reverso':'num sentido só'))+'</p>');
     o.push('<div class="cartaoFixo"><div class="painel">'+svgBarraArco(reg.a,reg.b,EST).svg+'</div>'+
       '<div class="painel rola" id="aPainel">'+pauta(lista,'aCruz',EST,m)+'</div>'+repLinha('<label class="cx rev"><input type="checkbox" id="fRev"'+(S.fRev?' checked':'')+'> com o movimento reverso</label>')+'</div>');
   }else{
@@ -3266,24 +3287,29 @@ function desenhaCruzDedos(EST){
       svgArcada(x,4,sel)+'<span>'+x.rot+'</span></button>');
   });
   o.push('</div>');
-  o.push('<p class="rot">Padrão de cruzamento</p><div class="pads pps">');
+  /* o padrão de cruzamento e a grade de dedilhados, lado a lado: cada casa é um dedo na corda aguda e outro na grave */
+  o.push('<div class="cruzDuo"><div><div class="cdTit"><p class="rot">Cruzamento</p></div><div class="pads pps">');
   L.forEach(function(x,i2){
     o.push('<button class="cel'+(i2===S.aPad?' sel':'')+'" data-pad="'+i2+'" aria-pressed="'+(i2===S.aPad?'true':'false')+'">'+eCap(x.rot)+'</button>');
   });
-  o.push('</div>');
-  /* a grade de dedilhados: cada casa é um dedo na corda aguda e outro na grave */
-  o.push('<p class="rot">O dedilhado das duas cordas</p>');
+  o.push('</div></div><div><div class="cdTit"><p class="rot">Dedos</p>'+
+    '<button type="button" class="mb'+(S.fSeq?' sel':'')+'" id="fSeq" aria-pressed="'+(S.fSeq?'true':'false')+'" title="Escolher várias casas, na ordem em que serão estudadas">Sequência</button>'+
+    (S.fSeq&&S.fLista.length?'<button type="button" class="mb" id="fLimpa">Limpar</button>':'')+'</div>');
   o.push('<div class="gradeDed" style="grid-template-columns:auto repeat('+dG.length+',minmax(0,1fr))" role="group" aria-label="Combinações de dedo nas duas cordas">');
   o.push('<div class="gcanto"></div>');
   dG.forEach(function(g){o.push('<div class="gcab">'+(g?g+'.º':'solta')+'<br><span>'+nmG+'</span></div>');});
   dA.forEach(function(aD){
     o.push('<div class="gcab">'+(aD?aD+'.º':'solta')+'<br><span>'+nmA+'</span></div>');
     dG.forEach(function(g){
-      var sel=(aD===S.fA&&g===S.fG);
-      o.push('<button class="gcel'+(sel?' sel':'')+'" data-fa="'+aD+'" data-fg="'+g+'" aria-pressed="'+(sel?'true':'false')+'" aria-label="'+(aD?aD+'.º dedo':'corda solta')+' na corda '+nmA+', '+(g?g+'.º dedo':'corda solta')+' na corda '+nmG+'" title="'+(aD?aD+'.º dedo':'corda solta')+' na corda '+nmA+', '+(g?g+'.º dedo':'corda solta')+' na corda '+nmG+'"></button>');
+      var ord=-1; if(S.fSeq)S.fLista.forEach(function(p,k){if(p[0]===aD&&p[1]===g)ord=k;});
+      var sel=S.fSeq?(ord>=0):(aD===S.fA&&g===S.fG);
+      var nome=(aD?aD+'.º dedo':'corda solta')+' na corda '+nmA+', '+(g?g+'.º dedo':'corda solta')+' na corda '+nmG+(ord>=0?' — '+(ord+1)+'.º da sequência':'');
+      o.push('<button class="gcel'+(sel?' sel':'')+'" data-fa="'+aD+'" data-fg="'+g+'" aria-pressed="'+(sel?'true':'false')+'" aria-label="'+nome+'" title="'+nome+'">'+(ord>=0?(ord+1):'')+'</button>');
     });
   });
-  o.push('</div>');
+  o.push('</div></div></div>');
+  if(S.fSeq)o.push('<p class="note">'+(S.fLista.length?'<b>Sequência:</b> '+combos.map(function(cb,k){return (k+1)+') '+cb.nA.rotulo+' + '+cb.nG.rotulo;}).join(' · ')+'. Cada dedilhado toca '+S.aRep+' vezes e passa ao seguinte; toque numa casa numerada para tirá-la.'
+      :'<b>Sequência ligada.</b> Toque nas casas da grade na ordem em que quer estudar (até 8): o número mostra a ordem.')+'</p>');
   var semSolta=dA.filter(function(x){return x;}).length*dG.filter(function(x){return x;}).length;
   o.push('<p class="note">'+(nA&&nG?'<b>'+nA.rotulo+'</b> na corda '+nmA+' ('+(S.fA?S.fA+'.º dedo':'corda solta')+') e <b>'+nG.rotulo+'</b> na corda '+nmG+' ('+(S.fG?S.fG+'.º dedo':'corda solta')+'). ':'')+
     'São '+semSolta+' combinações entre os dedos desta posição, e '+(dA.length*dG.length)+' contando as cordas soltas. Yost compara esse trabalho ao da escala de duas oitavas numa corda só, com os seus dezesseis tipos de dedilhado.</p>');
@@ -3292,7 +3318,7 @@ function desenhaCruzDedos(EST){
   o.push('</section>');
   document.getElementById('conteudo').innerHTML=o.join('');
   document.getElementById('titulo').textContent='Arco · cruzamento com dedilhado · '+I.nome;
-  ligaMinis(function(c){if(c==='aCj'){S.fA=null;S.fG=null;}});
+  ligaMinis(function(c){if(c==='aCj'){S.fA=null;S.fG=null;S.fLista=[];}});
   ligaRep(function(){if(!arcoTocando())guiaArco(-1);});
   var fRevCx=document.getElementById('fRev'); if(fRevCx)fRevCx.addEventListener('change',function(){S.fRev=this.checked;desenha();});
   Array.prototype.forEach.call(document.querySelectorAll('.pads .cel[data-lig]'),function(b){
@@ -3303,30 +3329,56 @@ function desenhaCruzDedos(EST){
     b.addEventListener('click',function(){var v=parseInt(b.getAttribute('data-pad'),10);
       if(v===S.aPad&&arcoTocando()){document.getElementById('aToca').click();return;}
       S.aPad=v;desenha();var t=document.getElementById('aToca'); if(t)t.click();});});
+  var bSeq=document.getElementById('fSeq'); if(bSeq)bSeq.addEventListener('click',function(){
+    if(arcoTocando()){var t0=document.getElementById('aToca'); if(t0)t0.click();}
+    S.fSeq=!S.fSeq; if(S.fSeq&&!S.fLista.length&&nA&&nG)S.fLista=[[S.fA,S.fG]]; desenha();});
+  var bLim=document.getElementById('fLimpa'); if(bLim)bLim.addEventListener('click',function(){
+    if(arcoTocando()){var t0=document.getElementById('aToca'); if(t0)t0.click();}
+    S.fLista=[];desenha();});
   Array.prototype.forEach.call(document.querySelectorAll('.gcel'),function(b){
     b.addEventListener('click',function(){
-      S.fA=parseInt(b.getAttribute('data-fa'),10);S.fG=parseInt(b.getAttribute('data-fg'),10);desenha();
+      var fa=parseInt(b.getAttribute('data-fa'),10), fg=parseInt(b.getAttribute('data-fg'),10);
+      if(S.fSeq){
+        if(arcoTocando()){var t0=document.getElementById('aToca'); if(t0)t0.click();}
+        var ja=-1; S.fLista.forEach(function(p,k){if(p[0]===fa&&p[1]===fg)ja=k;});
+        if(ja>=0)S.fLista.splice(ja,1);
+        else if(S.fLista.length<8&&notaDoDedo(acc,pd,iAgudo,fa)&&notaDoDedo(acc,pd,iGrave,fg))S.fLista.push([fa,fg]);
+        if(S.fLista.length){S.fA=S.fLista[0][0];S.fG=S.fLista[0][1];}
+        desenha();return;
+      }
+      S.fA=fa;S.fG=fg;desenha();
       var t=document.getElementById('aToca'); if(t)t.click();});});
   if(!bons)return;
   document.getElementById('aToca').addEventListener('click',function(){
     if(TOCANDO&&TOCANDO.el===this){paraTudo();guiaArco(-1);return;}
     paraTudo(); if(!audio())return; marcaBotao(this);
     var passo=60/S.bpm, t=0, todos=[], c=null;
+    listas.forEach(function(listaC,ci){
     for(var r=0;r<S.aRep;r++){
-      lista.forEach(function(q,i2){
+      listaC.forEach(function(q,i2){
         var e2=m[i2]?m[i2].e:'d', d=duraDe(e2);
         todos.push({t:t,midis:[q.midi],dur:Math.max(0.1,d*passo*0.95),
-          vis:(function(qq,jj,rr){return function(){
+          vis:(function(qq,jj,rr,cc){return function(){
+            if(listas.length>1&&jj===0&&rr===0){
+              var pp=document.getElementById('aPainel'); if(pp)pp.innerHTML=pauta(listas[cc],'aCruz',EST,m);
+              Array.prototype.forEach.call(document.querySelectorAll('.gcel'),function(g){
+                g.classList.toggle('agora',parseInt(g.getAttribute('data-fa'),10)===combos[cc].fa&&parseInt(g.getAttribute('data-fg'),10)===combos[cc].fg);});
+            }
             acende('aCruz',qq.corda,qq.dedo,qq.midi,jj,Math.max(110,passo*800));
-            guiaArco(rr,S.aRep); if(S.fRev&&jj>=base.length){var c2=document.getElementById('arcoCont'); if(c2)c2.textContent+=' · reverso';}
+            guiaArco(rr,S.aRep); if(listas.length>1){var c3=document.getElementById('arcoCont'); if(c3)c3.textContent+=' · dedilhado '+(cc+1)+' de '+listas.length;}
+            if(S.fRev&&jj>=base.length){var c2=document.getElementById('arcoCont'); if(c2)c2.textContent+=' · reverso';}
             var W2=EST?344:600, X0=EST?14:30, LL=W2-2*X0;
             var xa=X0+reg.a*LL, xb=X0+reg.b*LL, dd=m[jj]?m[jj].dir:1;
             corre(dd===1?xa:xb, dd===1?xb:xa, passo*1000*0.92, dd===1?'arco para baixo':'arco para cima');
-          };})(q,i2,r)});
+          };})(q,i2,r,ci)});
         t+=passo;
       });
     }
-    agendaSeq(todos,function(){restauraBotao();guiaArco(-1);},S.metro,0);});
+    });
+    agendaSeq(todos,function(){restauraBotao();guiaArco(-1);
+      if(listas.length>1){var pp=document.getElementById('aPainel'); if(pp)pp.innerHTML=pauta(listas[0],'aCruz',EST,m);
+        Array.prototype.forEach.call(document.querySelectorAll('.gcel.agora'),function(g){g.classList.remove('agora');});}
+    },S.metro,0);});
 }
 /* ---- ação dos dedos: os padrões de quatro notas ----
    Gaylord Yost, Studies in Finger Action and Position Playing (1937), ex. III:
