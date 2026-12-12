@@ -115,6 +115,30 @@ body.estreito:not(.tabH) .oitCabe #oLinhas .dica{display:none}
 body.estreito:not(.tabH) .oitCabe #oLinhas .painel.rola{overflow:hidden;padding:2px 6px;margin:0 0 6px}
 body.estreito:not(.tabH) .oitCabe #oLinhas .painel.rola svg{display:block;width:100%!important;min-width:0!important;max-width:100%!important;height:var(--oitL,150px)!important;max-height:none!important}
 body.estreito:not(.tabH) .oitCabe #oLinhas + .barra{margin-top:2px}
+/* metrônomo à mão no celular: barra presa acima das áreas */
+.metBar{position:fixed;left:0;right:0;bottom:var(--navH,66px);z-index:29;display:flex;align-items:center;gap:6px;padding:5px 8px;background:rgba(255,254,250,.98);border-top:1px solid var(--line);box-shadow:0 -3px 10px rgba(20,48,46,.06);font-family:inherit}
+.metBar[hidden]{display:none}
+.metBar button{font:inherit;font-weight:800;font-size:13px;height:34px;min-width:30px;padding:0 6px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:#14302E;cursor:pointer;line-height:1}
+.metBar .mbOn{display:flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;min-width:0;padding:0;border-color:#0F5E63;color:#0F5E63}
+.metBar .mbOn svg{width:17px;height:17px;display:block}
+.metBar .mbOn[aria-pressed=true]{background:#0F5E63;color:#fff}
+.metBar .mbDots{flex:1 1 40px;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;overflow:hidden}
+.metBar .mbDots i{width:9px;height:9px;border-radius:50%;background:#cfd8d6;flex:0 0 auto;transition:transform .08s,background .08s}
+.metBar .mbDots i:first-child{width:13px;height:13px}
+.metBar.lig .mbDots i{background:#8fb3b1}
+.metBar .mbDots i.on{background:#0F5E63;transform:scale(1.35)}
+.metBar .mbDots i:first-child.on{background:#E0A526}
+.metBar .mbBpm{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+.metBar .mbBpm b{min-width:32px;text-align:center;font-size:15px;font-weight:900;color:#14302E}
+.metBar .mbBpm button{font-size:17px;padding:0}
+.metBar .mbComp{display:flex;gap:2px;flex:0 0 auto}
+.metBar .mbComp button{min-width:28px;padding:0}
+.metBar .mbComp button[aria-pressed=true],.metBar .mbPrep[aria-pressed=true]{background:#14302E;border-color:#14302E;color:#fff}
+.metBar .mbPrep{font-size:11px;padding:0 6px;flex:0 0 auto}
+.metBar [hidden]{display:none}
+@media (max-width:350px){.metBar{gap:4px;padding:5px 6px}.metBar .mbOn{flex-basis:36px;width:36px}.metBar .mbDots{gap:2px}.metBar .mbDots i{width:6px;height:6px}.metBar .mbDots i:first-child{width:9px;height:9px}.metBar .mbComp button{min-width:25px}.metBar .mbPrep{font-size:10px;padding:0 4px}.metBar .mbBpm button{min-width:27px}.metBar .mbBpm b{min-width:28px}}
+body.comMet .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+body.comMet .convite{bottom:calc(126px + env(safe-area-inset-bottom))}
 .oitDuo .tabEsq .painel.rolaMapa{margin-bottom:0}
 /* o caminho no braço mantém o tamanho de leitura e rola para o lado, em vez de encolher para caber */
 body.tabH .oitDuo .tabEsq .painel.rolaMapa svg{display:block;width:auto!important;max-width:none!important;min-width:0!important;height:min(165px,calc(100vh - var(--topoTab,0px) - 60px))!important}
@@ -1647,6 +1671,29 @@ function clique(when,forte,fraco){
   o.connect(g); g.connect(c.destination);
   o.start(when); o.stop(when+0.055);
   vivos.push(o); if(vivos.length>160)vivos=vivos.slice(-160);
+  PULSOS.push({w:when,k:forte?1:(fraco?2:0)}); if(!PULSO_RAF)PULSO_RAF=requestAnimationFrame(pulsoVolta);
+}
+/* o que se ouve também se vê: cada clique acende o seu tempo na barra do metrônomo */
+var PULSOS=[],PULSO_RAF=null,PULSO_IX=-1;
+function pulsoVolta(){
+  var agora=ctx?ctx.currentTime:0;
+  while(PULSOS.length&&PULSOS[0].w<=agora+0.012){var p=PULSOS.shift(); if(p.k!==2&&typeof metPulso==='function')metPulso(p.k===1);}
+  PULSO_RAF=PULSOS.length?requestAnimationFrame(pulsoVolta):null;
+}
+/* o início do próximo compasso */
+function metBarra(t,passo,comp){var c=comp*passo;return Math.ceil(t/c-1e-6)*c;}
+/* liga o metrônomo a uma sequência pronta: a contagem vai à frente e os cliques batem os tempos até ao fim */
+function metAplica(ev,passo,fim){
+  if(!S.metro)return ev;
+  var comp=compAtual(), prep=S.metPrep?comp:0;
+  if(prep)ev.forEach(function(e){e.t+=prep*passo;});
+  metEventos(ev,Math.max(1,Math.ceil(fim/passo-1e-6))+prep,passo,comp);
+  return ev;
+}
+/* os cliques de cada tempo, com o primeiro de cada compasso acentuado */
+function metEventos(ev,nTempos,passo,comp){
+  for(var b=0;b<nTempos;b++)ev.push({t:b*passo,midis:[],dur:0.01,clk:(b%comp===0)?1:0});
+  ev.sort(function(x,y){return x.t-y.t;});
 }
 /* ---- agendador: o áudio vai no relógio do AudioContext, não no setTimeout ----
    eventos: [{t: segundos desde o início, midis: [..], dur: segundos, vis: fn}] */
@@ -1680,7 +1727,7 @@ function agendaSeq(eventos,aoFim,comClique,porCompasso){
 }
 function paraAgenda(){ if(SCH){cancelAnimationFrame(SCH);SCH=null;} }
 function paraTudo(){
-  paraAgenda();
+  paraAgenda(); PULSOS=[]; PULSO_IX=-1;
   if(seq){seq.forEach(clearTimeout);seq=null;}
   if(SMP){try{SMP.stop();}catch(e){}}
   if(WAF&&ctx){try{WAF.cancelQueue(ctx);}catch(e){}}
@@ -2279,7 +2326,8 @@ function subLinha(){
   return I.nome+' · arco, ação dos dedos, mudança de posição, escalas, arpejos, '+
     'cromático, ornamentos, funções harmônicas, experimentos, intervalos, compassos e repertório. Toque em qualquer ponto para ouvir a nota.';
 }
-function desenha(){
+function desenha(){ desenha0(); metBarAtualiza(); }
+function desenha0(){
   paraTudo();
   nomeCab();
   var EST=estreitoQ();
@@ -2883,7 +2931,7 @@ function tocaMudanca(lista,reps,btn){
   if(!audio()){avisa('Este navegador não reproduz som nesta página. Os desenhos continuam valendo.');return;}
   marcaBotao(btn); seq=[];
   var EST=document.body.classList.contains('estreito');
-  var passo=(60/S.bpm), dur=Math.min(1.15,passo*0.9), t=0, ev=[];
+  var passo=(60/S.bpm), dur=Math.min(1.15,passo*0.9), t=0, ev=[], compM=compAtual();
   var cont=document.getElementById('mCont');
   lista.forEach(function(ex,ie){
     var prox=lista[ie+1]||null;
@@ -2904,10 +2952,11 @@ function tocaMudanca(lista,reps,btn){
           }});
         });
       })(r,t);
-      t+=4*passo+passo*0.5;
+      t+=4*passo+passo*0.5; if(S.metro)t=metBarra(t-passo*0.5,passo,compM);
     }
   });
-  agendaSeq(ev,function(){restauraBotao(); if(cont)cont.textContent=''; limpaMAnim(); mostraProximoMud(null);},S.metro,4);
+  metAplica(ev,passo,t);
+  agendaSeq(ev,function(){restauraBotao(); if(cont)cont.textContent=''; limpaMAnim(); mostraProximoMud(null);},false,0);
 }
 function realcaCel(){
   Array.prototype.forEach.call(document.querySelectorAll('.cel'),function(b){
@@ -3388,7 +3437,9 @@ function tocaArco(cj,pad,dirs,golpe,reg,reps,btn){
   if(!audio()){avisa('Este navegador não reproduz som nesta página. Os desenhos continuam valendo.');return;}
   marcaBotao(btn); seq=[];
   var G=svgArcoGeo(), a=reg.a, b=reg.b;
-  var passo=(60/S.bpm), dur=Math.min(1.3,passo*golpe.dur), t=0, ev=[];
+  var passo=(60/S.bpm), dur=Math.min(1.3,passo*golpe.dur), ev=[];
+  /* com metrônomo, o pulso não para: a contagem dura um compasso e cada repetição recomeça no primeiro tempo */
+  var comp=compAtual(), nP=pad.v.length, prep=(S.metro&&S.metPrep)?comp:0, resto=(comp-nP%comp)%comp, t=prep*passo;
   var cont=document.getElementById('arcoCont');
   for(var r=0;r<reps;r++){
     (function(r0,t0){
@@ -3406,9 +3457,10 @@ function tocaArco(cj,pad,dirs,golpe,reg,reps,btn){
         }});
       });
     })(r,t);
-    t+=pad.v.length*passo+passo*0.4;
+    t+=nP*passo+(S.metro?resto*passo:passo*0.4);
   }
-  agendaSeq(ev,function(){restauraBotao(); guiaArco(-1); limpaArco();},S.metro,pad.v.length);
+  if(S.metro)metEventos(ev,Math.round(t/passo),passo,comp);
+  agendaSeq(ev,function(){restauraBotao(); guiaArco(-1); limpaArco();},false,0);
 }
 function regiaoArco(){
   var golpe=GOLPES[S.aG==null?2:S.aG], ri=(S.aReg==null?1:S.aReg);
@@ -3627,6 +3679,7 @@ function desenhaArco(EST){
   if(!duplas&&S.fRev){var rv=(rev&&rev!==pad)?rev.v:pad.v.slice().reverse();
     pad={rot:pad.rot,v:pad.v.concat(rv),nBase:pad.v.length};}
   var LA=arcadasPara(pad.v.length), f=arcadaDe(pad.v.length), m=aplicaArcada(pad.v.length,f);
+  if(S._aN!==pad.v.length){S._aN=pad.v.length;S.aComp=null;}
   var o=[];
   o.push('<section class="q"><h3>'+eCap(pad.rot)+' \u00b7 '+(duplas?'cordas duplas':cj.rot)+'</h3>');
   o.push('<p class="note">Estudo da mão direita: as cordas soam soltas, para que a atenção fique inteira no arco. '+
@@ -3728,6 +3781,7 @@ function desenhaCruzDedos(EST){
   var lista=[], bons=(nA&&nG);
   if(bons)vetor.forEach(function(k){lista.push(k===0?nA:nG);});
   var listas=bons?combos.map(function(cb){return vetor.map(function(k){return k===0?cb.nA:cb.nG;});}):[];
+  if(S._aN!==vetor.length){S._aN=vetor.length;S.aComp=null;}
   var LA=arcadasPara(vetor.length), f=arcadaDe(vetor.length), m=bons?aplicaArcada(lista.length,f):[];
   var o=[];
   o.push('<section class="q"><h3>'+eCap(pad.rot)+' com dedilhado · '+cj.rot+' · '+pd.rot+'</h3>');
@@ -3807,7 +3861,7 @@ function desenhaCruzDedos(EST){
   document.getElementById('aToca').addEventListener('click',function(){
     if(TOCANDO&&TOCANDO.el===this){paraTudo();guiaArco(-1);return;}
     paraTudo(); if(!audio())return; marcaBotao(this);
-    var passo=60/S.bpm, t=0, todos=[], c=null;
+    var passo=60/S.bpm, todos=[], c=null, comp=compAtual(), t=((S.metro&&S.metPrep)?comp:0)*passo;
     listas.forEach(function(listaC,ci){
     for(var r=0;r<S.aRep;r++){
       listaC.forEach(function(q,i2){
@@ -3830,10 +3884,11 @@ function desenhaCruzDedos(EST){
       });
     }
     });
+    if(S.metro)metEventos(todos,Math.round(t/passo),passo,comp);
     agendaSeq(todos,function(){restauraBotao();guiaArco(-1);
       if(listas.length>1){var pp=document.getElementById('aPainel'); if(pp)pp.innerHTML=pauta(listas[0],'aCruz',EST,m);
         Array.prototype.forEach.call(document.querySelectorAll('.gcel.agora'),function(g){g.classList.remove('agora');});}
-    },S.metro,0);});
+    },false,0);});
 }
 /* ---- ação dos dedos: os padrões de quatro notas ----
    Gaylord Yost, Studies in Finger Action and Position Playing (1937), ex. III:
@@ -3990,7 +4045,7 @@ function tocaSerie(serie,reps,btn,ctx){
   var mudo=ctx.mudo;
   if(!mudo&&!audio()){avisa('Este navegador não reproduz som nesta página. Os desenhos continuam valendo.');return;}
   marcaBotao(btn); seq=[];
-  var passo=(60/S.bpm), dur=Math.min(1.15,passo*0.88), t=0, ev=[];
+  var passo=(60/S.bpm), dur=Math.min(1.15,passo*0.88), t=0, ev=[], compD=compAtual();
   var cont=document.getElementById('dCont');
   serie.forEach(function(pat,ip){
     for(var r=0;r<reps;r++){
@@ -4010,10 +4065,11 @@ function tocaSerie(serie,reps,btn,ctx){
           }});
         });
       })(r,t);
-      t+=4*passo+passo*0.35;
+      t+=4*passo+passo*0.35; if(S.metro)t=metBarra(t-passo*0.35,passo,compD);
     }
   });
-  agendaSeq(ev,function(){restauraBotao(); if(cont)cont.textContent=''; mostraProximo(null,null,null,null,null);},S.metro,4);
+  metAplica(ev,passo,t);
+  agendaSeq(ev,function(){restauraBotao(); if(cont)cont.textContent=''; mostraProximo(null,null,null,null,null);},false,0);
 }
 /* ---- a aba ---- */
 function desenhaDedos(EST){
@@ -4359,8 +4415,10 @@ function desenhaOrn(EST){
     if(TOCANDO&&TOCANDO.el===btn){paraTudo();return;}
     paraTudo(); if(!audio())return; marcaBotao(btn); seq=[];
     var todos=[], t=0;
-    for(var r=0;r<(rep||1);r++){var b2=ev(lista,gid,t);todos=todos.concat(b2.ev);t=b2.fim+(60/S.bpm)*0.5;}
-    agendaSeq(todos,function(){restauraBotao();aoAcabar&&aoAcabar();},S.metro,0);
+    var passoO=60/S.bpm, compO=compAtual();
+    for(var r=0;r<(rep||1);r++){var b2=ev(lista,gid,t);todos=todos.concat(b2.ev);t=S.metro?metBarra(b2.fim,passoO,compO):b2.fim+passoO*0.5;}
+    metAplica(todos,passoO,t);
+    agendaSeq(todos,function(){restauraBotao();aoAcabar&&aoAcabar();},false,0);
   }
   document.getElementById('oTocaE').addEventListener('click',function(){
     roda(this,M.execucao,'oExe',S.oRep);});
@@ -4394,7 +4452,8 @@ function desenhaOrn(EST){
           if(c2)c2.textContent=ff;
           if(dentro)acende('oExe',qq.corda,qq.dedo,qq.midi,ii,b3);};})(q,br2,fase,i2>=nA&&i2<nA+nO,i2-nA)});
       t+=(q.dur||1)*passo;});
-    agendaSeq(todos,function(){restauraBotao();if(c2)c2.textContent='';},S.metro,0);});
+    metAplica(todos,passo,t);
+    agendaSeq(todos,function(){restauraBotao();if(c2)c2.textContent='';},false,0);});
 }
 /* ---- harmonia funcional ----
    H. J. Koellreutter, «Harmonia Funcional» (S. Paulo, 1986), que recria para o
@@ -4653,7 +4712,8 @@ function desenhaFunc(EST){
   document.getElementById('hTocaArp').addEventListener('click',function(){
     if(TOCANDO&&TOCANDO.el===this){paraTudo();return;}
     paraTudo(); if(!audio())return; marcaBotao(this); seq2=null;
-    agendaSeq(evDe(atual.notas,'hArp').ev,function(){restauraBotao();},S.metro,0);});
+    var eA=evDe(atual.notas,'hArp'); metAplica(eA.ev,60/S.bpm,eA.fim);
+    agendaSeq(eA.ev,function(){restauraBotao();},false,0);});
   document.getElementById('hTocaAc').addEventListener('click',function(){
     if(TOCANDO&&TOCANDO.el===this){paraTudo();return;}
     paraTudo(); if(!audio())return; marcaBotao(this);
@@ -4697,7 +4757,7 @@ function desenhaFunc(EST){
             };})(q,j,i)});
           t+=dn*passo;
         });
-        t+=passo*0.25;
+        t=S.metro?metBarra(t,passo,compAtual()):t+passo*0.25;
       }else{
         var ms=tetrafonia(x.notas,FUNC[x.k][S.hModo==='m'?'m':'M'],tonMidi);
         todos.push({t:t,midis:ms.map(function(q){return q.midi;}),dur:passo*1.6,
@@ -4705,10 +4765,11 @@ function desenhaFunc(EST){
             mostraFuncao(ii);
             vz2.forEach(function(q){acende('hArp',q.corda,q.dedo,q.midi,seq[ii].notas.indexOf(q),900);});
           };})(i,ms)});
-        t+=passo*1.8;
+        t=S.metro?metBarra(t+passo*1.6,passo,compAtual()):t+passo*1.8;
       }
     });
-    agendaSeq(todos,function(){restauraBotao();mostraFuncao(S.hPasso);},S.metro,0);});
+    metAplica(todos,passo,t);
+    agendaSeq(todos,function(){restauraBotao();mostraFuncao(S.hPasso);},false,0);});
 }
 var seq2=null;
 /* ---- o instrumento: partes, arco e produção sonora ----
@@ -6532,6 +6593,7 @@ function oitCabe(E){
   }else{
     /* no celular a barra de cima recolhe-se quando a página desce: a conta é com a tela inteira, menos a barra de baixo */
     var navH=(g&&getComputedStyle(g).position==='fixed')?g.offsetHeight:0;
+    if(typeof metBarVale==='function'&&metBarVale())navH+=46;
     disp=window.innerHeight-navH-12;
     hM=Math.max(84,Math.min(128,Math.round(disp*0.2)));
     hL=Math.max(96,Math.floor((disp-hM-barra-folga-12)/nl));
@@ -6594,9 +6656,10 @@ function oitLiga(E){
     oitAlinha();
     var passo=60/S.bpm, ev=[], t=0, comp=S.metComp||4;
     (todos?(E.arcos||OITARC[S.oN]):[S.oArco]).forEach(function(a){t=eventos(a,t,ev); t=Math.ceil(t/passo-1e-6)*passo+(todos?passo:0);});
-    if(S.metro){var nb=Math.round(t/passo);for(var b=0;b<nb;b++)ev.push({t:b*passo,midis:[],dur:0.01,clk:(b%comp===0)?1:0});}
+    var prepO=(S.metro&&S.metPrep)?comp*passo:0;
+    metAplica(ev,passo,t);
     ev.sort(function(x,y){return x.t-y.t;});
-    ev.push({t:t,midis:[],dur:0.05});
+    ev.push({t:t+prepO,midis:[],dur:0.05});
     agendaSeq(ev,function(){restauraBotao();},false,0);
   }
   liga('#oToca',function(b){toca(b,false);});
@@ -7162,7 +7225,8 @@ function harmoniaLiga(acc,pd,tonMidi){
           t+=v*passo;
         });
       });
-      agendaSeq(ev,function(){restauraBotao();if(c2)c2.textContent='';},S.metro,0);
+      metAplica(ev,passo,t);
+      agendaSeq(ev,function(){restauraBotao();if(c2)c2.textContent='';},false,0);
     }
     var b1=document.getElementById('hxToca'), b2=document.getElementById('hxLento');
     if(b1)b1.addEventListener('click',function(){tocaEsqueleto(this,false);});
@@ -8362,7 +8426,60 @@ var sA=document.getElementById('selArc');
   ord.forEach(function(k){sA.appendChild(gs[k]);});
 })();
 sA.addEventListener('change',function(){S.arcEsc=(this.value==='')?null:parseInt(this.value,10);desenha();});
-document.getElementById('selMet').addEventListener('change',function(){S.metro=this.checked;});
+document.getElementById('selMet').addEventListener('change',function(){S.metro=this.checked;metBarAtualiza();});
+/* ---- o metrônomo à mão ----
+   O metrônomo bate os TEMPOS; o compasso agrupa os tempos e põe o acento no primeiro.
+   No celular, a barra fica presa acima das áreas: liga e desliga, velocidade, tempos por
+   compasso e o compasso de contagem. Os pontos acendem com cada clique; o maior é o 1.º tempo. */
+var MET_ABAS={esc:2,arp:2,crom:2,arco:2,oit:2,mud:2,ded:2,orn:2,fun:2};
+function metAuto(n){return !n?4:(n%4===0?4:(n%3===0?3:(n%2===0?2:(n<=4?n:4))));}
+function compAtual(){return S.tipo==='arco'?(S.aComp||metAuto(S._aN)):(S.metComp||4);}
+function metBarVale(){return (MET_ABAS[S.tipo]!=null||(S.tipo==='exp'&&!!document.getElementById('hxCad')))&&estreitoQ()&&!tabletQ()&&!tabletEmPeQ()&&!celDeitadoQ();}
+function metPulso(forte){
+  var d=document.getElementById('mbDots'); if(!d||!d.children.length)return;
+  var n=d.children.length; PULSO_IX=forte?0:((PULSO_IX+1)%n);
+  var e=d.children[PULSO_IX]; if(!e)return; e.classList.add('on'); setTimeout(function(){e.classList.remove('on');},130);
+}
+function metBarAtualiza(){
+  var b=document.getElementById('metBar'); if(!b)return;
+  var vale=metBarVale(); b.hidden=!vale; document.body.classList.toggle('comMet',vale);
+  if(!vale)return;
+  var g=document.getElementById('grupos'); if(g)b.style.setProperty('--navH',g.offsetHeight+'px');
+  var nivel=2, comp=compAtual();
+  var on=document.getElementById('mbOn'); on.setAttribute('aria-pressed',S.metro?'true':'false'); b.classList.toggle('lig',!!S.metro);
+  document.getElementById('mbVal').textContent=S.bpm;
+  var cp=document.getElementById('mbComp'); cp.hidden=(nivel<1);
+  Array.prototype.forEach.call(cp.children,function(x){x.setAttribute('aria-pressed',parseInt(x.getAttribute('data-mbc'),10)===comp?'true':'false');});
+  var pr=document.getElementById('mbPrep'); pr.hidden=(nivel<2); pr.setAttribute('aria-pressed',S.metPrep?'true':'false');
+  var d=document.getElementById('mbDots'), n=(nivel<1)?1:comp;
+  if(d.children.length!==n){var h='';for(var k=0;k<n;k++)h+='<i></i>';d.innerHTML=h;}
+}
+(function(){
+  var b=document.createElement('div'); b.id='metBar'; b.className='metBar'; b.hidden=true; b.setAttribute('role','group'); b.setAttribute('aria-label','Metrônomo');
+  b.innerHTML='<button type="button" class="mbOn" id="mbOn" aria-pressed="false" aria-label="Metrônomo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l4 18H4z"/><path d="M12 17l5-11"/><path d="M6.5 15h11"/></svg></button>'+
+    '<span class="mbDots" id="mbDots" aria-hidden="true"></span>'+
+    '<span class="mbBpm"><button type="button" id="mbMenos" aria-label="Mais devagar">\u2212</button><b id="mbVal" aria-label="tempos por minuto">116</b><button type="button" id="mbMais" aria-label="Mais depressa">+</button></span>'+
+    '<span class="mbComp" id="mbComp" role="group" aria-label="Tempos por compasso">'+[2,3,4].map(function(n){return '<button type="button" data-mbc="'+n+'" aria-pressed="false" aria-label="Compasso de '+n+' tempos">'+n+'</button>';}).join('')+'</span>'+
+    '<button type="button" class="mbPrep" id="mbPrep" aria-pressed="false" aria-label="Um compasso de contagem antes">contar</button>';
+  var g=document.getElementById('grupos'); (g&&g.parentNode?g.parentNode:document.body).insertBefore(b,g||null);
+  function redes(){ if(S.tipo==='esc'||S.tipo==='arp'||S.tipo==='crom')desenha(); else metBarAtualiza(); }
+  function bpm(d){var sb=document.getElementById('selBpm'); if(!sb)return;
+    var v=Math.max(parseInt(sb.min,10),Math.min(parseInt(sb.max,10),S.bpm+d)); sb.value=v; sb.dispatchEvent(new Event('input',{bubbles:true})); metBarAtualiza();}
+  b.addEventListener('click',function(e){
+    var c=e.target.closest?e.target.closest('button'):null; if(!c)return;
+    if(c.id==='mbOn'){S.metro=!S.metro; var cb=document.getElementById('selMet'); if(cb)cb.checked=S.metro; if(!S.metro)S.metSub=false; redes();}
+    else if(c.id==='mbMenos')bpm(-4);
+    else if(c.id==='mbMais')bpm(4);
+    else if(c.id==='mbPrep'){S.metPrep=!S.metPrep; redes();}
+    else if(c.hasAttribute('data-mbc')){var n=parseInt(c.getAttribute('data-mbc'),10);
+      if(S.tipo==='arco')S.aComp=n; else S.metComp=n;
+      if(!S.metro){S.metro=true; var cb2=document.getElementById('selMet'); if(cb2)cb2.checked=true;}
+      redes();}
+  });
+  window.addEventListener('resize',function(){metBarAtualiza();});
+  metBarAtualiza();
+})();
+
 (function(){var c=document.getElementById('selSeg'); if(!c)return;
   try{var v=localStorage.getItem('cordas-segue'); if(v==='0'){c.checked=false;S.segue=false;}}catch(e){}
   c.addEventListener('change',function(){S.segue=this.checked;try{localStorage.setItem('cordas-segue',this.checked?'1':'0');}catch(e){}});})();
