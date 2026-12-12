@@ -108,6 +108,13 @@ body.estreito:not(.tabH) section.q>.painel:not(.rola) ~ .painel.rola svg{max-hei
 body.estreito:not(.tabH) section.q>.painel.rolaMapa svg{max-height:calc((100vh - 206px)*.46);max-height:calc((100dvh - 206px)*.46)}
 body.estreito:not(.tabH) #oLinhas .painel.rola svg{max-height:calc((100vh - 206px)*.46);max-height:calc((100dvh - 206px)*.46)}
 body.estreito #oLinhas .dica{margin:2px 0 2px}
+/* poucas linhas: tudo numa tela, sem rolar */
+body.estreito:not(.tabH) .oitCabe>.painel.rolaMapa{overflow:hidden;padding:4px 6px;margin-bottom:6px}
+body.estreito:not(.tabH) .oitCabe>.painel.rolaMapa svg{display:block;width:100%!important;min-width:0!important;max-width:100%!important;height:var(--oitM,100px)!important;max-height:none!important}
+body.estreito:not(.tabH) .oitCabe #oLinhas .dica{display:none}
+body.estreito:not(.tabH) .oitCabe #oLinhas .painel.rola{overflow:hidden;padding:2px 6px;margin:0 0 6px}
+body.estreito:not(.tabH) .oitCabe #oLinhas .painel.rola svg{display:block;width:100%!important;min-width:0!important;max-width:100%!important;height:var(--oitL,150px)!important;max-height:none!important}
+body.estreito:not(.tabH) .oitCabe #oLinhas + .barra{margin-top:2px}
 .oitDuo .tabEsq .painel.rolaMapa{margin-bottom:0}
 /* o caminho no braço mantém o tamanho de leitura e rola para o lado, em vez de encolher para caber */
 body.tabH .oitDuo .tabEsq .painel.rolaMapa svg{display:block;width:auto!important;max-width:none!important;min-width:0!important;height:min(165px,calc(100vh - var(--topoTab,0px) - 60px))!important}
@@ -6491,7 +6498,31 @@ function desenhaOit(EST){
   document.getElementById('conteudo').innerHTML=o.join('');
   oitLiga(E);
 }
+/* celular em pé: quando a escala ou o arpejo tem poucas linhas, o caminho no braço, as pautas e o botão Tocar
+   cabem numa tela só. As figuras encolhem na proporção, sem rolar para o lado nem para baixo. */
+function oitCabe(E){
+  var sec=document.querySelector('#oLinhas'); sec=sec&&sec.closest('section.q'); if(!sec)return null;
+  var nl=E&&E.ok?Math.ceil(E.tot/E.porLinha):9, cabe=estreitoQ()&&!document.body.classList.contains('tabH')&&nl<=(E&&E.arp?3:2);
+  sec.classList.toggle('oitCabe',!!cabe); if(!cabe)return null;
+  var g=document.getElementById('grupos'), tp=document.getElementById('topo');
+  /* no celular a barra de cima recolhe-se quando a página desce: a conta é com a tela inteira, menos a barra de baixo */
+  var navH=(g&&getComputedStyle(g).position==='fixed')?g.offsetHeight:0, topoH=0;
+  var disp=window.innerHeight-navH-topoH-12, barra=58, folga=nl*10+14;
+  var hM=Math.max(84,Math.min(128,Math.round(disp*0.2)));
+  var hL=Math.max(96,Math.floor((disp-hM-barra-folga-12)/nl));
+  sec.style.setProperty('--oitM',hM+'px'); sec.style.setProperty('--oitL',hL+'px');
+  return {topo:topoH};
+}
+function oitAlinha(){
+  var sec=document.querySelector('section.q.oitCabe'), mp=sec&&sec.querySelector('.painel.rolaMapa'); if(!mp)return;
+  var tp=document.getElementById('topo');
+  var y=mp.getBoundingClientRect().top-6;
+  if(Math.abs(y)>4)window.scrollTo(0,window.pageYOffset+y);
+  /* a barra de cima sai da frente enquanto se toca; volta quando a página sobe */
+  setTimeout(function(){if(tp&&document.querySelector('section.q.oitCabe'))tp.classList.add('some');},120);
+}
 function oitLiga(E){
+  oitCabe(E);
   function liga(sel,fn){Array.prototype.forEach.call(document.querySelectorAll(sel),function(b){b.addEventListener('click',function(){fn(b);});});}
   liga('.cel[data-on]',function(b){S.oN=parseInt(b.getAttribute('data-on'),10);S.oEdIx=null;desenha();});
   liga('.cel[data-omodo]',function(b){S.oModo=b.getAttribute('data-omodo');S.oEdIx=null;desenha();});
@@ -6527,6 +6558,7 @@ function oitLiga(E){
   function toca(btn,todos){
     if(TOCANDO&&TOCANDO.el===btn){paraTudo();return;}
     paraTudo(); if(!audio())return; marcaBotao(btn);
+    oitAlinha();
     var passo=60/S.bpm, ev=[], t=0, comp=S.metComp||4;
     (todos?(E.arcos||OITARC[S.oN]):[S.oArco]).forEach(function(a){t=eventos(a,t,ev); t=Math.ceil(t/passo-1e-6)*passo+(todos?passo:0);});
     if(S.metro){var nb=Math.round(t/passo);for(var b=0;b<nb;b++)ev.push({t:b*passo,midis:[],dur:0.01,clk:(b%comp===0)?1:0});}
