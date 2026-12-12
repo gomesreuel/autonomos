@@ -723,8 +723,9 @@ body.estreito .oitMapa{max-width:none!important}
 .gPe .gBts{display:flex;gap:8px;flex-wrap:wrap}
 .gPe .gSec{font:inherit;font-weight:800;font-size:15px;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:10px 16px;cursor:pointer;min-height:46px}
 .passo .pniv{font:inherit;font-size:13px;font-weight:800;color:var(--ink);background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;min-height:32px;white-space:nowrap}
-.seg.abas button[data-acima]:not([aria-pressed="true"]){display:none}
-body.todasAbas .seg.abas button[data-acima]:not([aria-pressed="true"]){display:inline-flex;opacity:.55}
+/* todas as abas ficam à vista; a que é de um nível mais adiante leva só uma etiqueta discreta */
+.seg.abas button[data-acima]::after{content:attr(data-acima);margin-left:6px;font-size:9.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:2px 5px;border-radius:999px;background:rgba(20,48,46,.08);color:var(--body);line-height:1.2}
+.seg.abas button[data-acima][aria-pressed="true"]::after{background:rgba(255,255,255,.25);color:#fff}
 @media (max-width:720px){
  .btGuia{padding:6px 10px;font-size:13px;min-height:36px}
  .btGuia .gtx{display:none}
@@ -795,6 +796,16 @@ body.estreito .mapaC.modos .mcard span,body.estreito .mapaC.modos .mcard i{displ
 body.estreito .mapaC.modos .mcard b{font-size:14px}
 .soEst{display:none}body.estreito .soEst{display:block}
 .nivSec{padding-top:12px;padding-bottom:10px}
+.nivOps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+.nivOps .nvt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:9px 11px;min-height:0;color:var(--body);font-weight:500}
+.nivOps .nvt b{font-size:15px;font-weight:800;color:var(--ink)}
+.nivOps .nvt span{font-size:12px;line-height:1.3}
+.nivOps .nvt i{font-style:normal;font-size:11px;font-weight:700;opacity:.75;margin-top:auto}
+.nivOps .nvt.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.nivOps .nvt.sel b{color:#fff}
+.nivOps .nvt:focus-visible{outline:2.5px solid var(--ink);outline-offset:2px}
+@media (max-width:720px){.nivOps{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.nivOps .nvt{padding:8px 9px}.nivOps .nvt b{font-size:14px}.nivOps .nvt span{font-size:11.5px}}
+body.celH .nivOps{grid-template-columns:repeat(4,minmax(0,1fr))}
 .nivBarra{max-width:620px}
 .nivCab{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-bottom:2px}
 .nivCab .rot{margin:0;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -1145,7 +1156,7 @@ body.tabH .rot:has(+ .ligF) .dica{display:none}
 <h3>1. Qual é o seu instrumento?</h3>
 <div class="gInst" id="gInst" role="group" aria-label="Escolha o instrumento"></div>
 <h3>2. Em que nível você está?</h3>
-<p class="gNota">O nível escolhe as abas que aparecem e o estudo que a Rotina propõe. Mude quando sentir que está pronto.</p>
+<p class="gNota">O nível orienta o estudo que a aba Hoje propõe. Todas as abas ficam abertas desde o começo. Mude quando sentir que está pronto.</p>
 <div class="gNiv" id="gNiv" role="group" aria-label="Escolha o nível"></div>
 <h3>3. Cada dia de estudo é uma volta completa</h3>
 <p class="gNota">Não é preciso terminar a técnica para chegar à música: em todo estudo você passa pelas quatro áreas, um pouco de cada. Toque numa etapa para ir até lá.</p>
@@ -1168,7 +1179,7 @@ body.tabH .rot:has(+ .ligF) .dica{display:none}
 <h3>Fale com a gente</h3>
 <p class="gNota">O Autônomos é feito com quem usa. Conte o que funcionou, o que faltou e como você estuda.</p>
 <div class="ctLista"><a class="ctItem" href="mailto:reuel.aulas@gmail.com?subject=Aut%C3%B4nomos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span><b>E-mail</b><span>reuel.aulas@gmail.com</span></span></a><a class="ctItem" href="https://www.instagram.com/moda.docente/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg><span><b>@moda.docente</b><span>MODA · Movimento de Orientação do Docente de Arte</span></span></a><button type="button" class="ctItem ctAval" data-aval="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/></svg><span><b>Avaliar o Autônomos</b><span>Dê de 1 a 5 estrelas e conte o que achou</span></span></button></div>
-<div class="gPe"><div class="gOpc"><label><input type="checkbox" id="guiaDicas" checked> Mostrar a etapa da sessão no alto de cada aba</label><label><input type="checkbox" id="guiaTodas"> Mostrar também as abas de outros níveis</label></div><div class="gBts"><button type="button" class="gSec" id="guiaInst">Conhecer o instrumento</button><button type="button" class="gOk" id="guiaOk">Começar o estudo de hoje</button></div></div>
+<div class="gPe"><div class="gOpc"><label><input type="checkbox" id="guiaDicas" checked> Mostrar a etapa da sessão no alto de cada aba</label></div><div class="gBts"><button type="button" class="gSec" id="guiaInst">Conhecer o instrumento</button><button type="button" class="gOk" id="guiaOk">Começar o estudo de hoje</button></div></div>
 </section>
 </div>
 <div class="rodape">
@@ -7856,10 +7867,10 @@ function desenhaRot(EST){
   return o.join('');}
   function nomeT(n){return eKey(n).maior;}
   if(S.rpTmp)o.push(rotFormPerfil());
-  /* o nível: uma barra fina, no alto da página */
-  o.push('<section class="q nivSec"><div class="nivBarra"><div class="nivCab"><span class="rot">Nível</span><span class="nivTx" id="rotNivTx"><b>'+ROT_NIVEIS[L].nome+'</b> · '+ROT_NIVEIS[L].sub+' · '+(P&&P.min?P.min:ROT_NIVEIS[L].min)+' min</span></div>'+
-    '<input type="range" id="rotNivS" min="0" max="3" step="1" value="'+L+'" aria-label="Nível de estudo" aria-valuetext="'+ROT_NIVEIS[L].nome+'">'+
-    '<div class="nivTicks">'+ROT_NIVEIS.map(function(n){return '<button type="button" class="nvt'+(n.k===L?' sel':'')+'" data-rotn="'+n.k+'">'+n.nome+'</button>';}).join('')+'</div></div>'+
+  /* o nível: quatro botões à vista, cada um dizendo o que inclui. Ele só orienta a rotina; nenhuma aba se esconde */
+  o.push('<section class="q nivSec" id="nivSec"><div class="nivCab"><span class="rot">Seu nível</span><span class="nivTx">orienta a rotina do dia; todas as abas ficam abertas</span></div>'+
+    '<div class="nivOps" role="group" aria-label="Escolha o seu nível">'+ROT_NIVEIS.map(function(n){var s=(n.k===L);
+      return '<button type="button" class="nvt'+(s?' sel':'')+'" data-rotn="'+n.k+'" aria-pressed="'+(s?'true':'false')+'"><b>'+n.nome+'</b><span>'+n.sub+'</span><i>'+(P&&P.min?P.min:n.min)+' min · '+n.bpm+' bpm</i></button>';}).join('')+'</div>'+
     (wN>=4&&L<3?'<div class="rSobe"><p><b>Você está há '+wN+' semanas no nível '+ROT_NIVEIS[L].nome+'.</b> Se as rotinas já saem com tranquilidade, experimente o próximo nível, de preferência com o seu professor.</p><button class="b" data-rotn="'+(L+1)+'">Subir para '+ROT_NIVEIS[L+1].nome+'</button></div>':'')+
     '</section>');
   /* hoje, logo abaixo: o estudo do dia */
@@ -7890,7 +7901,7 @@ function desenhaRot(EST){
     '<li>'+I.nome+' · '+posLista()[rotPosIdx(ROT_NIVEIS[L].pos)].rot.toLowerCase()+' · '+ROT_NIVEIS[L].bpm+' bpm</li></ul>'+
     '<p class="note">Na semana que vem mudam as tonalidades, as canções e o foco do arco.</p></section>');
   /* o mapa de estudos: tudo o que a ferramenta tem, por área */
-  o.push('<section class="q"><h3>O que você pode estudar</h3><p class="note">Toque num cartão para abrir. Os estudos marcados com um nível entram na sua barra quando você chegar lá; até lá, dá para espiar.</p>'+
+  o.push('<section class="q"><h3>O que você pode estudar</h3><p class="note">Toque num cartão para abrir. Tudo está aberto desde já. Os estudos marcados com um nível são indicados a partir dele.</p>'+
     ROT_MAPA.map(function(G){
       return '<div class="mapaG" style="--gc:'+G.cor+';--gc2:'+G.cor2+'"><h4>'+G.nome+'</h4><div class="mapaC">'+G.abas.map(function(a){
         return '<button type="button" class="mcard" data-mapa="'+a[0]+'"><b>'+a[1]+'</b><span>'+a[2]+'</span>'+(a[3]>L?'<i>a partir do '+ROT_NIVEIS[a[3]].nome+'</i>':'')+'</button>';}).join('')+'</div></div>';}).join('')+
@@ -8380,7 +8391,8 @@ carregaAmostras();
     var n=nivel(), t=todas();
     document.body.classList.toggle('todasAbas',t);
     if(nav)Array.prototype.forEach.call(nav.querySelectorAll('button'),function(b){
-      var d=DESDE[b.id]; if(d!=null&&d>n)b.setAttribute('data-acima',NIVEIS[d].nome); else b.removeAttribute('data-acima');});
+      var d=DESDE[b.id]; if(d!=null&&d>n)b.setAttribute('data-acima',['','Básico','Interm.','Avanç.'][d]||NIVEIS[d].nome); else b.removeAttribute('data-acima');
+      if(d!=null&&d>n)b.title='Indicado a partir do nível '+NIVEIS[d].nome+'; pode abrir quando quiser'; else b.removeAttribute('title');});
     mostraPasso();
   }
 
@@ -8407,7 +8419,8 @@ carregaAmostras();
   passo.addEventListener('click',function(e){
     var b=e.target.closest?e.target.closest('button'):null; if(!b){passo.classList.toggle('aberto');return;}
     if(b.classList.contains('pfe')){grava(K_DICAS,'0');if(cxDicas)cxDicas.checked=false;mostraPasso();return;}
-    if(b.getAttribute('data-guia')){abre(gNiv);return;}
+    if(b.getAttribute('data-guia')){vaiAba('tRot');
+      setTimeout(function(){var s=document.getElementById('nivSec'); if(s){try{s.scrollIntoView({block:'start',behavior:'smooth'});}catch(x){s.scrollIntoView();} var f=s.querySelector('.nvt.sel'); if(f)try{f.focus({preventScroll:true});}catch(x){}}},350);return;}
     var a=b.getAttribute('data-aba'); if(a)vaiAba(a);
   });
   if(window.MutationObserver&&nav)new MutationObserver(function(){setTimeout(mostraPasso,0);}).observe(nav,{attributes:true,subtree:true,attributeFilter:['aria-pressed']});
