@@ -8915,6 +8915,36 @@ carregaAmostras();
     return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2);
   }
 
+  /* Entrega de arquivo. No site (GitHub Pages) vale o link de sempre. Dentro do
+     visualizador de artefatos do Claude o link nao entrega nada: ali o arquivo passa
+     pelo canal proprio do visualizador, resolvido uma vez e guardado, para que o
+     salvamento aconteca dentro do clique do usuario. */
+  var dlClaude = null, dentroDoClaude = !!(window.claude && typeof window.claude.use === 'function');
+  if(dentroDoClaude){
+    try { window.claude.use('downloads').then(function(ns){ dlClaude = ns; }, function(){}); } catch(e){}
+  }
+  function entregaArquivo(nome, texto, tipo){
+    if(dlClaude){
+      dlClaude.save({ filename: nome, data: texto }).then(function(){}, function(err){
+        var cod = err && err.code;
+        if(cod === 'declined' || cod === 'rate_limited') return;
+        alert('Nao foi possivel salvar o arquivo aqui. Abra o Autonomos no site e exporte por la.');
+      });
+      return true;
+    }
+    if(dentroDoClaude){
+      alert('A exportacao de arquivo nao esta disponivel nesta janela. Abra o Autonomos no site e exporte por la.');
+      return true;
+    }
+    var blob = new Blob([texto], { type: tipo });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nome;
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    return true;
+  }
+
   /* =========================================================================
      1. CARTÕES DE RECONCILIAÇÃO E DESAPRENDIZAGEM POR INSTRUMENTO
      ========================================================================= */
@@ -9595,11 +9625,7 @@ carregaAmostras();
         if(s.autoAmanha) linhas.push('- **Próxima sessão:** ' + s.autoAmanha);
         linhas.push('');
       });
-      var blob = new Blob([linhas.join('\n')], { type: 'text/markdown;charset=utf-8' });
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'diario-estudo-autonomos-' + hojeISO() + '.md';
-      a.click();
+      entregaArquivo('diario-estudo-autonomos-' + hojeISO() + '.md', linhas.join('\n'), 'text/markdown;charset=utf-8');
     });
 
     var btnLimp = document.getElementById('pLimparTudo');
