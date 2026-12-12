@@ -1087,6 +1087,12 @@ body.tabH #somEstado{margin:2px 0;font-size:11.5px}
 body.deitado #grupos,body.deitado #topo{position:static!important}
 body.deitado .tabDuo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}
 body.tabH.deitado .tabEsq{top:6px;max-height:calc(100vh - 12px)}
+.metBar.solta{left:50%;right:auto;transform:translateX(-50%);width:min(520px,100%);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding:5px 10px calc(5px + env(safe-area-inset-bottom));gap:8px}
+body.celH .metBar{padding:3px 8px}
+body.celH .metBar button{height:30px}
+body.comMet.tabH .tabEsq{max-height:calc(100vh - var(--topoTab,130px) - 10px - var(--metH,46px))}
+body.comMet.celH .tabEsq{max-height:calc(100vh - 8px - var(--baixoCel,0px) - var(--metH,38px))}
+body.comMet.tabH.deitado .tabEsq{max-height:calc(100vh - 12px - var(--metH,38px))}
 body.tabH.deitado .tabEsq .painel:not(.rola):not(.rolaMapa) svg,body.tabH.deitado .tabEsq .cordasFixo svg{max-height:calc(100vh - 120px)!important}
 body.tabH.deitado .tabEsq .cartaoFixo>.painel:first-child svg,body.tabH.deitado .tabEsq .arcoFixo svg{max-height:38px!important}
 body.tabH.deitado .tabEsq .cartaoFixo>.painel.rola svg{max-height:calc(100vh - 150px)!important}
@@ -2326,7 +2332,7 @@ function subLinha(){
   return I.nome+' · arco, ação dos dedos, mudança de posição, escalas, arpejos, '+
     'cromático, ornamentos, funções harmônicas, experimentos, intervalos, compassos e repertório. Toque em qualquer ponto para ouvir a nota.';
 }
-function desenha(){ desenha0(); metBarAtualiza(); }
+function desenha(){ metBarAtualiza(); desenha0(); metBarAtualiza(); }
 function desenha0(){
   paraTudo();
   nomeCab();
@@ -3543,7 +3549,7 @@ function arrumaTab(){
   document.documentElement.style.setProperty('--topoTab',(cel?4:(alto+8))+'px');
   if(cel){
     /* a figura ocupa o que sobra da altura, descontadas as repetições e as fórmulas */
-    document.documentElement.style.setProperty('--figCel',Math.max(56,Math.min(150,window.innerHeight-232))+'px');
+    document.documentElement.style.setProperty('--figCel',Math.max(56,Math.min(150,window.innerHeight-232-metAlt()))+'px');
     /* na aba Arco, a página posiciona-se no estudo, para a figura e os botões caberem juntos */
     var secA=document.querySelector('section.q .minis'); secA=secA&&secA.closest('section.q');
     if(!secA)CEL_ULT=null;
@@ -6583,7 +6589,7 @@ function oitCabe(E){
   if(tab){
     /* tablet: as barras de cima ficam presas; a conta é com o que sobra abaixo delas */
     var alto=(g?g.offsetHeight:0)+(tp?tp.offsetHeight:0)+8;
-    disp=window.innerHeight-alto-12;
+    disp=window.innerHeight-alto-12-metAlt();
     if(emPe){ hM=Math.max(100,Math.min(170,Math.round(disp*0.2)));
       hL=Math.floor((disp-hM-barra-folga-24)/nl); hL=Math.min(hL,Math.round((sec.clientWidth-30)/prop)); }
     else{ /* deitado: o braço em cima, as pautas lado a lado */
@@ -6593,7 +6599,7 @@ function oitCabe(E){
   }else{
     /* no celular a barra de cima recolhe-se quando a página desce: a conta é com a tela inteira, menos a barra de baixo */
     var navH=(g&&getComputedStyle(g).position==='fixed')?g.offsetHeight:0;
-    if(typeof metBarVale==='function'&&metBarVale())navH+=46;
+    navH+=metAlt();
     disp=window.innerHeight-navH-12;
     hM=Math.max(84,Math.min(128,Math.round(disp*0.2)));
     hL=Math.max(96,Math.floor((disp-hM-barra-folga-12)/nl));
@@ -8434,7 +8440,9 @@ document.getElementById('selMet').addEventListener('change',function(){S.metro=t
 var MET_ABAS={esc:2,arp:2,crom:2,arco:2,oit:2,mud:2,ded:2,orn:2,fun:2};
 function metAuto(n){return !n?4:(n%4===0?4:(n%3===0?3:(n%2===0?2:(n<=4?n:4))));}
 function compAtual(){return S.tipo==='arco'?(S.aComp||metAuto(S._aN)):(S.metComp||4);}
-function metBarVale(){return (MET_ABAS[S.tipo]!=null||(S.tipo==='exp'&&!!document.getElementById('hxCad')))&&estreitoQ()&&!tabletQ()&&!tabletEmPeQ()&&!celDeitadoQ();}
+function metBarVale(){return MET_ABAS[S.tipo]!=null||(S.tipo==='exp'&&!!document.getElementById('hxCad'));}
+/* a altura que a barra ocupa em baixo, para as contas de «cabe na tela» */
+function metAlt(){return !metBarVale()?0:(celDeitadoQ()?38:46);}
 function metPulso(forte){
   var d=document.getElementById('mbDots'); if(!d||!d.children.length)return;
   var n=d.children.length; PULSO_IX=forte?0:((PULSO_IX+1)%n);
@@ -8443,8 +8451,11 @@ function metPulso(forte){
 function metBarAtualiza(){
   var b=document.getElementById('metBar'); if(!b)return;
   var vale=metBarVale(); b.hidden=!vale; document.body.classList.toggle('comMet',vale);
+  document.documentElement.style.setProperty('--metH',metAlt()+'px');
   if(!vale)return;
-  var g=document.getElementById('grupos'); if(g)b.style.setProperty('--navH',g.offsetHeight+'px');
+  /* no celular em pé fica acima das áreas; nas outras telas, solta, no pé da tela */
+  var g=document.getElementById('grupos'), presa=!!(g&&getComputedStyle(g).position==='fixed');
+  b.style.setProperty('--navH',(presa?g.offsetHeight:0)+'px'); b.classList.toggle('solta',!presa);
   var nivel=2, comp=compAtual();
   var on=document.getElementById('mbOn'); on.setAttribute('aria-pressed',S.metro?'true':'false'); b.classList.toggle('lig',!!S.metro);
   document.getElementById('mbVal').textContent=S.bpm;
