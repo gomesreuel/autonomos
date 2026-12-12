@@ -121,6 +121,15 @@ body.tabH .oitDuo .tabEsq .painel.rolaMapa svg{display:block;width:auto!importan
 body.celH .oitDuo .tabEsq .painel.rolaMapa svg{height:min(150px,calc(100vh - 44px))!important}
 body.celH .oitDuo #oLinhas .painel.rola svg{max-height:calc(100vh - 110px)}
 body.celH .oitDuo #oLinhas .dica{margin:0 0 2px;font-size:10px}
+/* tablet, poucas linhas: braço, pautas e Tocar numa tela só */
+body.tabH:not(.celH) .oitCabe .painel.rolaMapa{overflow:hidden;padding:6px 8px}
+body.tabH:not(.celH) .oitCabe>.painel.rolaMapa{margin-bottom:8px}
+body.tabH:not(.celH) .oitCabe>.painel.rolaMapa svg{display:block;width:100%!important;min-width:0!important;max-width:100%!important;height:var(--oitM,130px)!important;max-height:none!important}
+body.tabH:not(.tabV):not(.celH) .oitCabe #oLinhas{display:grid;grid-template-columns:repeat(var(--oitN,2),minmax(0,1fr));column-gap:12px}
+body.tabH:not(.celH) .oitCabe #oLinhas .dica{display:none}
+body.tabH:not(.celH) .oitCabe #oLinhas .painel.rola{overflow:hidden;padding:4px 8px;margin:0 0 8px}
+body.tabH:not(.celH) .oitCabe #oLinhas .painel.rola svg{display:block;width:100%!important;min-width:0!important;max-width:100%!important;height:var(--oitL,200px)!important;max-height:none!important}
+body.tabH:not(.celH) .oitCabe #oLinhas + .barra{margin-top:2px}
 body.estreito section.q>.painel:has(+ .dica){margin-bottom:10px}
 .pt{cursor:pointer}
 .pt .disco{transition:transform .12s ease}
@@ -3496,7 +3505,7 @@ function arrumaTab(){
     /* oitavas: o caminho no braço fica preso à esquerda e as linhas da pauta correm à direita */
     var oL=sec.querySelector(':scope > #oLinhas');
     if(oL){
-      var mp=sec.querySelector(':scope > .painel.rolaMapa'); if(!mp||emPe)return;
+      var mp=sec.querySelector(':scope > .painel.rolaMapa'); if(!mp||emPe||sec.classList.contains('oitCabe'))return;
       var duoO=document.createElement('div'), eO=document.createElement('div'), dO=document.createElement('div');
       duoO.className='tabDuo oitDuo'; eO.className='tabEsq'; dO.className='tabDir';
       sec.insertBefore(duoO,mp); eO.appendChild(mp);
@@ -6498,28 +6507,52 @@ function desenhaOit(EST){
   document.getElementById('conteudo').innerHTML=o.join('');
   oitLiga(E);
 }
-/* celular em pé: quando a escala ou o arpejo tem poucas linhas, o caminho no braço, as pautas e o botão Tocar
+/* celular em pé e tablet: quando a escala ou o arpejo tem poucas linhas, o caminho no braço, as pautas e o botão Tocar
    cabem numa tela só. As figuras encolhem na proporção, sem rolar para o lado nem para baixo. */
 function oitCabe(E){
   var sec=document.querySelector('#oLinhas'); sec=sec&&sec.closest('section.q'); if(!sec)return null;
-  var nl=E&&E.ok?Math.ceil(E.tot/E.porLinha):9, cabe=estreitoQ()&&!document.body.classList.contains('tabH')&&nl<=(E&&E.arp?3:2);
+  var nl=E&&E.ok?Math.ceil(E.tot/E.porLinha):9, pouco=nl<=(E&&E.arp?3:2);
+  var emPe=tabletEmPeQ(), tab=(tabletQ()||emPe)&&!celDeitadoQ()&&window.innerHeight>500;
+  var cel=estreitoQ()&&!tabletQ()&&!emPe;
+  var cabe=pouco&&(cel||tab);
   sec.classList.toggle('oitCabe',!!cabe); if(!cabe)return null;
   var g=document.getElementById('grupos'), tp=document.getElementById('topo');
-  /* no celular a barra de cima recolhe-se quando a página desce: a conta é com a tela inteira, menos a barra de baixo */
-  var navH=(g&&getComputedStyle(g).position==='fixed')?g.offsetHeight:0, topoH=0;
-  var disp=window.innerHeight-navH-topoH-12, barra=58, folga=nl*10+14;
-  var hM=Math.max(84,Math.min(128,Math.round(disp*0.2)));
-  var hL=Math.max(96,Math.floor((disp-hM-barra-folga-12)/nl));
+  var barra=58, folga=nl*10+14, hM, hL, disp;
+  var l1=sec.querySelector('#oLinhas .painel.rola svg'), vb=l1&&l1.viewBox&&l1.viewBox.baseVal, prop=(vb&&vb.height)?vb.width/vb.height:2;
+  if(tab){
+    /* tablet: as barras de cima ficam presas; a conta é com o que sobra abaixo delas */
+    var alto=(g?g.offsetHeight:0)+(tp?tp.offsetHeight:0)+8;
+    disp=window.innerHeight-alto-12;
+    if(emPe){ hM=Math.max(100,Math.min(170,Math.round(disp*0.2)));
+      hL=Math.floor((disp-hM-barra-folga-24)/nl); hL=Math.min(hL,Math.round((sec.clientWidth-30)/prop)); }
+    else{ /* deitado: o braço em cima, as pautas lado a lado */
+      hM=Math.max(100,Math.min(150,Math.round(disp*0.28)));
+      hL=Math.min(disp-hM-barra-44,Math.round(((sec.clientWidth-30-12*(nl-1))/nl-18)/prop)); sec.style.setProperty('--oitN',nl); }
+    hL=Math.max(110,hL);
+  }else{
+    /* no celular a barra de cima recolhe-se quando a página desce: a conta é com a tela inteira, menos a barra de baixo */
+    var navH=(g&&getComputedStyle(g).position==='fixed')?g.offsetHeight:0;
+    disp=window.innerHeight-navH-12;
+    hM=Math.max(84,Math.min(128,Math.round(disp*0.2)));
+    hL=Math.max(96,Math.floor((disp-hM-barra-folga-12)/nl));
+  }
   sec.style.setProperty('--oitM',hM+'px'); sec.style.setProperty('--oitL',hL+'px');
-  return {topo:topoH};
+  return {tab:tab};
 }
 function oitAlinha(){
   var sec=document.querySelector('section.q.oitCabe'), mp=sec&&sec.querySelector('.painel.rolaMapa'); if(!mp)return;
-  var tp=document.getElementById('topo');
+  var tp=document.getElementById('topo'), g=document.getElementById('grupos');
+  if(document.body.classList.contains('tabH')){
+    /* tablet: o conjunto encosta logo abaixo das barras presas */
+    var alvo=mp, alto=(g?g.offsetHeight:0)+(tp?tp.offsetHeight:0)+8;
+    var yt=alvo.getBoundingClientRect().top-alto;
+    if(Math.abs(yt)>4)window.scrollTo(0,Math.max(0,window.pageYOffset+yt));
+    return;
+  }
   var y=mp.getBoundingClientRect().top-6;
   if(Math.abs(y)>4)window.scrollTo(0,window.pageYOffset+y);
   /* a barra de cima sai da frente enquanto se toca; volta quando a página sobe */
-  setTimeout(function(){if(tp&&document.querySelector('section.q.oitCabe'))tp.classList.add('some');},120);
+  setTimeout(function(){if(tp&&document.querySelector('section.q.oitCabe')&&!document.body.classList.contains('tabH'))tp.classList.add('some');},120);
 }
 function oitLiga(E){
   oitCabe(E);
