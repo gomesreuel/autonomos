@@ -8875,6 +8875,12 @@ carregaAmostras();
   .pistAtalho{font:inherit;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:8px;border:1px solid #0F5E63;background:#E3EFEE;color:#0F5E63;cursor:pointer}
   .pistHistItem{background:#FFFDF8;border:1px solid #DED8CA;border-radius:11px;padding:12px 14px;margin-bottom:9px;font-size:14px}
   .pistLgpd{font-size:12.5px;color:#4A5560;background:#E3EFEE;border-radius:9px;padding:9px 12px;margin:10px 0}
+  .pistRot{font-size:12.5px;font-weight:800;color:#0F5E63;margin:12px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+  .pistMais{border-top:1px solid #DED8CA;margin-top:14px;padding-top:6px}
+  .pistMais>summary{font:inherit;font-size:13.5px;font-weight:700;color:#0F5E63;cursor:pointer;padding:6px 0;list-style:none}
+  .pistMais>summary::-webkit-details-marker{display:none}
+  .pistMais>summary::before{content:'\25b8 ';display:inline-block;transition:transform .15s}
+  .pistMais[open]>summary::before{content:'\25be '}
 
   /* Modo Detector de Erros (Moreira ASC) nos Experimentos */
   .detBox{background:#FFFDF8;border:1.5px solid #5B3FA6;border-radius:13px;padding:15px 16px;margin-top:16px}
@@ -9153,12 +9159,12 @@ carregaAmostras();
       var cen = cenarios[Math.floor(Math.random() * cenarios.length)];
       return {
         dom: 'ouvido',
-        titulo: 'Diagnóstico de Afinação de Intervalo · ' + iv.nome,
-        enunciado: 'Ouça a nota fundamental seguida do intervalo de ' + iv.nome.toLowerCase() + ' e diagnostique o estado da afinação:',
+        titulo: 'Afinação · ' + iv.nome,
+        enunciado: 'Ouça a nota e depois o intervalo de ' + iv.nome.toLowerCase() + '. A segunda nota está no lugar?',
         opcoes: cenarios.map(function(x){ return x.rot; }),
         certa: cen.certa,
         explicacao: 'O intervalo apresentado teve desvio de ' + (cen.cents > 0 ? '+' : '') + cen.cents + ' cents (' + cen.rot + ').',
-        categoriaErro: 'Afinação / Fôrma de mão',
+        categoriaErro: 'Afinação',
         tocar: function(){
           var c = getDetCtx(); if(!c) return;
           var t = c.currentTime + 0.06;
@@ -9197,12 +9203,12 @@ carregaAmostras();
       var cr = casosR[Math.floor(Math.random() * casosR.length)];
       return {
         dom: 'ritmo',
-        titulo: 'Diagnóstico de Estabilidade de Pulso (Gramani)',
-        enunciado: 'Ouça 4 tempos marcados pelo metrônomo junto com a frase na corda solta e identifique o comportamento rítmico:',
+        titulo: 'Pulso · quatro tempos',
+        enunciado: 'Ouça quatro tempos do metrônomo com as notas por cima. Alguma nota saiu fora do tempo?',
         opcoes: casosR.map(function(x){ return x.rot; }),
         certa: cr.certa,
         explicacao: cr.exp,
-        categoriaErro: 'Pulso / Irregularidade rítmica',
+        categoriaErro: 'Pulso',
         tocar: function(){
           var c = getDetCtx(); if(!c) return;
           var t = c.currentTime + 0.06;
@@ -9253,12 +9259,12 @@ carregaAmostras();
     var ch = casosH[Math.floor(Math.random() * casosH.length)];
     return {
       dom: 'harmonia',
-      titulo: 'Diagnóstico de Condução Harmônica (Koellreutter)',
-      enunciado: 'Ouça a progressão de 4 compassos (T – S – D – T) e avalie a coerência funcional da condução:',
+      titulo: 'Harmonia · tônica, subdominante, dominante, tônica',
+      enunciado: 'Ouça quatro acordes. A sequência fecha como devia?',
       opcoes: casosH.map(function(x){ return x.rot; }),
       certa: ch.certa,
       explicacao: ch.exp,
-      categoriaErro: 'Condução harmônica',
+      categoriaErro: 'Harmonia',
       tocar: function(){
         var c = getDetCtx(); if(!c) return;
         var t = c.currentTime + 0.06;
@@ -9300,27 +9306,27 @@ carregaAmostras();
       var ok = detState.resposta === d.certa;
       feedHtml =
         '<p class="' + (ok ? 'note' : 'aviso') + '" style="margin-top:8px">' +
-          '<b>' + (ok ? 'Diagnóstico preciso!' : 'Revise o diagnóstico:') + '</b> ' + esc(d.explicacao) +
-          ' <button type="button" class="b" id="detNovo" style="margin-left:8px">Novo desafio</button>' +
-          ' <button type="button" class="b sec" id="detEnviarPlan" style="margin-left:6px">Registrar no Planejador →</button>' +
+          '<b>' + (ok ? 'Isso mesmo.' : 'Não foi dessa vez.') + '</b> ' + esc(d.explicacao) +
+          ' <button type="button" class="b" id="detNovo" style="margin-left:8px">Outro exemplo</button>' +
+          ' <button type="button" class="b sec" id="detEnviarPlan" style="margin-left:6px">Vigiar isto no estudo →</button>' +
         '</p>';
     }
 
     box.innerHTML =
       '<div class="detTopo">' +
-        '<span class="detTag">Aprendizagem Significativa Crítica (Moreira) · Detector de Erros</span>' +
-        '<span class="cont">Diagnósticos corretos: <b>' + detState.acertos + '</b> / ' + detState.total + '</span>' +
+        '<span class="detTag">Treino de ouvido</span>' +
+        '<span class="cont">Acertos: <b>' + detState.acertos + '</b> / ' + detState.total + '</span>' +
       '</div>' +
       '<h3 style="margin:4px 0 6px;font-family:Georgia,serif;color:#17302F">' + esc(d.titulo) + '</h3>' +
-      '<p class="note">Em vez de apenas repetir modelos prontos, ouça criticamente e identifique desvios intencionais de afinação, pulso ou condução harmônica.</p>' +
+      '<p class="note">Estes exemplos são gerados aqui, com desvios postos de propósito. É treino do seu ouvido, não uma análise do seu som.</p>' +
       '<div class="pads" style="margin-bottom:10px">' +
-        '<button type="button" class="cel' + (detState.dom==='ouvido'?' sel':'') + '" data-detdom="ouvido">Ouvido (Willems)</button>' +
-        '<button type="button" class="cel' + (detState.dom==='ritmo'?' sel':'') + '" data-detdom="ritmo">Ritmo (Gramani)</button>' +
-        '<button type="button" class="cel' + (detState.dom==='harmonia'?' sel':'') + '" data-detdom="harmonia">Harmonia (Koellreutter)</button>' +
+        '<button type="button" class="cel' + (detState.dom==='ouvido'?' sel':'') + '" data-detdom="ouvido">Afinação</button>' +
+        '<button type="button" class="cel' + (detState.dom==='ritmo'?' sel':'') + '" data-detdom="ritmo">Pulso</button>' +
+        '<button type="button" class="cel' + (detState.dom==='harmonia'?' sel':'') + '" data-detdom="harmonia">Harmonia</button>' +
       '</div>' +
       '<div class="painel" style="text-align:center;padding:14px">' +
         '<p style="margin:0 0 10px;color:#17302F">' + esc(d.enunciado) + '</p>' +
-        '<button type="button" class="b" id="detOuvir">Ouvir exemplo diagnóstico</button>' +
+        '<button type="button" class="b" id="detOuvir">Ouvir</button>' +
       '</div>' +
       '<div class="detOps">' + opsHtml + '</div>' +
       feedHtml;
@@ -9366,11 +9372,12 @@ carregaAmostras();
 
     var btnPlan = document.getElementById('detEnviarPlan');
     if(btnPlan) btnPlan.addEventListener('click', function(){
+      // leva so o assunto a vigiar. O que soou aqui foi um exemplo gerado,
+      // nao a execucao do aluno: nao entra no diario como erro dele
       var ult = lsGet(K_ULT_ERRO, null);
       if(ult){
         var rasc = lsGet(K_RASCUNHO, {});
         rasc.erroCat = ult.categoria;
-        rasc.erroDesc = ult.descricao;
         lsSet(K_RASCUNHO, rasc);
       }
       var abPlan = document.getElementById('tPlan');
@@ -9382,24 +9389,20 @@ carregaAmostras();
      3. PLANEJADOR DE SESSÃO AUTODIRIGIDA (AUTO-ORGANIZAÇÃO DE PISTRAK)
      ========================================================================= */
   var LABS_DISPONIVEIS = [
-    { id: 'tArco', label: 'Arco (golpes e cordas soltas)' },
-    { id: 'tDed',  label: 'Dedos (padrões de fôrma)' },
-    { id: 'tMud',  label: 'Mudança de posição' },
-    { id: 'tEsc',  label: 'Escalas' },
-    { id: 'tArp',  label: 'Arpejos' },
-    { id: 'tOit',  label: 'Oitavas' },
-    { id: 'tExp',  label: 'Experimentos / Detector de Erros' },
-    { id: 'tCmp',  label: 'Compassos (leitura rítmica)' },
-    { id: 'tRep',  label: 'Repertório brasileiro' }
+    { id: 'tArco', curto: 'Arco' },
+    { id: 'tDed',  curto: 'Dedos' },
+    { id: 'tMud',  curto: 'Mudança' },
+    { id: 'tEsc',  curto: 'Escalas' },
+    { id: 'tArp',  curto: 'Arpejos' },
+    { id: 'tOit',  curto: 'Oitavas' },
+    { id: 'tExp',  curto: 'Experimentos' },
+    { id: 'tCmp',  curto: 'Compassos' },
+    { id: 'tRep',  curto: 'Repertório' }
   ];
 
-  var CATEGORIAS_ERRO = [
-    'Afinação / Fôrma de mão',
-    'Pulso / Irregularidade rítmica',
-    'Sonoridade / Condução do arco',
-    'Leitura / Clave e altura',
-    'Condução harmônica'
-  ];
+  var CATEGORIAS_ERRO = ['Afinação', 'Pulso', 'Som do arco', 'Leitura', 'Harmonia'];
+  var NOTAS = ['Instável', 'Em descoberta', 'Regular', 'Consistente', 'Saiu sozinho'];
+  var MINUTOS = [15, 30, 45, 60];
 
   function abreAba(id){
     var b = document.getElementById(id);
@@ -9418,178 +9421,172 @@ carregaAmostras();
     var instAtual = selI ? selI.value : 'viola';
     var nomeInst = NOMES_INST[instAtual] || 'Viola de arco';
 
-    if(tit) tit.textContent = 'Planejador de Sessão Autodirigida · ' + nomeInst;
+    if(tit) tit.textContent = 'Planejador · ' + nomeInst;
     if(leg) leg.innerHTML = '';
-    if(h1)  h1.textContent = 'Auto-organização do estudo em 4 passos (Pistrak): da meta musical real ao experimento técnico, detecção de erro e autoavaliação.';
+    if(h1)  h1.textContent = 'Antes de estudar, diga o que vai resolver. Depois, diga como foi. O resto é opcional.';
 
-    var rasc = lsGet(K_RASCUNHO, {
-      metaPeca: '',
-      metaTrecho: '',
-      labs: ['tEsc', 'tArco'],
-      erroCat: CATEGORIAS_ERRO[0],
-      erroDesc: '',
-      erroAjuste: '',
-      autoNota: 4,
-      autoFuncionou: '',
-      autoAmanha: ''
-    });
-    if(!Array.isArray(rasc.labs)) rasc.labs = ['tEsc'];
+    var rasc = lsGet(K_RASCUNHO, {});
+    if(!Array.isArray(rasc.labs)) rasc.labs = ['tEsc', 'tArco'];
+    if(CATEGORIAS_ERRO.indexOf(rasc.erroCat) < 0) rasc.erroCat = '';
+    if(!(Number(rasc.autoNota) >= 1 && Number(rasc.autoNota) <= 5)) rasc.autoNota = 0;
 
     var sessoes = lsGet(K_SESSOES, []);
-    var ultErro = lsGet(K_ULT_ERRO, null);
+
+    function chips(dado, itens, sel, rot){
+      return itens.map(function(it, i){
+        var v = (typeof it === 'object') ? it.v : it;
+        var t = (typeof it === 'object') ? it.t : it;
+        return '<button type="button" class="pistChip' + (String(sel) === String(v) || (Array.isArray(sel) && sel.indexOf(v) >= 0) ? ' sel' : '') +
+          '" data-' + dado + '="' + esc(String(v)) + '"' + (rot ? ' aria-label="' + esc(rot + ' ' + t) + '"' : '') + '>' + esc(String(t)) + '</button>';
+      }).join('');
+    }
 
     var chipsLabs = LABS_DISPONIVEIS.map(function(l){
-      var ativo = rasc.labs.indexOf(l.id) >= 0;
-      return '<button type="button" class="pistChip' + (ativo ? ' sel' : '') + '" data-plab="' + l.id + '">' + esc(l.label) + '</button>';
+      return '<button type="button" class="pistChip' + (rasc.labs.indexOf(l.id) >= 0 ? ' sel' : '') +
+        '" data-plab="' + l.id + '">' + esc(l.curto) + '</button>';
     }).join('');
 
-    var atalhosLabs = rasc.labs.map(function(id){
-      var item = LABS_DISPONIVEIS.filter(function(x){ return x.id === id; })[0];
-      if(!item) return '';
-      return '<button type="button" class="pistAtalho" data-pgo="' + id + '">Abrir ' + esc(item.label.split(' (')[0]) + ' →</button>';
-    }).join('');
+    function atalhosHTML(){
+      return rasc.labs.map(function(id){
+        var item = LABS_DISPONIVEIS.filter(function(x){ return x.id === id; })[0];
+        return item ? '<button type="button" class="pistAtalho" data-pgo="' + id + '">Abrir ' + esc(item.curto) + ' →</button>' : '';
+      }).join('');
+    }
 
     var histHtml = sessoes.length
       ? sessoes.slice().reverse().map(function(s, idxRev){
           var realIdx = sessoes.length - 1 - idxRev;
+          var nota = Number(s.autoNota), rotNota = (nota >= 1 && nota <= 5) ? NOTAS[nota-1] : '';
+          var linha2 = [];
+          if(s.erroCat) linha2.push(esc(s.erroCat) + (s.erroDesc ? ': ' + esc(s.erroDesc) : ''));
+          if(s.erroAjuste) linha2.push('tentou: ' + esc(s.erroAjuste));
+          if(s.autoFuncionou) linha2.push('funcionou: ' + esc(s.autoFuncionou));
           return '<div class="pistHistItem">' +
             '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
-              '<b>' + esc(s.data) + ' · ' + esc(s.instrumento) + ' · ' + esc(s.metaPeca) + '</b>' +
-              '<span>Autonomia: <b>' + esc(s.autoNota) + '/5</b> ' +
-              '<button type="button" class="rEdX" data-pdel="' + realIdx + '" aria-label="Excluir registro">×</button></span>' +
+              '<b>' + esc(s.data) + ' · ' + esc(s.metaPeca) + '</b>' +
+              '<span>' + (rotNota ? esc(rotNota) : '') + (s.minutos ? ' · ' + esc(s.minutos) + ' min' : '') +
+              ' <button type="button" class="rEdX" data-pdel="' + realIdx + '" aria-label="Apagar este registro">×</button></span>' +
             '</div>' +
-            (s.metaTrecho ? '<p style="margin:4px 0"><b>Recorte:</b> ' + esc(s.metaTrecho) + '</p>' : '') +
-            '<p style="margin:4px 0"><b>Diagnóstico (' + esc(s.erroCat) + '):</b> ' + esc(s.erroDesc || 'Sem desvio anotado') + (s.erroAjuste ? ' → <i>Ajuste: ' + esc(s.erroAjuste) + '</i>' : '') + '</p>' +
-            '<p style="margin:4px 0;color:#0F5E63"><b>Próximo passo:</b> ' + esc(s.autoAmanha || 'Consolidar andamento e sonoridade.') + '</p>' +
+            (s.metaTrecho ? '<p style="margin:4px 0">' + esc(s.metaTrecho) + '</p>' : '') +
+            (linha2.length ? '<p style="margin:4px 0">' + linha2.join(' · ') + '</p>' : '') +
+            (s.autoAmanha ? '<p style="margin:4px 0;color:#0F5E63"><b>Amanhã:</b> ' + esc(s.autoAmanha) + '</p>' : '') +
           '</div>';
         }).join('')
-      : '<p class="note">Nenhuma sessão concluída salva ainda neste aparelho. Preencha os 4 passos acima e clique em <b>Concluir e salvar sessão</b>.</p>';
+      : '<p class="note">Nada guardado ainda. Escreva o que vai resolver hoje e, no fim, toque em Guardar.</p>';
 
     cont.innerHTML =
       '<section class="q">' +
-        '<h3>Roteiro de Auto-organização do Estudo (Pistrak)</h3>' +
-        '<p class="pistLgpd"><b>Privacidade e LGPD:</b> Este planejador opera 100% localmente no navegador (<code>localStorage</code>). Nenhum dado pessoal ou registro de estudo é transmitido a servidores externos.</p>' +
+        '<p class="pistRot">Antes de estudar</p>' +
+        '<label class="pistCampo">O que você vai resolver hoje?' +
+          '<input type="text" id="pMetaPeca" maxlength="120" value="' + esc(rasc.metaPeca || '') + '" placeholder="Ex.: Asa Branca, compassos 9 a 16">' +
+        '</label>' +
+        '<p class="note" style="margin:8px 0 2px">Onde treinar isto:</p>' +
+        '<div class="pistChips" id="pLabsBox">' + chipsLabs + '</div>' +
+        '<div class="pistAtalhos" id="pAtalhos">' + atalhosHTML() + '</div>' +
 
-        '<!-- PASSO 1 -->' +
-        '<div class="pistPasso ativo">' +
-          '<div class="pistCab"><span class="pistNum">1</span><h4>Meta Musical Real</h4></div>' +
-          '<p class="note">Parta de uma obra, canção do repertório ou desafio concreto de conjunto — nunca de um exercício mecânico isolado.</p>' +
-          '<label class="pistCampo">Obra ou canção de referência' +
-            '<input type="text" id="pMetaPeca" maxlength="100" value="' + esc(rasc.metaPeca) + '" placeholder="Ex.: Asa Branca (Repertório) ou Minueto em Sol maior">' +
+        '<p class="pistRot">Depois de estudar</p>' +
+        '<p class="note" style="margin:0 0 2px">Como foi?</p>' +
+        '<div class="pistChips" id="pNotas">' + chips('pnota', NOTAS.map(function(t, i){ return {v: i+1, t: t}; }), rasc.autoNota, 'Como foi:') + '</div>' +
+        '<p class="note" style="margin:8px 0 2px">Quanto tempo?</p>' +
+        '<div class="pistChips" id="pMins">' + chips('pmin', MINUTOS.map(function(m, i){ return {v: m, t: (i === MINUTOS.length-1 ? m + '+' : String(m)) + ' min'}; }), rasc.minutos, 'Tempo:') + '</div>' +
+        '<label class="pistCampo">O que tentar amanhã' +
+          '<input type="text" id="pAutoAmanha" maxlength="200" value="' + esc(rasc.autoAmanha || '') + '" placeholder="Ex.: os mesmos compassos sem parar, em 72 bpm">' +
+        '</label>' +
+
+        '<details class="pistMais"' + (rasc.erroCat || rasc.erroDesc || rasc.erroAjuste || rasc.autoFuncionou || rasc.metaTrecho ? ' open' : '') + '>' +
+          '<summary>Mais detalhes</summary>' +
+          '<label class="pistCampo">Trecho, tonalidade, andamento' +
+            '<input type="text" id="pMetaTrecho" maxlength="140" value="' + esc(rasc.metaTrecho || '') + '" placeholder="Ex.: 1.ª para a 3.ª posição, 88 bpm">' +
           '</label>' +
-          '<label class="pistCampo">Trecho específico, tonalidade e andamento-alvo' +
-            '<input type="text" id="pMetaTrecho" maxlength="140" value="' + esc(rasc.metaTrecho) + '" placeholder="Ex.: Compassos 9 a 16, mudança da 1ª para a 3ª posição em 88 bpm">' +
+          '<p class="note" style="margin:8px 0 2px">O que saiu torto?</p>' +
+          '<div class="pistChips" id="pCats">' + chips('pcat', CATEGORIAS_ERRO, rasc.erroCat, 'Saiu torto na') + '</div>' +
+          '<label class="pistCampo">Em uma linha, o que aconteceu' +
+            '<input type="text" id="pErroDesc" maxlength="200" value="' + esc(rasc.erroDesc || '') + '" placeholder="Ex.: o 3.º dedo fica baixo ao voltar da mudança">' +
           '</label>' +
+          '<label class="pistCampo">O que você vai experimentar para corrigir' +
+            '<input type="text" id="pErroAjuste" maxlength="180" value="' + esc(rasc.erroAjuste || '') + '" placeholder="Ex.: conferir a 8.ª com a corda solta antes da nota">' +
+          '</label>' +
+          '<label class="pistCampo">O que funcionou bem' +
+            '<input type="text" id="pAutoFunc" maxlength="200" value="' + esc(rasc.autoFuncionou || '') + '" placeholder="Ex.: devagar, com o metrônomo em 2">' +
+          '</label>' +
+        '</details>' +
+
+        '<div class="barra" style="margin-top:14px">' +
+          '<button type="button" class="b" id="pSalvarSessao">Guardar</button>' +
+          '<button type="button" class="b sec" id="pExportarMd">Exportar diário</button>' +
+          '<button type="button" class="b sec" id="pLimparTudo">Apagar tudo</button>' +
         '</div>' +
+        '<p class="pistLgpd">Fica só neste aparelho, no seu navegador. Nada sai daqui.</p>' +
 
-        '<!-- PASSO 2 -->' +
-        '<div class="pistPasso">' +
-          '<div class="pistCab"><span class="pistNum">2</span><h4>Experimento Técnico / Laboratório</h4></div>' +
-          '<p class="note">Selecione os laboratórios do Autônomos que isolam o problema técnico da meta musical e acesse-os diretamente:</p>' +
-          '<div class="pistChips" id="pLabsBox">' + chipsLabs + '</div>' +
-          '<div class="pistAtalhos">' + atalhosLabs + '</div>' +
-        '</div>' +
-
-        '<!-- PASSO 3 -->' +
-        '<div class="pistPasso">' +
-          '<div class="pistCab"><span class="pistNum">3</span><h4>Detecção de Erro (Diagnóstico Crítico)</h4></div>' +
-          '<p class="note">Atue como investigador da própria execução: nomeie o desvio técnico/auditivo encontrado e a hipótese de correção.</p>' +
-          (ultErro ? '<p class="note">Último diagnóstico do laboratório Detector de Erros: <b>' + esc(ultErro.categoria) + '</b>. <button type="button" class="pistAtalho" id="pImportaErro">Importar diagnóstico</button></p>' : '') +
-          '<label class="pistCampo">Dimensão do desvio observado' +
-            '<select id="pErroCat">' +
-              CATEGORIAS_ERRO.map(function(c){
-                return '<option value="' + esc(c) + '"' + (rasc.erroCat === c ? ' selected' : '') + '>' + esc(c) + '</option>';
-              }).join('') +
-            '</select>' +
-          '</label>' +
-          '<label class="pistCampo">O que exatamente desviou na execução?' +
-            '<textarea id="pErroDesc" maxlength="400" placeholder="Ex.: Tendência a deixar o 3º dedo baixo na corda Ré ao retornar da mudança de posição.">' + esc(rasc.erroDesc) + '</textarea>' +
-          '</label>' +
-          '<label class="pistCampo">Experimento de correção aplicado' +
-            '<input type="text" id="pErroAjuste" maxlength="180" value="' + esc(rasc.erroAjuste) + '" placeholder="Ex.: Conferir a 8ª com a corda solta antes de articular a nota.">' +
-          '</label>' +
-        '</div>' +
-
-        '<!-- PASSO 4 -->' +
-        '<div class="pistPasso">' +
-          '<div class="pistCab"><span class="pistNum">4</span><h4>Autoavaliação e Continuidade</h4></div>' +
-          '<label class="pistCampo">Grau de autonomia e controle alcançado hoje (1 a 5)' +
-            '<select id="pAutoNota">' +
-              [1,2,3,4,5].map(function(n){
-                var desc = ['1 · Ainda instável','2 · Em descoberta','3 · Regular com atenção','4 · Consistente','5 · Domínio autônomo'][n-1];
-                return '<option value="' + n + '"' + (Number(rasc.autoNota) === n ? ' selected' : '') + '>' + desc + '</option>';
-              }).join('') +
-            '</select>' +
-          '</label>' +
-          '<label class="pistCampo">O que funcionou bem nesta sessão?' +
-            '<input type="text" id="pAutoFunc" maxlength="200" value="' + esc(rasc.autoFuncionou) + '" placeholder="Ex.: Estudar lentamente com metrônomo subdividido estabilizou a troca de corda.">' +
-          '</label>' +
-          '<label class="pistCampo">Foco prioritário para a próxima sessão' +
-            '<input type="text" id="pAutoAmanha" maxlength="200" value="' + esc(rasc.autoAmanha) + '" placeholder="Ex.: Encadear os compassos 1 a 16 sem parar no andamento de ensaio.">' +
-          '</label>' +
-          '<div class="barra" style="margin-top:12px">' +
-            '<button type="button" class="b" id="pSalvarSessao">Concluir e salvar sessão</button>' +
-            '<button type="button" class="b sec" id="pExportarMd">Exportar diário (.md)</button>' +
-            '<button type="button" class="b sec" id="pLimparTudo">Apagar dados locais</button>' +
-          '</div>' +
-        '</div>' +
-
-        '<h3>Histórico Local de Sessões (' + sessoes.length + ')</h3>' +
+        '<h3>Suas sessões (' + sessoes.length + ')</h3>' +
         histHtml +
       '</section>';
 
     function salvaRascunho(){
+      function val(id){ var e = document.getElementById(id); return e ? e.value : ''; }
       var atual = {
-        metaPeca: (document.getElementById('pMetaPeca')||{}).value || '',
-        metaTrecho: (document.getElementById('pMetaTrecho')||{}).value || '',
+        metaPeca: val('pMetaPeca'),
+        metaTrecho: val('pMetaTrecho'),
         labs: rasc.labs,
-        erroCat: (document.getElementById('pErroCat')||{}).value || CATEGORIAS_ERRO[0],
-        erroDesc: (document.getElementById('pErroDesc')||{}).value || '',
-        erroAjuste: (document.getElementById('pErroAjuste')||{}).value || '',
-        autoNota: parseInt((document.getElementById('pAutoNota')||{}).value || '4', 10),
-        autoFuncionou: (document.getElementById('pAutoFunc')||{}).value || '',
-        autoAmanha: (document.getElementById('pAutoAmanha')||{}).value || ''
+        erroCat: rasc.erroCat,
+        erroDesc: val('pErroDesc'),
+        erroAjuste: val('pErroAjuste'),
+        autoNota: rasc.autoNota,
+        minutos: rasc.minutos,
+        autoFuncionou: val('pAutoFunc'),
+        autoAmanha: val('pAutoAmanha')
       };
       lsSet(K_RASCUNHO, atual);
       return atual;
     }
 
-    ['pMetaPeca','pMetaTrecho','pErroCat','pErroDesc','pErroAjuste','pAutoNota','pAutoFunc','pAutoAmanha'].forEach(function(id){
+    ['pMetaPeca','pMetaTrecho','pErroDesc','pErroAjuste','pAutoFunc','pAutoAmanha'].forEach(function(id){
       var el = document.getElementById(id);
-      if(el) el.addEventListener('input', salvaRascunho);
-      if(el) el.addEventListener('change', salvaRascunho);
+      if(!el) return;
+      el.addEventListener('input', salvaRascunho);
+      el.addEventListener('change', salvaRascunho);
     });
 
-    Array.prototype.forEach.call(cont.querySelectorAll('[data-plab]'), function(b){
-      b.addEventListener('click', function(){
-        var id = b.getAttribute('data-plab');
-        var ix = rasc.labs.indexOf(id);
-        if(ix >= 0) rasc.labs.splice(ix, 1);
-        else rasc.labs.push(id);
-        salvaRascunho();
-        renderPlanejadorPistrak();
+    /* os botões de escolha mudam só a si mesmos: redesenhar a tela inteira
+       apagaria o texto em digitação e devolveria a página ao topo */
+    function ligaChips(caixaId, dado, aoEscolher){
+      var caixa = document.getElementById(caixaId);
+      if(!caixa) return;
+      Array.prototype.forEach.call(caixa.querySelectorAll('[data-' + dado + ']'), function(b){
+        b.addEventListener('click', function(){
+          var v = b.getAttribute('data-' + dado);
+          var multi = aoEscolher(v, b);
+          if(!multi) Array.prototype.forEach.call(caixa.children, function(o){ o.classList.remove('sel'); });
+          b.classList.toggle('sel', multi ? b.classList.contains('sel') : true);
+          salvaRascunho();
+        });
       });
+    }
+
+    ligaChips('pNotas', 'pnota', function(v){ rasc.autoNota = parseInt(v, 10); });
+    ligaChips('pMins', 'pmin', function(v){ rasc.minutos = parseInt(v, 10); });
+    ligaChips('pCats', 'pcat', function(v){ rasc.erroCat = v; });
+    ligaChips('pLabsBox', 'plab', function(v, b){
+      var ix = rasc.labs.indexOf(v);
+      if(ix >= 0) rasc.labs.splice(ix, 1); else rasc.labs.push(v);
+      b.classList.toggle('sel', ix < 0);
+      var at = document.getElementById('pAtalhos');
+      if(at){ at.innerHTML = atalhosHTML(); ligaAtalhos(); }
+      return true;
     });
 
-    Array.prototype.forEach.call(cont.querySelectorAll('[data-pgo]'), function(b){
-      b.addEventListener('click', function(){
-        salvaRascunho();
-        abreAba(b.getAttribute('data-pgo'));
+    function ligaAtalhos(){
+      Array.prototype.forEach.call(cont.querySelectorAll('[data-pgo]'), function(b){
+        b.addEventListener('click', function(){ salvaRascunho(); abreAba(b.getAttribute('data-pgo')); });
       });
-    });
-
-    var btnImp = document.getElementById('pImportaErro');
-    if(btnImp && ultErro) btnImp.addEventListener('click', function(){
-      document.getElementById('pErroCat').value = ultErro.categoria;
-      document.getElementById('pErroDesc').value = ultErro.descricao;
-      salvaRascunho();
-    });
+    }
+    ligaAtalhos();
 
     var btnSalva = document.getElementById('pSalvarSessao');
     if(btnSalva) btnSalva.addEventListener('click', function(){
       var r = salvaRascunho();
       if(!r.metaPeca.trim()){
-        alert('Informe a Meta Musical Real (Passo 1) antes de salvar a sessão.');
+        alert('Escreva primeiro o que você foi resolver hoje.');
         document.getElementById('pMetaPeca').focus();
         return;
       }
@@ -9598,31 +9595,35 @@ carregaAmostras();
         data: hojeISO(),
         instrumento: nomeInst,
         metaPeca: r.metaPeca.trim(),
-        metaTrecho: r.metaTrecho.trim(),
+        metaTrecho: (r.metaTrecho || '').trim(),
         labs: r.labs.slice(),
-        erroCat: r.erroCat,
-        erroDesc: r.erroDesc.trim(),
-        erroAjuste: r.erroAjuste.trim(),
-        autoNota: r.autoNota,
-        autoFuncionou: r.autoFuncionou.trim(),
-        autoAmanha: r.autoAmanha.trim()
+        erroCat: r.erroCat || '',
+        erroDesc: (r.erroDesc || '').trim(),
+        erroAjuste: (r.erroAjuste || '').trim(),
+        autoNota: r.autoNota || 0,
+        minutos: r.minutos || 0,
+        autoFuncionou: (r.autoFuncionou || '').trim(),
+        autoAmanha: (r.autoAmanha || '').trim()
       });
       lsSet(K_SESSOES, lista);
-      lsSet(K_RASCUNHO, { metaPeca:'', metaTrecho:'', labs:['tEsc','tArco'], erroCat:CATEGORIAS_ERRO[0], erroDesc:'', erroAjuste:'', autoNota:4, autoFuncionou:'', autoAmanha:'' });
+      lsSet(K_RASCUNHO, { metaPeca:'', metaTrecho:'', labs:r.labs.slice(), erroCat:'', erroDesc:'', erroAjuste:'', autoNota:0, minutos:0, autoFuncionou:'', autoAmanha:'' });
       renderPlanejadorPistrak();
     });
 
     var btnExp = document.getElementById('pExportarMd');
     if(btnExp) btnExp.addEventListener('click', function(){
       var lista = lsGet(K_SESSOES, []);
-      var linhas = ['# Diário de Estudo Autodirigido — Autônomos', ''];
+      if(!lista.length){ alert('Ainda não há sessões guardadas para exportar.'); return; }
+      var linhas = ['# Diário de estudo — Autônomos', ''];
       lista.forEach(function(s, i){
-        linhas.push('## Sessão ' + (i+1) + ' (' + s.data + ' · ' + s.instrumento + ')');
-        linhas.push('- **Meta Musical Real:** ' + s.metaPeca + (s.metaTrecho ? ' (' + s.metaTrecho + ')' : ''));
-        linhas.push('- **Detecção de Erro (' + s.erroCat + '):** ' + (s.erroDesc || '—'));
-        if(s.erroAjuste) linhas.push('- **Ajuste técnico:** ' + s.erroAjuste);
-        linhas.push('- **Autoavaliação:** ' + s.autoNota + '/5 — ' + (s.autoFuncionou || '—'));
-        if(s.autoAmanha) linhas.push('- **Próxima sessão:** ' + s.autoAmanha);
+        var nota = Number(s.autoNota), rotNota = (nota >= 1 && nota <= 5) ? NOTAS[nota-1] : '';
+        linhas.push('## ' + s.data + ' · ' + s.instrumento);
+        linhas.push('- **Resolver:** ' + s.metaPeca + (s.metaTrecho ? ' (' + s.metaTrecho + ')' : ''));
+        if(s.erroCat || s.erroDesc) linhas.push('- **Saiu torto:** ' + (s.erroCat || '—') + (s.erroDesc ? ' — ' + s.erroDesc : ''));
+        if(s.erroAjuste) linhas.push('- **Experimentou:** ' + s.erroAjuste);
+        if(rotNota || s.minutos) linhas.push('- **Como foi:** ' + (rotNota || '—') + (s.minutos ? ' · ' + s.minutos + ' min' : ''));
+        if(s.autoFuncionou) linhas.push('- **Funcionou:** ' + s.autoFuncionou);
+        if(s.autoAmanha) linhas.push('- **Amanhã:** ' + s.autoAmanha);
         linhas.push('');
       });
       entregaArquivo('diario-estudo-autonomos-' + hojeISO() + '.md', linhas.join('\n'), 'text/markdown;charset=utf-8');
@@ -9630,12 +9631,13 @@ carregaAmostras();
 
     var btnLimp = document.getElementById('pLimparTudo');
     if(btnLimp) btnLimp.addEventListener('click', function(){
-      if(!confirm('Deseja apagar todas as sessões e rascunhos salvos localmente neste navegador?')) return;
+      if(!confirm('Apagar todas as sessões guardadas neste navegador?')) return;
       try {
         localStorage.removeItem(K_SESSOES);
         localStorage.removeItem(K_RASCUNHO);
         localStorage.removeItem(K_ULT_ERRO);
       } catch(e){}
+      rasc = { labs: ['tEsc','tArco'], autoNota: 0, minutos: 0, erroCat: '' };
       renderPlanejadorPistrak();
     });
 
