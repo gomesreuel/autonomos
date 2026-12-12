@@ -8844,6 +8844,882 @@ carregaAmostras();
   if(sI){sI.addEventListener('change',inst);setTimeout(inst,3000);}
 })();
 </script>
+<!-- =====================================================================
+     MÓDULO PEDAGÓGICO AUTÔNOMOS (PISTRAK · MOREIRA ASC · RECONCILIAÇÃO)
+     100% local (localStorage + WebAudio API) · Zero tráfego externo (LGPD)
+     ===================================================================== -->
+<style>
+  /* Cartões de Reconciliação e Desaprendizagem */
+  .recCard{background:#FFFDF8;border:1.5px solid #0F5E63;border-left:6px solid #A9480F;border-radius:13px;padding:14px 16px;margin:12px 0 16px;box-shadow:0 4px 14px rgba(23,48,47,.07)}
+  .recTopo{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+  .recBadge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#A9480F;background:#FBEADB;padding:3px 9px;border-radius:999px}
+  .recTit{margin:4px 0 0;font-family:Georgia,"Times New Roman",serif;font-size:18px;color:#17302F}
+  .recGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:10px 0}
+  .recItem{background:#F7F5EF;border:1px solid #DED8CA;border-radius:10px;padding:10px 12px;font-size:13.8px;line-height:1.45}
+  .recItem b{display:block;color:#0F5E63;font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+  .recBtnReabrir{font:inherit;font-size:12.5px;font-weight:700;color:#0F5E63;background:#E3EFEE;border:1px solid #0F5E63;border-radius:999px;padding:4px 11px;cursor:pointer;margin-left:8px}
+
+  /* Planejador de Sessão Autodirigida (Pistrak) */
+  .pistPasso{background:#FFFDF8;border:1.5px solid #DED8CA;border-radius:13px;padding:15px 16px;margin-bottom:14px}
+  .pistPasso.ativo{border-color:#0F5E63}
+  .pistCab{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .pistNum{width:28px;height:28px;border-radius:50%;background:#0F5E63;color:#fff;font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .pistCab h4{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:18px;color:#17302F}
+  .pistCampo{display:flex;flex-direction:column;gap:5px;margin:9px 0;font-size:14px;font-weight:600;color:#17302F}
+  .pistCampo input,.pistCampo select,.pistCampo textarea{font:inherit;font-size:14.5px;padding:9px 11px;border:1.5px solid #DED8CA;border-radius:9px;background:#fff;color:#17302F}
+  .pistCampo textarea{min-height:68px;resize:vertical}
+  .pistChips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .pistChip{font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;border:1.5px solid #DED8CA;background:#F7F5EF;color:#17302F;cursor:pointer}
+  .pistChip.sel{background:#0F5E63;color:#fff;border-color:#0F5E63}
+  .pistAtalhos{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+  .pistAtalho{font:inherit;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:8px;border:1px solid #0F5E63;background:#E3EFEE;color:#0F5E63;cursor:pointer}
+  .pistHistItem{background:#FFFDF8;border:1px solid #DED8CA;border-radius:11px;padding:12px 14px;margin-bottom:9px;font-size:14px}
+  .pistLgpd{font-size:12.5px;color:#4A5560;background:#E3EFEE;border-radius:9px;padding:9px 12px;margin:10px 0}
+
+  /* Modo Detector de Erros (Moreira ASC) nos Experimentos */
+  .detBox{background:#FFFDF8;border:1.5px solid #5B3FA6;border-radius:13px;padding:15px 16px;margin-top:16px}
+  .detTopo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+  .detTag{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#5B3FA6;background:#ECE6FA;padding:3px 9px;border-radius:999px}
+  .detOps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:12px 0}
+  .detOp{font:inherit;font-size:14px;font-weight:700;padding:10px 12px;border-radius:10px;border:1.5px solid #DED8CA;background:#F7F5EF;color:#17302F;cursor:pointer;text-align:left}
+  .detOp:hover:not(:disabled){border-color:#5B3FA6}
+  .detOp.certa{background:#DFF3E4;border-color:#1E7E34;color:#145222}
+  .detOp.errada{background:#FCE4E4;border-color:#B32424;color:#7A1616}
+</style>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =========================================================================
+     0. UTILITÁRIOS LOCAIS (100% OFFLINE · LGPD)
+     ========================================================================= */
+  var K_SESSOES  = 'autonomos-pistrak-sessoes-v1';
+  var K_RASCUNHO = 'autonomos-pistrak-rascunho-v1';
+  var K_ULT_ERRO = 'autonomos-moreira-ultimo-erro-v1';
+
+  function lsGet(k, def){
+    try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }
+    catch(e){ return def; }
+  }
+  function lsSet(k, val){
+    try { localStorage.setItem(k, JSON.stringify(val)); } catch(e){}
+  }
+  function esc(s){
+    return String(s || '').replace(/[&<>"]/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+    });
+  }
+  function hojeISO(){
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2);
+  }
+
+  /* =========================================================================
+     1. CARTÕES DE RECONCILIAÇÃO E DESAPRENDIZAGEM POR INSTRUMENTO
+     ========================================================================= */
+  var NOMES_INST = {
+    violino: 'Violino',
+    viola: 'Viola de arco',
+    violoncelo: 'Violoncelo',
+    contrabaixo: 'Contrabaixo acústico'
+  };
+
+  var PERFIL_INST = {
+    violino: {
+      clave: 'Clave de Sol (leitura direta na altura real).',
+      afinacao: '5ªs justas: Sol2 – Ré3 – Lá3 – Mi4 (uma 5ª acima da viola).',
+      forma: 'Fôrma compacta na 1ª posição (1 dedo por nota diatônica; 4º dedo cobre a 5ª justa).',
+      arco: 'Menor massa de corda; resposta rápida com menor peso de braço e ponto de contato ligeiramente mais próximo ao cavalete.'
+    },
+    viola: {
+      clave: 'Clave de Dó na 3ª linha (Dó central na linha média do pentagrama; agudos eventuais em Clave de Sol).',
+      afinacao: '5ªs justas: Dó2 – Sol2 – Ré3 – Lá3 (uma 5ª justa abaixo do violino e uma 8ª acima do violoncelo).',
+      forma: 'Espaçamento de fôrma mais largo que o violino devido ao maior comprimento vibrante; exige abertura consciente entre 2º–3º e 3º–4º dedos.',
+      arco: 'Cordas mais espessas (sobretudo a corda Dó); requer maior peso natural do braço direito e pronação para iniciar a vibração sem arranhar.'
+    },
+    violoncelo: {
+      clave: 'Clave de Fá na 4ª linha (com Clave de Dó na 4ª linha e Sol nas regiões agudas).',
+      afinacao: '5ªs justas: Dó1 – Sol1 – Ré2 – Lá2 (exatamente uma 8ª abaixo da viola).',
+      forma: 'Sistema fechado de Kummer: cada dedo cobre 1 semitom (dedilhado diatônico 1-2-4 ou 1-3-4 nas 1ª–4ª posições; o 3º dedo substitui o 4º a partir da 6ª posição). Orientação espacial invertida: notas agudas descem em direção ao cavalete.',
+      arco: 'Pegada horizontal com polegar curvo no talão e transferência gravitacional do ombro/braço.'
+    },
+    contrabaixo: {
+      clave: 'Clave de Fá oitavada (8vb): a nota escrita soa uma oitava abaixo do pentagrama.',
+      afinacao: '4ªs justas: Mi1 – Lá1 – Ré2 – Sol2 (inversão de intervalo entre cordas em relação às 5ªs da família do violino).',
+      forma: 'Sistema de Simandl: 1 tom inteiro dividido entre os dedos 1 – 2 – 4 (com o 3º dedo apenas apoiando o 4º) até a V posição. A partir da VI posição (Simandl), ocorre a transição obrigatória de dedilhado de 1–2–4 para 1–2–3.',
+      arco: 'Tração lenta e profunda (arco francês ou alemão) para vencer a alta inércia das cordas graves.'
+    }
+  };
+
+  function chavePar(de, para){
+    if(!de || de === para) return para;
+    return de + '->' + para;
+  }
+
+  var ALERTAS_TRANSICAO = {
+    'violino->viola': {
+      titulo: 'Desaprendizagem Motora e Leitura: Violino → Viola de Arco',
+      foco: 'Desautomatize a leitura em Clave de Sol e amplie a fôrma da mão esquerda: a mesma digitação escrita soa uma 5ª justa abaixo e exige maior abertura entre os dedos e maior peso de arco na corda Dó.'
+    },
+    'viola->violino': {
+      titulo: 'Reconciliação Motora e Leitura: Viola de Arco → Violino',
+      foco: 'Reduza a abertura da fôrma da mão esquerda para evitar afinação alta (crescente) e alivie a pressão inicial do arco, adaptando a leitura da Clave de Dó (3ª linha) para a Clave de Sol.'
+    },
+    'violino->violoncelo': {
+      titulo: 'Reconciliação Espacial e de Dedilhado: Violino → Violoncelo',
+      foco: 'Inverta o eixo vertical (o agudo desce para o cavalete) e substitua a fôrma diatônica pela fôrma cromática de Kummer (1 semitom por dedo: 1-2-4 / 1-3-4; troca para 1-2-3 na 6ª posição).'
+    },
+    'viola->violoncelo': {
+      titulo: 'Reconciliação de Oitava e Dedilhado: Viola → Violoncelo',
+      foco: 'Mesmas cordas soltas (Dó-Sol-Ré-Lá) uma oitava abaixo, porém com mudança radical de digitação: abandone o 3º dedo diatônico da viola e adote o bloqueio 1-2-4 / 1-3-4 de Kummer na Clave de Fá.'
+    },
+    'violoncelo->contrabaixo': {
+      titulo: 'Reconciliação de Afinação (5ªs → 4ªs) e Simandl: Violoncelo → Contrabaixo',
+      foco: 'Desautomatize o salto de 5ª justa entre cordas: o contrabaixo afina em 4ªs justas (Mi-Lá-Ré-Sol), lê uma oitava acima do som real e usa 1-2-4 (3º apoiando o 4º) até a V posição, migrando para 1-2-3 na VI posição.'
+    },
+    'contrabaixo->violoncelo': {
+      titulo: 'Reconciliação de Afinação (4ªs → 5ªs): Contrabaixo → Violoncelo',
+      foco: 'Recupere o 3º dedo como dedo independente na fôrma fechada de Kummer e recalibre os saltos entre cordas vizinhas de 4ª justa para 5ª justa.'
+    }
+  };
+
+  var instAnterior = null;
+  var ultimoAlertaVisivel = null;
+
+  function renderCartaoReconciliacao(de, para, forcar){
+    var host = document.getElementById('recHost');
+    if(!host){
+      var tit = document.getElementById('titulo');
+      if(!tit || !tit.parentNode) return;
+      host = document.createElement('div');
+      host.id = 'recHost';
+      tit.parentNode.insertBefore(host, tit.nextSibling);
+    }
+    var pNovo = PERFIL_INST[para];
+    if(!pNovo) return;
+
+    if(!forcar && (!de || de === para)){
+      host.innerHTML = '';
+      return;
+    }
+
+    var par = chavePar(de, para);
+    var esp = ALERTAS_TRANSICAO[par];
+    var tituloCard = esp
+      ? esp.titulo
+      : 'Guia de Reconciliação Técnica · ' + NOMES_INST[para];
+    var sintese = esp
+      ? esp.foco
+      : 'Parâmetros motores, de leitura e de fôrma específicos para o estudo consciente no ' + NOMES_INST[para] + '.';
+
+    ultimoAlertaVisivel = { de: de, para: para };
+
+    host.innerHTML =
+      '<aside class="recCard" role="region" aria-label="Cartão de Reconciliação Instrumental">' +
+        '<div class="recTopo">' +
+          '<div>' +
+            '<span class="recBadge">Reconciliação e Desaprendizagem · ' + (de && de !== para ? esc(NOMES_INST[de]) + ' → ' + esc(NOMES_INST[para]) : esc(NOMES_INST[para])) + '</span>' +
+            '<h3 class="recTit">' + esc(tituloCard) + '</h3>' +
+          '</div>' +
+          '<button type="button" class="gX" id="recFechar" aria-label="Fechar cartão de reconciliação">×</button>' +
+        '</div>' +
+        '<p class="note" style="margin-bottom:8px"><b>Foco de atenção crítica:</b> ' + esc(sintese) + '</p>' +
+        '<div class="recGrid">' +
+          '<div class="recItem"><b>1. Leitura e Clave</b>' + esc(pNovo.clave) + '</div>' +
+          '<div class="recItem"><b>2. Afinação e Altura</b>' + esc(pNovo.afinacao) + '</div>' +
+          '<div class="recItem"><b>3. Fôrma e Dedilhado</b>' + esc(pNovo.forma) + '</div>' +
+          '<div class="recItem"><b>4. Arco e Resposta</b>' + esc(pNovo.arco) + '</div>' +
+        '</div>' +
+      '</aside>';
+
+    var btnF = document.getElementById('recFechar');
+    if(btnF) btnF.addEventListener('click', function(){ host.innerHTML = ''; });
+  }
+
+  /* =========================================================================
+     2. MODO "DETECTOR DE ERROS" NOS LABORATÓRIOS (ASC DE MOREIRA)
+     ========================================================================= */
+  var detAudioCtx = null;
+  function getDetCtx(){
+    if(!detAudioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(AC) detAudioCtx = new AC();
+    }
+    if(detAudioCtx && detAudioCtx.state === 'suspended') detAudioCtx.resume();
+    return detAudioCtx;
+  }
+
+  function tocaFreq(freq, inicio, dur, ganho){
+    var c = getDetCtx(); if(!c) return;
+    var osc = c.createOscillator();
+    var sub = c.createOscillator();
+    var g   = c.createGain();
+    osc.type = 'sawtooth';
+    sub.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, inicio);
+    sub.frequency.setValueAtTime(freq, inicio);
+
+    var flt = c.createBiquadFilter();
+    flt.type = 'lowpass';
+    flt.frequency.setValueAtTime(Math.min(3200, freq * 4.5), inicio);
+
+    var vol = ganho || 0.14;
+    g.gain.setValueAtTime(0.0001, inicio);
+    g.gain.exponentialRampToValueAtTime(vol, inicio + 0.03);
+    g.gain.setValueAtTime(vol * 0.85, inicio + Math.max(0.04, dur - 0.05));
+    g.gain.exponentialRampToValueAtTime(0.0001, inicio + dur);
+
+    osc.connect(flt); sub.connect(flt); flt.connect(g); g.connect(c.destination);
+    osc.start(inicio); sub.start(inicio);
+    osc.stop(inicio + dur + 0.02); sub.stop(inicio + dur + 0.02);
+  }
+
+  function tocaPulsoDet(inicio, forte){
+    var c = getDetCtx(); if(!c) return;
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = 'square';
+    o.frequency.setValueAtTime(forte ? 1560 : 1040, inicio);
+    g.gain.setValueAtTime(0.0001, inicio);
+    g.gain.exponentialRampToValueAtTime(forte ? 0.11 : 0.06, inicio + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.045);
+    o.connect(g); g.connect(c.destination);
+    o.start(inicio); o.stop(inicio + 0.06);
+  }
+
+  function midiToFreq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+
+  var detState = {
+    dom: 'ouvido', // 'ouvido' | 'ritmo' | 'harmonia'
+    desafio: null,
+    resposta: null,
+    acertos: 0,
+    total: 0
+  };
+
+  function baseMidiInstrumento(){
+    var sel = document.getElementById('selInst');
+    var v = sel ? sel.value : 'viola';
+    if(v === 'violino') return 62;      // Ré3
+    if(v === 'violoncelo') return 43;   // Sol1
+    if(v === 'contrabaixo') return 33;  // Lá1
+    return 55;                          // Sol2 (Viola)
+  }
+
+  function geraDesafioDetector(dom){
+    var base = baseMidiInstrumento();
+    if(dom === 'ouvido'){
+      var intervalos = [
+        { nome: 'Terça maior (4 semitons)', st: 4 },
+        { nome: 'Quarta justa (5 semitons)', st: 5 },
+        { nome: 'Quinta justa (7 semitons)', st: 7 }
+      ];
+      var iv = intervalos[Math.floor(Math.random() * intervalos.length)];
+      var cenarios = [
+        { cents: -36, certa: 0, rot: 'Afinação baixa (fôrma estreita / dedo recuado em −36 cents)' },
+        { cents: 0,   certa: 1, rot: 'Afinação justa / centrada (0 cents de desvio)' },
+        { cents: 38,  certa: 2, rot: 'Afinação alta (dedo avançado em +38 cents)' }
+      ];
+      var cen = cenarios[Math.floor(Math.random() * cenarios.length)];
+      return {
+        dom: 'ouvido',
+        titulo: 'Diagnóstico de Afinação de Intervalo · ' + iv.nome,
+        enunciado: 'Ouça a nota fundamental seguida do intervalo de ' + iv.nome.toLowerCase() + ' e diagnostique o estado da afinação:',
+        opcoes: cenarios.map(function(x){ return x.rot; }),
+        certa: cen.certa,
+        explicacao: 'O intervalo apresentado teve desvio de ' + (cen.cents > 0 ? '+' : '') + cen.cents + ' cents (' + cen.rot + ').',
+        categoriaErro: 'Afinação / Fôrma de mão',
+        tocar: function(){
+          var c = getDetCtx(); if(!c) return;
+          var t = c.currentTime + 0.06;
+          var f1 = midiToFreq(base);
+          var f2 = midiToFreq(base + iv.st + (cen.cents / 100));
+          tocaFreq(f1, t, 0.65, 0.14);
+          tocaFreq(f2, t + 0.72, 0.85, 0.14);
+          // Toca os dois juntos ao final para evidenciar batimento
+          tocaFreq(f1, t + 1.68, 0.95, 0.10);
+          tocaFreq(f2, t + 1.68, 0.95, 0.10);
+        }
+      };
+    }
+
+    if(dom === 'ritmo'){
+      var casosR = [
+        {
+          certa: 0,
+          rot: 'Precipitação no 3º tempo (apressou a entrada antes do pulso)',
+          offsets: [0, 0.55, 0.94, 1.65],
+          exp: 'No 3º tempo, a nota entrou 0,16 s adiantada em relação à marcação regular do metrônomo.'
+        },
+        {
+          certa: 1,
+          rot: 'Retenção no 3º tempo (atrasou a entrada após o pulso)',
+          offsets: [0, 0.55, 1.28, 1.65],
+          exp: 'No 3º tempo, houve atraso (retenção) de 0,18 s na articulação da nota.'
+        },
+        {
+          certa: 2,
+          rot: 'Pulso estável e regular nos 4 tempos (sem irregularidade)',
+          offsets: [0, 0.55, 1.10, 1.65],
+          exp: 'Todas as quatro articulações coincidiram regularmente com a pulsação de 0,55 s.'
+        }
+      ];
+      var cr = casosR[Math.floor(Math.random() * casosR.length)];
+      return {
+        dom: 'ritmo',
+        titulo: 'Diagnóstico de Estabilidade de Pulso (Gramani)',
+        enunciado: 'Ouça 4 tempos marcados pelo metrônomo junto com a frase na corda solta e identifique o comportamento rítmico:',
+        opcoes: casosR.map(function(x){ return x.rot; }),
+        certa: cr.certa,
+        explicacao: cr.exp,
+        categoriaErro: 'Pulso / Irregularidade rítmica',
+        tocar: function(){
+          var c = getDetCtx(); if(!c) return;
+          var t = c.currentTime + 0.06;
+          for(var i = 0; i < 4; i++){
+            tocaPulsoDet(t + i * 0.55, i === 0);
+            tocaFreq(midiToFreq(base + (i === 3 ? 7 : 0)), t + cr.offsets[i], 0.34, 0.13);
+          }
+        }
+      };
+    }
+
+    // dom === 'harmonia'
+    var casosH = [
+      {
+        certa: 0,
+        rot: 'Inconsistência no 4º compasso: sensível da dominante não resolve na tônica (desvio para 7ª maior suspensa)',
+        acordes: [
+          [base, base+4, base+7],       // T
+          [base+5, base+9, base+12],    // S
+          [base+7, base+11, base+14, base+17], // D7
+          [base, base+4, base+11]       // Resolução frustrada/inconsistente
+        ],
+        exp: 'Após a dominante com sétima (D7 no 3º tempo), a voz aguda não resolveu na tônica/terça esperadas, mantendo tensão suspensa.'
+      },
+      {
+        certa: 1,
+        rot: 'Inconsistência no 3º compasso: dominante substituída por acorde diminuto/trítono sem função cadencial',
+        acordes: [
+          [base, base+4, base+7],
+          [base+5, base+9, base+12],
+          [base+6, base+9, base+12],
+          [base, base+4, base+7]
+        ],
+        exp: 'No 3º compasso, o baixo elevou-se para o #IV grau diminuto em vez de firmar o V grau dominante.'
+      },
+      {
+        certa: 2,
+        rot: 'Condução harmônica consistente (cadência autêntica T – S – D7 – T resolvida)',
+        acordes: [
+          [base, base+4, base+7],
+          [base+5, base+9, base+12],
+          [base+7, base+11, base+14, base+17],
+          [base, base+4, base+7, base+12]
+        ],
+        exp: 'A cadência T – S – D7 – T cumpriu a polarização tônica e a resolução do trítono sem desvios.'
+      }
+    ];
+    var ch = casosH[Math.floor(Math.random() * casosH.length)];
+    return {
+      dom: 'harmonia',
+      titulo: 'Diagnóstico de Condução Harmônica (Koellreutter)',
+      enunciado: 'Ouça a progressão de 4 compassos (T – S – D – T) e avalie a coerência funcional da condução:',
+      opcoes: casosH.map(function(x){ return x.rot; }),
+      certa: ch.certa,
+      explicacao: ch.exp,
+      categoriaErro: 'Condução harmônica',
+      tocar: function(){
+        var c = getDetCtx(); if(!c) return;
+        var t = c.currentTime + 0.06;
+        ch.acordes.forEach(function(ac, idx){
+          ac.forEach(function(m){ tocaFreq(midiToFreq(m), t + idx * 0.78, 0.68, 0.07); });
+        });
+      }
+    };
+  }
+
+  function injetaDetectorNosExperimentos(){
+    var abaExp = document.getElementById('tExp');
+    if(!abaExp || abaExp.getAttribute('aria-pressed') !== 'true') return;
+    var cont = document.getElementById('conteudo');
+    if(!cont || document.getElementById('detBoxMoreira')) return;
+
+    if(!detState.desafio || detState.desafio.dom !== detState.dom){
+      detState.desafio = geraDesafioDetector(detState.dom);
+      detState.resposta = null;
+    }
+
+    var d = detState.desafio;
+    var box = document.createElement('section');
+    box.id = 'detBoxMoreira';
+    box.className = 'detBox';
+    box.setAttribute('aria-label', 'Modo Detector de Erros');
+
+    var opsHtml = d.opcoes.map(function(txt, i){
+      var cls = 'detOp';
+      if(detState.resposta !== null){
+        if(i === d.certa) cls += ' certa';
+        else if(i === detState.resposta) cls += ' errada';
+      }
+      return '<button type="button" class="' + cls + '" data-detop="' + i + '"' + (detState.resposta !== null ? ' disabled' : '') + '>' + esc(txt) + '</button>';
+    }).join('');
+
+    var feedHtml = '';
+    if(detState.resposta !== null){
+      var ok = detState.resposta === d.certa;
+      feedHtml =
+        '<p class="' + (ok ? 'note' : 'aviso') + '" style="margin-top:8px">' +
+          '<b>' + (ok ? 'Diagnóstico preciso!' : 'Revise o diagnóstico:') + '</b> ' + esc(d.explicacao) +
+          ' <button type="button" class="b" id="detNovo" style="margin-left:8px">Novo desafio</button>' +
+          ' <button type="button" class="b sec" id="detEnviarPlan" style="margin-left:6px">Registrar no Planejador →</button>' +
+        '</p>';
+    }
+
+    box.innerHTML =
+      '<div class="detTopo">' +
+        '<span class="detTag">Aprendizagem Significativa Crítica (Moreira) · Detector de Erros</span>' +
+        '<span class="cont">Diagnósticos corretos: <b>' + detState.acertos + '</b> / ' + detState.total + '</span>' +
+      '</div>' +
+      '<h3 style="margin:4px 0 6px;font-family:Georgia,serif;color:#17302F">' + esc(d.titulo) + '</h3>' +
+      '<p class="note">Em vez de apenas repetir modelos prontos, ouça criticamente e identifique desvios intencionais de afinação, pulso ou condução harmônica.</p>' +
+      '<div class="pads" style="margin-bottom:10px">' +
+        '<button type="button" class="cel' + (detState.dom==='ouvido'?' sel':'') + '" data-detdom="ouvido">Ouvido (Willems)</button>' +
+        '<button type="button" class="cel' + (detState.dom==='ritmo'?' sel':'') + '" data-detdom="ritmo">Ritmo (Gramani)</button>' +
+        '<button type="button" class="cel' + (detState.dom==='harmonia'?' sel':'') + '" data-detdom="harmonia">Harmonia (Koellreutter)</button>' +
+      '</div>' +
+      '<div class="painel" style="text-align:center;padding:14px">' +
+        '<p style="margin:0 0 10px;color:#17302F">' + esc(d.enunciado) + '</p>' +
+        '<button type="button" class="b" id="detOuvir">Ouvir exemplo diagnóstico</button>' +
+      '</div>' +
+      '<div class="detOps">' + opsHtml + '</div>' +
+      feedHtml;
+
+    cont.appendChild(box);
+
+    Array.prototype.forEach.call(box.querySelectorAll('[data-detdom]'), function(b){
+      b.addEventListener('click', function(){
+        detState.dom = b.getAttribute('data-detdom');
+        detState.desafio = null;
+        detState.resposta = null;
+        box.remove();
+        injetaDetectorNosExperimentos();
+      });
+    });
+
+    var btnOuvir = document.getElementById('detOuvir');
+    if(btnOuvir) btnOuvir.addEventListener('click', function(){ d.tocar(); });
+
+    Array.prototype.forEach.call(box.querySelectorAll('[data-detop]'), function(b){
+      b.addEventListener('click', function(){
+        if(detState.resposta !== null) return;
+        detState.resposta = parseInt(b.getAttribute('data-detop'), 10);
+        detState.total++;
+        if(detState.resposta === d.certa) detState.acertos++;
+        lsSet(K_ULT_ERRO, {
+          categoria: d.categoriaErro,
+          descricao: d.titulo + ' — ' + d.explicacao,
+          data: hojeISO()
+        });
+        box.remove();
+        injetaDetectorNosExperimentos();
+      });
+    });
+
+    var btnNovo = document.getElementById('detNovo');
+    if(btnNovo) btnNovo.addEventListener('click', function(){
+      detState.desafio = null;
+      detState.resposta = null;
+      box.remove();
+      injetaDetectorNosExperimentos();
+    });
+
+    var btnPlan = document.getElementById('detEnviarPlan');
+    if(btnPlan) btnPlan.addEventListener('click', function(){
+      var ult = lsGet(K_ULT_ERRO, null);
+      if(ult){
+        var rasc = lsGet(K_RASCUNHO, {});
+        rasc.erroCat = ult.categoria;
+        rasc.erroDesc = ult.descricao;
+        lsSet(K_RASCUNHO, rasc);
+      }
+      var abPlan = document.getElementById('tPlan');
+      if(abPlan) abPlan.click();
+    });
+  }
+
+  /* =========================================================================
+     3. PLANEJADOR DE SESSÃO AUTODIRIGIDA (AUTO-ORGANIZAÇÃO DE PISTRAK)
+     ========================================================================= */
+  var LABS_DISPONIVEIS = [
+    { id: 'tArco', label: 'Arco (golpes e cordas soltas)' },
+    { id: 'tDed',  label: 'Dedos (padrões de fôrma)' },
+    { id: 'tMud',  label: 'Mudança de posição' },
+    { id: 'tEsc',  label: 'Escalas' },
+    { id: 'tArp',  label: 'Arpejos' },
+    { id: 'tOit',  label: 'Oitavas' },
+    { id: 'tExp',  label: 'Experimentos / Detector de Erros' },
+    { id: 'tCmp',  label: 'Compassos (leitura rítmica)' },
+    { id: 'tRep',  label: 'Repertório brasileiro' }
+  ];
+
+  var CATEGORIAS_ERRO = [
+    'Afinação / Fôrma de mão',
+    'Pulso / Irregularidade rítmica',
+    'Sonoridade / Condução do arco',
+    'Leitura / Clave e altura',
+    'Condução harmônica'
+  ];
+
+  function abreAba(id){
+    var b = document.getElementById(id);
+    if(b) b.click();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){ window.scrollTo(0, 0); }
+  }
+
+  function renderPlanejadorPistrak(){
+    var cont = document.getElementById('conteudo');
+    var tit  = document.getElementById('titulo');
+    var leg  = document.getElementById('leg');
+    var h1   = document.getElementById('h1');
+    if(!cont) return;
+
+    var selI = document.getElementById('selInst');
+    var instAtual = selI ? selI.value : 'viola';
+    var nomeInst = NOMES_INST[instAtual] || 'Viola de arco';
+
+    if(tit) tit.textContent = 'Planejador de Sessão Autodirigida · ' + nomeInst;
+    if(leg) leg.innerHTML = '';
+    if(h1)  h1.textContent = 'Auto-organização do estudo em 4 passos (Pistrak): da meta musical real ao experimento técnico, detecção de erro e autoavaliação.';
+
+    var rasc = lsGet(K_RASCUNHO, {
+      metaPeca: '',
+      metaTrecho: '',
+      labs: ['tEsc', 'tArco'],
+      erroCat: CATEGORIAS_ERRO[0],
+      erroDesc: '',
+      erroAjuste: '',
+      autoNota: 4,
+      autoFuncionou: '',
+      autoAmanha: ''
+    });
+    if(!Array.isArray(rasc.labs)) rasc.labs = ['tEsc'];
+
+    var sessoes = lsGet(K_SESSOES, []);
+    var ultErro = lsGet(K_ULT_ERRO, null);
+
+    var chipsLabs = LABS_DISPONIVEIS.map(function(l){
+      var ativo = rasc.labs.indexOf(l.id) >= 0;
+      return '<button type="button" class="pistChip' + (ativo ? ' sel' : '') + '" data-plab="' + l.id + '">' + esc(l.label) + '</button>';
+    }).join('');
+
+    var atalhosLabs = rasc.labs.map(function(id){
+      var item = LABS_DISPONIVEIS.filter(function(x){ return x.id === id; })[0];
+      if(!item) return '';
+      return '<button type="button" class="pistAtalho" data-pgo="' + id + '">Abrir ' + esc(item.label.split(' (')[0]) + ' →</button>';
+    }).join('');
+
+    var histHtml = sessoes.length
+      ? sessoes.slice().reverse().map(function(s, idxRev){
+          var realIdx = sessoes.length - 1 - idxRev;
+          return '<div class="pistHistItem">' +
+            '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+              '<b>' + esc(s.data) + ' · ' + esc(s.instrumento) + ' · ' + esc(s.metaPeca) + '</b>' +
+              '<span>Autonomia: <b>' + esc(s.autoNota) + '/5</b> ' +
+              '<button type="button" class="rEdX" data-pdel="' + realIdx + '" aria-label="Excluir registro">×</button></span>' +
+            '</div>' +
+            (s.metaTrecho ? '<p style="margin:4px 0"><b>Recorte:</b> ' + esc(s.metaTrecho) + '</p>' : '') +
+            '<p style="margin:4px 0"><b>Diagnóstico (' + esc(s.erroCat) + '):</b> ' + esc(s.erroDesc || 'Sem desvio anotado') + (s.erroAjuste ? ' → <i>Ajuste: ' + esc(s.erroAjuste) + '</i>' : '') + '</p>' +
+            '<p style="margin:4px 0;color:#0F5E63"><b>Próximo passo:</b> ' + esc(s.autoAmanha || 'Consolidar andamento e sonoridade.') + '</p>' +
+          '</div>';
+        }).join('')
+      : '<p class="note">Nenhuma sessão concluída salva ainda neste aparelho. Preencha os 4 passos acima e clique em <b>Concluir e salvar sessão</b>.</p>';
+
+    cont.innerHTML =
+      '<section class="q">' +
+        '<h3>Roteiro de Auto-organização do Estudo (Pistrak)</h3>' +
+        '<p class="pistLgpd"><b>Privacidade e LGPD:</b> Este planejador opera 100% localmente no navegador (<code>localStorage</code>). Nenhum dado pessoal ou registro de estudo é transmitido a servidores externos.</p>' +
+
+        '<!-- PASSO 1 -->' +
+        '<div class="pistPasso ativo">' +
+          '<div class="pistCab"><span class="pistNum">1</span><h4>Meta Musical Real</h4></div>' +
+          '<p class="note">Parta de uma obra, canção do repertório ou desafio concreto de conjunto — nunca de um exercício mecânico isolado.</p>' +
+          '<label class="pistCampo">Obra ou canção de referência' +
+            '<input type="text" id="pMetaPeca" maxlength="100" value="' + esc(rasc.metaPeca) + '" placeholder="Ex.: Asa Branca (Repertório) ou Minueto em Sol maior">' +
+          '</label>' +
+          '<label class="pistCampo">Trecho específico, tonalidade e andamento-alvo' +
+            '<input type="text" id="pMetaTrecho" maxlength="140" value="' + esc(rasc.metaTrecho) + '" placeholder="Ex.: Compassos 9 a 16, mudança da 1ª para a 3ª posição em 88 bpm">' +
+          '</label>' +
+        '</div>' +
+
+        '<!-- PASSO 2 -->' +
+        '<div class="pistPasso">' +
+          '<div class="pistCab"><span class="pistNum">2</span><h4>Experimento Técnico / Laboratório</h4></div>' +
+          '<p class="note">Selecione os laboratórios do Autônomos que isolam o problema técnico da meta musical e acesse-os diretamente:</p>' +
+          '<div class="pistChips" id="pLabsBox">' + chipsLabs + '</div>' +
+          '<div class="pistAtalhos">' + atalhosLabs + '</div>' +
+        '</div>' +
+
+        '<!-- PASSO 3 -->' +
+        '<div class="pistPasso">' +
+          '<div class="pistCab"><span class="pistNum">3</span><h4>Detecção de Erro (Diagnóstico Crítico)</h4></div>' +
+          '<p class="note">Atue como investigador da própria execução: nomeie o desvio técnico/auditivo encontrado e a hipótese de correção.</p>' +
+          (ultErro ? '<p class="note">Último diagnóstico do laboratório Detector de Erros: <b>' + esc(ultErro.categoria) + '</b>. <button type="button" class="pistAtalho" id="pImportaErro">Importar diagnóstico</button></p>' : '') +
+          '<label class="pistCampo">Dimensão do desvio observado' +
+            '<select id="pErroCat">' +
+              CATEGORIAS_ERRO.map(function(c){
+                return '<option value="' + esc(c) + '"' + (rasc.erroCat === c ? ' selected' : '') + '>' + esc(c) + '</option>';
+              }).join('') +
+            '</select>' +
+          '</label>' +
+          '<label class="pistCampo">O que exatamente desviou na execução?' +
+            '<textarea id="pErroDesc" maxlength="400" placeholder="Ex.: Tendência a deixar o 3º dedo baixo na corda Ré ao retornar da mudança de posição.">' + esc(rasc.erroDesc) + '</textarea>' +
+          '</label>' +
+          '<label class="pistCampo">Experimento de correção aplicado' +
+            '<input type="text" id="pErroAjuste" maxlength="180" value="' + esc(rasc.erroAjuste) + '" placeholder="Ex.: Conferir a 8ª com a corda solta antes de articular a nota.">' +
+          '</label>' +
+        '</div>' +
+
+        '<!-- PASSO 4 -->' +
+        '<div class="pistPasso">' +
+          '<div class="pistCab"><span class="pistNum">4</span><h4>Autoavaliação e Continuidade</h4></div>' +
+          '<label class="pistCampo">Grau de autonomia e controle alcançado hoje (1 a 5)' +
+            '<select id="pAutoNota">' +
+              [1,2,3,4,5].map(function(n){
+                var desc = ['1 · Ainda instável','2 · Em descoberta','3 · Regular com atenção','4 · Consistente','5 · Domínio autônomo'][n-1];
+                return '<option value="' + n + '"' + (Number(rasc.autoNota) === n ? ' selected' : '') + '>' + desc + '</option>';
+              }).join('') +
+            '</select>' +
+          '</label>' +
+          '<label class="pistCampo">O que funcionou bem nesta sessão?' +
+            '<input type="text" id="pAutoFunc" maxlength="200" value="' + esc(rasc.autoFuncionou) + '" placeholder="Ex.: Estudar lentamente com metrônomo subdividido estabilizou a troca de corda.">' +
+          '</label>' +
+          '<label class="pistCampo">Foco prioritário para a próxima sessão' +
+            '<input type="text" id="pAutoAmanha" maxlength="200" value="' + esc(rasc.autoAmanha) + '" placeholder="Ex.: Encadear os compassos 1 a 16 sem parar no andamento de ensaio.">' +
+          '</label>' +
+          '<div class="barra" style="margin-top:12px">' +
+            '<button type="button" class="b" id="pSalvarSessao">Concluir e salvar sessão</button>' +
+            '<button type="button" class="b sec" id="pExportarMd">Exportar diário (.md)</button>' +
+            '<button type="button" class="b sec" id="pLimparTudo">Apagar dados locais</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<h3>Histórico Local de Sessões (' + sessoes.length + ')</h3>' +
+        histHtml +
+      '</section>';
+
+    function salvaRascunho(){
+      var atual = {
+        metaPeca: (document.getElementById('pMetaPeca')||{}).value || '',
+        metaTrecho: (document.getElementById('pMetaTrecho')||{}).value || '',
+        labs: rasc.labs,
+        erroCat: (document.getElementById('pErroCat')||{}).value || CATEGORIAS_ERRO[0],
+        erroDesc: (document.getElementById('pErroDesc')||{}).value || '',
+        erroAjuste: (document.getElementById('pErroAjuste')||{}).value || '',
+        autoNota: parseInt((document.getElementById('pAutoNota')||{}).value || '4', 10),
+        autoFuncionou: (document.getElementById('pAutoFunc')||{}).value || '',
+        autoAmanha: (document.getElementById('pAutoAmanha')||{}).value || ''
+      };
+      lsSet(K_RASCUNHO, atual);
+      return atual;
+    }
+
+    ['pMetaPeca','pMetaTrecho','pErroCat','pErroDesc','pErroAjuste','pAutoNota','pAutoFunc','pAutoAmanha'].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) el.addEventListener('input', salvaRascunho);
+      if(el) el.addEventListener('change', salvaRascunho);
+    });
+
+    Array.prototype.forEach.call(cont.querySelectorAll('[data-plab]'), function(b){
+      b.addEventListener('click', function(){
+        var id = b.getAttribute('data-plab');
+        var ix = rasc.labs.indexOf(id);
+        if(ix >= 0) rasc.labs.splice(ix, 1);
+        else rasc.labs.push(id);
+        salvaRascunho();
+        renderPlanejadorPistrak();
+      });
+    });
+
+    Array.prototype.forEach.call(cont.querySelectorAll('[data-pgo]'), function(b){
+      b.addEventListener('click', function(){
+        salvaRascunho();
+        abreAba(b.getAttribute('data-pgo'));
+      });
+    });
+
+    var btnImp = document.getElementById('pImportaErro');
+    if(btnImp && ultErro) btnImp.addEventListener('click', function(){
+      document.getElementById('pErroCat').value = ultErro.categoria;
+      document.getElementById('pErroDesc').value = ultErro.descricao;
+      salvaRascunho();
+    });
+
+    var btnSalva = document.getElementById('pSalvarSessao');
+    if(btnSalva) btnSalva.addEventListener('click', function(){
+      var r = salvaRascunho();
+      if(!r.metaPeca.trim()){
+        alert('Informe a Meta Musical Real (Passo 1) antes de salvar a sessão.');
+        document.getElementById('pMetaPeca').focus();
+        return;
+      }
+      var lista = lsGet(K_SESSOES, []);
+      lista.push({
+        data: hojeISO(),
+        instrumento: nomeInst,
+        metaPeca: r.metaPeca.trim(),
+        metaTrecho: r.metaTrecho.trim(),
+        labs: r.labs.slice(),
+        erroCat: r.erroCat,
+        erroDesc: r.erroDesc.trim(),
+        erroAjuste: r.erroAjuste.trim(),
+        autoNota: r.autoNota,
+        autoFuncionou: r.autoFuncionou.trim(),
+        autoAmanha: r.autoAmanha.trim()
+      });
+      lsSet(K_SESSOES, lista);
+      lsSet(K_RASCUNHO, { metaPeca:'', metaTrecho:'', labs:['tEsc','tArco'], erroCat:CATEGORIAS_ERRO[0], erroDesc:'', erroAjuste:'', autoNota:4, autoFuncionou:'', autoAmanha:'' });
+      renderPlanejadorPistrak();
+    });
+
+    var btnExp = document.getElementById('pExportarMd');
+    if(btnExp) btnExp.addEventListener('click', function(){
+      var lista = lsGet(K_SESSOES, []);
+      var linhas = ['# Diário de Estudo Autodirigido — Autônomos', ''];
+      lista.forEach(function(s, i){
+        linhas.push('## Sessão ' + (i+1) + ' (' + s.data + ' · ' + s.instrumento + ')');
+        linhas.push('- **Meta Musical Real:** ' + s.metaPeca + (s.metaTrecho ? ' (' + s.metaTrecho + ')' : ''));
+        linhas.push('- **Detecção de Erro (' + s.erroCat + '):** ' + (s.erroDesc || '—'));
+        if(s.erroAjuste) linhas.push('- **Ajuste técnico:** ' + s.erroAjuste);
+        linhas.push('- **Autoavaliação:** ' + s.autoNota + '/5 — ' + (s.autoFuncionou || '—'));
+        if(s.autoAmanha) linhas.push('- **Próxima sessão:** ' + s.autoAmanha);
+        linhas.push('');
+      });
+      var blob = new Blob([linhas.join('\n')], { type: 'text/markdown;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'diario-estudo-autonomos-' + hojeISO() + '.md';
+      a.click();
+    });
+
+    var btnLimp = document.getElementById('pLimparTudo');
+    if(btnLimp) btnLimp.addEventListener('click', function(){
+      if(!confirm('Deseja apagar todas as sessões e rascunhos salvos localmente neste navegador?')) return;
+      try {
+        localStorage.removeItem(K_SESSOES);
+        localStorage.removeItem(K_RASCUNHO);
+        localStorage.removeItem(K_ULT_ERRO);
+      } catch(e){}
+      renderPlanejadorPistrak();
+    });
+
+    Array.prototype.forEach.call(cont.querySelectorAll('[data-pdel]'), function(b){
+      b.addEventListener('click', function(){
+        var ix = parseInt(b.getAttribute('data-pdel'), 10);
+        var lista = lsGet(K_SESSOES, []);
+        lista.splice(ix, 1);
+        lsSet(K_SESSOES, lista);
+        renderPlanejadorPistrak();
+      });
+    });
+  }
+
+  /* =========================================================================
+     4. ACOPLAMENTO À NAVEGAÇÃO (GRUPO "HOJE") E AO SELETOR DE INSTRUMENTO
+     ========================================================================= */
+  function montaAbaPlanejador(){
+    var nav = document.querySelector('.seg.abas');
+    if(!nav || document.getElementById('tPlan')) return;
+
+    var btn = document.createElement('button');
+    btn.id = 'tPlan';
+    btn.setAttribute('aria-pressed', 'false');
+    btn.textContent = 'Planejador';
+    var rotBtn = document.getElementById('tRot');
+    if(rotBtn && rotBtn.nextSibling) nav.insertBefore(btn, rotBtn.nextSibling);
+    else nav.appendChild(btn);
+
+    function atualizaVisibilidadeHoje(){
+      var gAtivo = document.body.getAttribute('data-g');
+      var emHoje = (gAtivo === 'h');
+      btn.hidden = !emHoje;
+      if(emHoje) nav.classList.remove('uma');
+      // fora de "Hoje" o Planejador nao pode continuar marcado: o app so
+      // desmarca os botoes que ele proprio conhece, e dois botoes marcados
+      // ao mesmo tempo impedem o Detector de Erros de aparecer
+      else btn.setAttribute('aria-pressed', 'false');
+    }
+    nav.addEventListener('click', function(ev){
+      var alvo = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+      if(alvo && alvo !== btn) btn.setAttribute('aria-pressed', 'false');
+    }, true);
+
+    btn.addEventListener('click', function(){
+      Array.prototype.forEach.call(nav.querySelectorAll('button'), function(b){
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+      document.body.setAttribute('data-g', 'h');
+      Array.prototype.forEach.call(document.querySelectorAll('#grupos button'), function(gb){
+        gb.setAttribute('aria-pressed', gb.getAttribute('data-g') === 'h' ? 'true' : 'false');
+      });
+      atualizaVisibilidadeHoje();
+      renderPlanejadorPistrak();
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('#grupos button'), function(gb){
+      gb.addEventListener('click', function(){ setTimeout(atualizaVisibilidadeHoje, 10); });
+    });
+    if(window.MutationObserver){
+      new MutationObserver(function(){ setTimeout(atualizaVisibilidadeHoje, 0); })
+        .observe(document.body, { attributes: true, attributeFilter: ['data-g'] });
+    }
+    atualizaVisibilidadeHoje();
+  }
+
+  function ligaEventosInstrumento(){
+    var selI = document.getElementById('selInst');
+    if(!selI) return;
+    instAnterior = selI.value;
+
+    // Botão discreto para reabrir o cartão comparativo a qualquer momento
+    if(!document.getElementById('btnRecVer')){
+      var bVer = document.createElement('button');
+      bVer.type = 'button';
+      bVer.id = 'btnRecVer';
+      bVer.className = 'recBtnReabrir';
+      bVer.textContent = 'Guia de fôrma e clave';
+      bVer.addEventListener('click', function(){
+        var de = (ultimoAlertaVisivel && ultimoAlertaVisivel.de) || instAnterior;
+        renderCartaoReconciliacao(de, selI.value, true);
+      });
+      selI.parentNode.appendChild(bVer);
+    }
+
+    selI.addEventListener('change', function(){
+      var novo = selI.value;
+      renderCartaoReconciliacao(instAnterior, novo, false);
+      instAnterior = novo;
+      var abPlan = document.getElementById('tPlan');
+      if(abPlan && abPlan.getAttribute('aria-pressed') === 'true'){
+        renderPlanejadorPistrak();
+      }
+    });
+  }
+
+  function observaConteudo(){
+    var cont = document.getElementById('conteudo');
+    if(!cont || !window.MutationObserver) return;
+    new MutationObserver(function(){
+      injetaDetectorNosExperimentos();
+    }).observe(cont, { childList: true });
+  }
+
+  montaAbaPlanejador();
+  ligaEventosInstrumento();
+  observaConteudo();
+  setTimeout(injetaDetectorNosExperimentos, 150);
+})();
+</script>
 <script>
 /* instalação no celular: a página se guarda no aparelho e abre sem internet */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
