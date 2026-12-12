@@ -115,6 +115,13 @@ body.estreito:not(.tabH) .oitCabe #oLinhas .dica{display:none}
 body.estreito:not(.tabH) .oitCabe #oLinhas .painel.rola{overflow:hidden;padding:2px 6px;margin:0 0 6px}
 body.estreito:not(.tabH) .oitCabe #oLinhas .painel.rola svg{display:block;width:100%!important;min-width:0!important;max-width:100%!important;height:var(--oitL,150px)!important;max-height:none!important}
 body.estreito:not(.tabH) .oitCabe #oLinhas + .barra{margin-top:2px}
+/* escala longa que não cabe numa tela só: no celular e no tablet em pé as figuras ficam na
+   largura da tela — o dedilhado nunca sai para o lado — e a página rola de cima a baixo */
+body.estreito:not(.tabH) .oitLargo>.painel.rolaMapa,body.tabH:not(.celH) .oitLargo>.painel.rolaMapa,
+body.estreito:not(.tabH) .oitLargo #oLinhas .painel.rola,body.tabH:not(.celH) .oitLargo #oLinhas .painel.rola{overflow:hidden}
+body.estreito:not(.tabH) .oitLargo>.painel.rolaMapa svg,body.tabH:not(.celH) .oitLargo>.painel.rolaMapa svg{display:block;width:100%!important;min-width:0!important;max-width:100%!important;height:var(--oitM,120px)!important;max-height:none!important}
+body.estreito:not(.tabH) .oitLargo #oLinhas .painel.rola svg,body.tabH:not(.celH) .oitLargo #oLinhas .painel.rola svg{display:block;width:100%!important;min-width:0!important;max-width:100%!important;height:var(--oitL,150px)!important;max-height:none!important}
+body.estreito:not(.tabH) .oitLargo #oLinhas .dica{margin:2px 0 1px;font-size:10.5px}
 /* metrônomo à mão no celular: barra presa acima das áreas */
 .metBar{position:fixed;left:0;right:0;bottom:var(--navH,66px);z-index:29;display:flex;align-items:center;gap:6px;padding:5px 8px;background:rgba(255,254,250,.98);border-top:1px solid var(--line);box-shadow:0 -3px 10px rgba(20,48,46,.06);font-family:inherit}
 .metBar[hidden]{display:none}
@@ -152,9 +159,10 @@ body.celH .oitDuo #oLinhas .dica{margin:0 0 2px;font-size:10px}
 body.tabH:not(.celH) .oitCabe .painel.rolaMapa{overflow:hidden;padding:6px 8px}
 body.tabH:not(.celH) .oitCabe>.painel.rolaMapa{margin-bottom:8px}
 body.tabH:not(.celH) .oitCabe>.painel.rolaMapa svg{display:block;width:100%!important;min-width:0!important;max-width:100%!important;height:var(--oitM,130px)!important;max-height:none!important}
-body.tabH:not(.tabV):not(.celH) .oitCabe #oLinhas{display:grid;grid-template-columns:repeat(var(--oitN,2),minmax(0,1fr));column-gap:12px}
+body.tabH:not(.celH) .oitCabe #oLinhas{display:grid;grid-template-columns:repeat(var(--oitN,1),minmax(0,1fr));column-gap:12px}
+body.tabH:not(.celH) .oitCabe #oLinhas .oed,body.estreito .oitCabe #oLinhas .oed{grid-column:1/-1}
 body.tabH:not(.celH) .oitCabe #oLinhas .dica{display:none}
-body.tabH:not(.celH) .oitCabe #oLinhas .painel.rola{overflow:hidden;padding:4px 8px;margin:0 0 8px}
+body.tabH:not(.celH) .oitCabe #oLinhas .painel.rola{overflow:hidden;padding:2px 8px;margin:0 0 6px}
 body.tabH:not(.celH) .oitCabe #oLinhas .painel.rola svg{display:block;width:100%!important;min-width:0!important;max-width:100%!important;height:var(--oitL,200px)!important;max-height:none!important}
 body.tabH:not(.celH) .oitCabe #oLinhas + .barra{margin-top:2px}
 body.estreito section.q>.painel:has(+ .dica){margin-bottom:10px}
@@ -6599,34 +6607,58 @@ function desenhaOit(EST){
    cabem numa tela só. As figuras encolhem na proporção, sem rolar para o lado nem para baixo. */
 function oitCabe(E){
   var sec=document.querySelector('#oLinhas'); sec=sec&&sec.closest('section.q'); if(!sec)return null;
-  var nl=E&&E.ok?Math.ceil(E.tot/E.porLinha):9, pouco=nl<=(E&&E.arp?3:2);
+  var pais=Array.prototype.slice.call(sec.querySelectorAll('#oLinhas .painel.rola'));
+  var jaCabia=sec.classList.contains('oitCabe');
+  sec.classList.remove('oitCabe','oitLargo');
+  sec.style.removeProperty('--oitN'); sec.style.removeProperty('--oitL');
+  pais.forEach(function(p){p.style.removeProperty('--oitL');});
+  var nl=pais.length;
   var emPe=tabletEmPeQ(), tab=(tabletQ()||emPe)&&!celDeitadoQ()&&window.innerHeight>500;
   var cel=estreitoQ()&&!tabletQ()&&!emPe;
-  var cabe=pouco&&(cel||tab);
-  sec.classList.toggle('oitCabe',!!cabe); if(!cabe)return null;
-  var g=document.getElementById('grupos'), tp=document.getElementById('topo');
-  var barra=58, folga=nl*10+14, hM, hL, disp;
-  var l1=sec.querySelector('#oLinhas .painel.rola svg'), vb=l1&&l1.viewBox&&l1.viewBox.baseVal, prop=(vb&&vb.height)?vb.width/vb.height:2;
-  if(tab){
-    /* tablet: as barras de cima ficam presas; a conta é com o que sobra abaixo delas */
-    var alto=(g?g.offsetHeight:0)+(tp?tp.offsetHeight:0)+8;
-    disp=window.innerHeight-alto-12-metAlt();
-    if(emPe){ hM=Math.max(100,Math.min(170,Math.round(disp*0.2)));
-      hL=Math.floor((disp-hM-barra-folga-24)/nl); hL=Math.min(hL,Math.round((sec.clientWidth-30)/prop)); }
-    else{ /* deitado: o braço em cima, as pautas lado a lado */
-      hM=Math.max(100,Math.min(150,Math.round(disp*0.28)));
-      hL=Math.min(disp-hM-barra-44,Math.round(((sec.clientWidth-30-12*(nl-1))/nl-18)/prop)); sec.style.setProperty('--oitN',nl); }
-    hL=Math.max(110,hL);
-  }else{
-    /* no celular a barra de cima recolhe-se quando a página desce: a conta é com a tela inteira, menos a barra de baixo */
-    var navH=(g&&getComputedStyle(g).position==='fixed')?g.offsetHeight:0;
-    navH+=metAlt();
-    disp=window.innerHeight-navH-12;
-    hM=Math.max(84,Math.min(128,Math.round(disp*0.2)));
-    hL=Math.max(96,Math.floor((disp-hM-barra-folga-12)/nl));
+  if(!(cel||tab)||!nl||nl>5||!(E&&E.ok))return null;
+  /* as pautas já vêm recortadas em cima: a conta usa a figura como ela ficou */
+  try{apertaPauta();}catch(e){}
+  var mp=sec.querySelector(':scope > .painel.rolaMapa');
+  function vbDe(el){var s=el&&el.querySelector('svg'), v=s&&s.viewBox&&s.viewBox.baseVal;
+    return (v&&v.width>0&&v.height>0)?{w:v.width,h:v.height}:null;}
+  var vbs=pais.map(vbDe), vbM=vbDe(mp);
+  for(var j=0;j<vbs.length;j++)if(!vbs[j])return null;
+  var deit=tab&&!emPe;
+  /* em pé, uma pauta por linha; deitado, lado a lado (duas filas quando são quatro) */
+  var cols=deit?((nl<=3)?nl:2):1, filas=Math.ceil(nl/cols);
+  var g=document.getElementById('grupos'), tp=document.getElementById('topo'), disp;
+  if(tab){ var alto=(g?g.offsetHeight:0)+(tp?tp.offsetHeight:0)+8; disp=window.innerHeight-alto-12-metAlt(); }
+  else{ var navH=(g&&getComputedStyle(g).position==='fixed')?g.offsetHeight:0; disp=window.innerHeight-navH-metAlt()-12; }
+  var dentro=tab?18:14, dentroV=tab?12:14, larg=sec.clientWidth;
+  var cheia=Math.max(120,larg-dentro), cw=Math.max(120,(larg-(cols-1)*12)/cols-dentro);
+  /* o caminho no braço cabe na largura: a sua altura é a da figura inteira à vista */
+  var propM=vbM?(vbM.w/vbM.h):4.3;
+  var hM=Math.min(Math.round(cheia/propM),Math.max(90,Math.round(disp*0.34)));
+  var barra=58, folga=filas*dentroV+(tab?20:12);
+  /* cada pauta recebe a altura da sua própria figura: todas as linhas na mesma escala */
+  var fila=[], i;
+  for(i=0;i<nl;i++){var r=Math.floor(i/cols); fila[r]=Math.max(fila[r]||0,vbs[i].h);}
+  var soma=fila.reduce(function(a,b){return a+b;},0);
+  var escW=Math.min.apply(null,vbs.map(function(v){return cw/v.w;}));
+  var escH=(disp-hM-barra-folga)/soma;
+  var esc=Math.min(escW,escH);
+  /* o piso de leitura: com três linhas ou mais, a distância entre as linhas da pauta não desce de 9 px.
+     Com uma ou duas linhas o conjunto cabe sempre numa tela, como antes. */
+  var SP=(estreitoQ()?15:19)*esc, piso=(nl<=2)?0:9;
+  /* quem já estava numa tela só não salta para o desenho grande por causa de uma arcada nova */
+  if(jaCabia)piso-=1.4;
+  if(esc>=escW-0.0005||SP>=piso){
+    sec.classList.add('oitCabe');
+    sec.style.setProperty('--oitN',cols);
+    sec.style.setProperty('--oitM',hM+'px');
+    pais.forEach(function(p,k){p.style.setProperty('--oitL',Math.max(40,Math.round(vbs[k].h*esc))+'px');});
+    return {tab:tab,uma:true,esc:esc};
   }
-  sec.style.setProperty('--oitM',hM+'px'); sec.style.setProperty('--oitL',hL+'px');
-  return {tab:tab};
+  if(deit)return null;   /* deitado: volta ao desenho de duas colunas */
+  sec.classList.add('oitLargo');
+  sec.style.setProperty('--oitM',Math.round(cheia/propM)+'px');
+  pais.forEach(function(p,k){p.style.setProperty('--oitL',Math.max(40,Math.round(vbs[k].h*escW))+'px');});
+  return {tab:tab,uma:false,esc:escW};
 }
 function oitAlinha(){
   var sec=document.querySelector('section.q.oitCabe'), mp=sec&&sec.querySelector('.painel.rolaMapa'); if(!mp)return;
@@ -6659,6 +6691,7 @@ function oitLiga(E){
   function pinta(a){
     S.oArco=a;
     var c=document.getElementById('oLinhas'); if(c)c.innerHTML=oitLinhas(E,a,estreitoQ());
+    oitCabe(E);
     Array.prototype.forEach.call(document.querySelectorAll('.cel[data-oarco]'),function(b){
       var s=(parseInt(b.getAttribute('data-oarco'),10)===a);b.classList.toggle('sel',s);b.setAttribute('aria-pressed',s?'true':'false');});
     info();
@@ -8463,7 +8496,9 @@ document.getElementById('selMet').addEventListener('change',function(){S.metro=t
 var MET_ABAS={esc:2,arp:2,crom:2,arco:2,oit:2,mud:2,ded:2,orn:2,fun:2};
 function metAuto(n){return !n?4:(n%4===0?4:(n%3===0?3:(n%2===0?2:(n<=4?n:4))));}
 function compAtual(){return S.tipo==='arco'?(S.aComp||metAuto(S._aN)):(S.metComp||4);}
-function metBarVale(){return MET_ABAS[S.tipo]!=null||(S.tipo==='exp'&&!!document.getElementById('hxCad'));}
+function metBarVale(){ /* chamada ainda durante a abertura da página, antes de MET_ABAS existir */
+  if(typeof MET_ABAS==='undefined'||!MET_ABAS||typeof S==='undefined'||!S)return false;
+  return MET_ABAS[S.tipo]!=null||(S.tipo==='exp'&&!!document.getElementById('hxCad'));}
 /* a altura que a barra ocupa em baixo, para as contas de «cabe na tela» */
 function metAlt(){return !metBarVale()?0:(celDeitadoQ()?38:46);}
 function metPulso(forte){
