@@ -102,8 +102,18 @@ body.estreito .painel.rola svg{min-width:460px}
 .dica{display:none}
 body.estreito .dica{display:block;margin:-6px 0 4px;font-size:11px}
 /* celular em pé: o quadro das cordas e a pauta dividem a altura da tela e aparecem juntos */
-body.estreito:not(.tabH) section.q>.painel:not(.rola):has(~ .painel.rola) svg{max-height:calc((100vh - 96px)*.56);max-height:calc((100dvh - 96px)*.56)}
-body.estreito:not(.tabH) section.q>.painel:not(.rola) ~ .painel.rola svg{max-height:calc((100vh - 96px)*.38);max-height:calc((100dvh - 96px)*.38)}
+body.estreito:not(.tabH) section.q>.painel:not(.rola):has(~ .painel.rola) svg{max-height:calc((100vh - 206px)*.54);max-height:calc((100dvh - 206px)*.54)}
+body.estreito:not(.tabH) section.q>.painel:not(.rola) ~ .painel.rola svg{max-height:calc((100vh - 206px)*.36);max-height:calc((100dvh - 206px)*.36)}
+/* oitavas: o caminho no braço e a linha da pauta, juntos */
+body.estreito:not(.tabH) section.q>.painel.rolaMapa svg{max-height:calc((100vh - 206px)*.46);max-height:calc((100dvh - 206px)*.46)}
+body.estreito:not(.tabH) #oLinhas .painel.rola svg{max-height:calc((100vh - 206px)*.46);max-height:calc((100dvh - 206px)*.46)}
+body.estreito #oLinhas .dica{margin:2px 0 2px}
+.oitDuo .tabEsq .painel.rolaMapa{margin-bottom:0}
+/* o caminho no braço mantém o tamanho de leitura e rola para o lado, em vez de encolher para caber */
+body.tabH .oitDuo .tabEsq .painel.rolaMapa svg{display:block;width:auto!important;max-width:none!important;min-width:0!important;height:min(165px,calc(100vh - var(--topoTab,0px) - 60px))!important}
+body.celH .oitDuo .tabEsq .painel.rolaMapa svg{height:min(150px,calc(100vh - 44px))!important}
+body.celH .oitDuo #oLinhas .painel.rola svg{max-height:calc(100vh - 110px)}
+body.celH .oitDuo #oLinhas .dica{margin:0 0 2px;font-size:10px}
 body.estreito section.q>.painel:has(+ .dica){margin-bottom:10px}
 .pt{cursor:pointer}
 .pt .disco{transition:transform .12s ease}
@@ -3475,7 +3485,22 @@ function arrumaTab(){
       (window.requestAnimationFrame||setTimeout)(alinha); setTimeout(alinha,260);}
   }
   Array.prototype.forEach.call(document.querySelectorAll('section.q'),function(sec){
-    if(sec.querySelector(':scope > .tabDuo')||sec.querySelector('#oLinhas'))return;
+    if(sec.querySelector(':scope > .tabDuo, :scope > .oitDuo'))return;
+    /* oitavas: o caminho no braço fica preso à esquerda e as linhas da pauta correm à direita */
+    var oL=sec.querySelector(':scope > #oLinhas');
+    if(oL){
+      var mp=sec.querySelector(':scope > .painel.rolaMapa'); if(!mp||emPe)return;
+      var duoO=document.createElement('div'), eO=document.createElement('div'), dO=document.createElement('div');
+      duoO.className='tabDuo oitDuo'; eO.className='tabEsq'; dO.className='tabDir';
+      sec.insertBefore(duoO,mp); eO.appendChild(mp);
+      var nx=duoO.nextElementSibling, vai=[];
+      while(nx&&(nx===oL||nx.matches('div.barra'))){vai.push(nx);nx=nx.nextElementSibling;}
+      vai.forEach(function(x){dO.appendChild(x);});
+      duoO.appendChild(eO); duoO.appendChild(dO);
+      if(eO.scrollHeight>eO.clientHeight+4)eO.classList.add('alto');
+      return;
+    }
+    if(sec.querySelector('#oLinhas'))return;
     if(emPe&&!sec.querySelector('.minis'))return;
     var filhos=Array.prototype.slice.call(sec.children);
     function fig(c){return c.matches('.painel:not(.rola):not(.rolaMapa), .afiPainel, .cartaoFixo, .arcoFixo, .cordasFixo');}
@@ -6455,11 +6480,12 @@ function desenhaOit(EST){
   o.push('<p class="note"><b>Dedilhado.</b> '+(IK==='contrabaixo'?('No contrabaixo, o sistema de Simandl: no braço, os dedos 1, 2 e 4, com um semitom entre cada; mais acima, o 3.º no lugar do 4.º; do meio da corda para cima, a posição do polegar, marcada <b>P</b> (o «+» de Rollez), com os dedos 1, 2 e 3. '+(S.oDed==='2'?'Neste 2.º dedilhado não entram cordas soltas: como explica Rollez, os dedos trabalham sem parar, ganham força mais depressa, e a corda solta não quebra o ritmo da mão. ':'Neste 1.º dedilhado as cordas soltas entram onde ajudam a mão. ')):'')+'A primeira oitava fica nas posições baixas, atravessando as cordas; daí '+(ARP?'o arpejo':'a escala')+' sobe pela corda mais aguda. Subindo, a mão muda chegando com um dedo mais baixo do que o que saiu; descendo, com um dedo mais alto'+(IK==='violoncelo'?'; no agudo, a mão vai para a posição do polegar e toca em grupos de 1, 2 e 3':'')+'. Entre os dedilhados que cumprem essas regras, a página escolhe o que muda menos de posição e cruza menos as cordas. '+
     (E.vir.length?('Subindo, a mão muda em '+E.vir.join(', ')+'.'):'A subida cabe sem mudança de posição.')+(ARP?' No arpejo os dedos saltam terças e quartas: mantenha a mão aberta na forma do acorde e deixe o polegar acompanhar.':'')+(E.pol?' A posição do polegar começa em '+E.pol+'.':'')+' A descida muda '+E.muD+(E.muD===1?' vez':' vezes')+', pelo seu próprio caminho. É uma possibilidade gerada por regra, não o dedilhado do livro: o professor pode trocar qualquer mudança.</p>');
   o.push('<p class="rot">O caminho no braço</p><p class="note">Pontos cheios: a subida; anéis: a descida, quando volta por outro lugar. O número é o dedo. Toque num ponto para ouvir a nota.</p><div class="painel rolaMapa">'+oitMapa(E.mapa,'oMap',EST)+'</div>');
-  o.push('<div class="barra" style="margin:6px 0 10px"><button class="b sec" id="oEdit" aria-pressed="'+(S.oEdit?'true':'false')+'">'+(S.oEdit?'Concluir o ajuste':'Ajustar o dedilhado')+'</button>'+
-    (E.ajustes?'<button class="b sec" id="oReset">Voltar ao dedilhado da regra</button>':'')+
-    '<span class="cont">'+(S.oEdit?'Toque numa nota da pauta para trocar o dedo ou a corda.':(E.ajustes?(E.ajustes+(E.ajustes===1?' nota ajustada':' notas ajustadas')+' nesta escala, guardadas neste aparelho.'):'O dedilhado pode ser ajustado nota por nota.'))+'</span></div>');
   o.push('<div id="oLinhas">'+oitLinhas(E,S.oArco,EST)+'</div>');
   o.push('<div class="barra"><button class="b" id="oToca">Tocar</button><button class="b sec" id="oTudo">Aceleração completa</button><span class="cont" id="oCont" aria-live="polite"></span></div>');
+  /* o ajuste do dedilhado vem depois das pautas, para o caminho no braço e a partitura ficarem juntos na tela */
+  o.push('<div class="barra oAjuste" style="margin:10px 0 10px"><button class="b sec" id="oEdit" aria-pressed="'+(S.oEdit?'true':'false')+'">'+(S.oEdit?'Concluir o ajuste':'Ajustar o dedilhado')+'</button>'+
+    (E.ajustes?'<button class="b sec" id="oReset">Voltar ao dedilhado da regra</button>':'')+
+    '<span class="cont">'+(S.oEdit?'Toque numa nota da pauta para trocar o dedo ou a corda.':(E.ajustes?(E.ajustes+(E.ajustes===1?' nota ajustada':' notas ajustadas')+' nesta escala, guardadas neste aparelho.'):'O dedilhado pode ser ajustado nota por nota.'))+'</span></div>');
   o.push('<p class="note" style="margin-top:14px">Forma das escalas e dos arpejos, grupos de notas e exercício de aceleração: I. Galamian e F. Neumann, <i>Contemporary Violin Technique</i> (1966), na adaptação de K. Olson, <i>The Galamian Scale System adapted for Viola</i> (Galaxy Music, 1997), pp. 1, 30, 55 e 107. No violoncelo, a mesma forma na adaptação de H. J. Jensen, <i>The Ivan Galamian Scale System for Violoncello</i> (ECS Publishing, 1994), que leva a escala à posição do polegar. No contrabaixo, a forma e os dois dedilhados por escala seguem J.-M. Rollez, <i>Le Contrebassiste Virtuose</i>, cadernos 2 e 3 (Gérard Billaudot, 1980), com o sistema de dedos de F. Simandl. Obras protegidas: delas vêm a forma e o procedimento. As notas são geradas pela página em cada tonalidade, e o dedilhado segue uma regra desta ferramenta.</p>');
   o.push('</section>');
   document.getElementById('conteudo').innerHTML=o.join('');
