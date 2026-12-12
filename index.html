@@ -48,9 +48,9 @@ button.mb .mbC{display:none}
 @media (min-width:721px){.miniB{flex-wrap:wrap;overflow:visible}.miniR{width:58px;font-size:11px}}
 /* no celular, cada fileira cabe inteira na largura: rótulos curtos e botões que se ajustam */
 @media (max-width:720px){
- .minis{gap:5px}.mini{gap:5px}
+ .minis{gap:3px;margin:2px 0 8px}.mini{gap:5px}
  .miniR{width:38px;font-size:9px;letter-spacing:.02em}
- .miniB{flex:1 1 auto;gap:3px;flex-wrap:wrap;overflow:visible;padding:1px 0}
+ .miniB{flex:1 1 auto;gap:3px;flex-wrap:wrap;overflow:visible;padding:0}
  button.mb{flex:1 1 auto;min-width:26px;font-size:11px;padding:4px 4px;min-height:32px}
  button.mb .mbL{display:none} button.mb .mbC{display:inline}
 }
@@ -2310,7 +2310,7 @@ function bracoCrom(spec,gid,estreito){
 }
 
 /* ---- montagem ---- */
-var S={tipo:'esc',ton:0,pos:0,bpm:116,mA:null,mB:null,mC:null,mX:1,mY:1,mRep:2,aG:null,aReg:null,aCj:null,aPad:null,aPadD:null,aLig:null,aRep:4,aModo:null,fG:null,fA:null,fRev:null,arcEsc:null,dC:null,dIni:null,dPat:null,dRep:4,dMudo:false,dSerie:8,dOrdem:'seq',metro:false,oC:null,oD:null,oI:null,oRep:null,hModo:null,hCad:null,hPasso:null,hArc:null,iSec:null,iPC:null,iEmp:null,xLab:null,xProva:null,xAcertos:null,xTotal:null,rA:null,rB:null,rEstr:null,rSub:null,rInv:null,rRep:null,rForma:null,rVoz:null,rDef:null,rOutra:null,rPoli:null,rQuem:null,rMel:null,rUn:null,rVista:null,rSpan:null,hxModo:null,hxTipo:null,hxCad:null,hxRit:null,hxAcertos:null,hxTotal:null};
+var S={tipo:'esc',ton:0,pos:0,bpm:116,aPC:1,mA:null,mB:null,mC:null,mX:1,mY:1,mRep:2,aG:null,aReg:null,aCj:null,aPad:null,aPadD:null,aLig:null,aRep:4,aModo:null,fG:null,fA:null,fRev:null,arcEsc:null,dC:null,dIni:null,dPat:null,dRep:4,dMudo:false,dSerie:8,dOrdem:'seq',metro:false,oC:null,oD:null,oI:null,oRep:null,hModo:null,hCad:null,hPasso:null,hArc:null,iSec:null,iPC:null,iEmp:null,xLab:null,xProva:null,xAcertos:null,xTotal:null,rA:null,rB:null,rEstr:null,rSub:null,rInv:null,rRep:null,rForma:null,rVoz:null,rDef:null,rOutra:null,rPoli:null,rQuem:null,rMel:null,rUn:null,rVista:null,rSpan:null,hxModo:null,hxTipo:null,hxCad:null,hxRit:null,hxAcertos:null,hxTotal:null};
 var POS=[];
 function estreitoQ(){return window.innerWidth<720;}
 var CROMP=[];
@@ -2575,7 +2575,9 @@ function segue(el){
 function aciona(g){
   var m=parseInt(g.getAttribute('data-midi'),10);if(isNaN(m))return;
   if(!audio()){avisa('Este navegador não reproduz som nesta página. Os desenhos continuam valendo.');return;}
-  toca(m);g.classList.add('on');setTimeout(function(){g.classList.remove('on');},420);
+  var opA=(S.tipo==='arco'&&typeof opArco==='function')?opArco():null;
+  if(opA)tocaTimbre(m,0.9,opA); else toca(m);
+  g.classList.add('on');setTimeout(function(){g.classList.remove('on');},420);
   var cd=g.getAttribute('data-corda'),gid=g.getAttribute('data-id');
   /* nas sequências de leitura a mesma nota volta muitas vezes na linha: só a que foi tocada acende */
   if(cd&&gid&&gid.indexOf('cq')!==0)acende(gid,cd,g.getAttribute('data-dedo'),m);
@@ -3059,6 +3061,7 @@ function minisArco(modo,golpe,CJ,comCordas){
   o+=miniGrupo('Estudo','aModo',[{v:'cruz',t:'Soltas',tit:'Cruzamento de cordas soltas'},{v:'dedos',t:'Com dedos',tit:'Cruzamento com dedilhado'},{v:'duplas',t:'Duplas',tit:'Cordas duplas'}],modo);
   o+=miniGrupo('Golpe','aG',GOLPES.map(function(g,i){return {v:i,t:g.n+' · '+GOLPE_CURTO[i],c:String(g.n),cs:g.n+' · '+GOLPE_MINI[i],tit:g.n+'. '+g.nome};}),S.aG);
   if(golpe.reg==='movel')o+=miniGrupo('Arco','aReg',REGS.map(function(R,i){return {v:i,t:eCap(R.rot.replace(/^n[oa] /,'')),tit:'Parte do arco: '+R.rot};}),S.aReg);
+  o+=miniGrupo('Ponto','aPC',PCA.map(function(P,i){return {v:i,t:P.r,tit:'Ponto de contato na corda: '+P.r.toLowerCase()+' ('+P.it+'), '+P.som};}),pcIx());
   if(comCordas)o+=miniGrupo('Cordas','aCj',CJ.map(function(c,i){return {v:i,t:eCap(c.rot.replace(/^cordas /,'')),c:(c.n===4?'Todas':c.ix.map(function(k){return ESTR[k][0];}).join('·')),tit:eCap(c.rot)};}),S.aCj);
   return o+'</div>';
 }
@@ -3093,6 +3096,19 @@ var GOLPES=[
 var REGS=[{k:'talao',rot:'no talão',a:0.02,b:0.34},
           {k:'meio', rot:'no meio', a:0.34,b:0.66},
           {k:'ponta',rot:'na ponta',a:0.66,b:0.98}];
+/* O outro eixo do arco. A parte do arco (talão, meio, ponta) diz ONDE DO ARCO;
+   o ponto de contato diz ONDE DA CORDA. Junto ao cavalete a corda custa mais a
+   vibrar: pede mais peso e arco mais lento, e o som sai duro e metálico. Junto
+   ao espelho ela cede fácil: pede arco leve e mais rápido, e o som sai velado.
+   (Rimsky-Korsakov, Principles of Orchestration, p. 10.) */
+var PCA=[{r:'Espelho',it:'sul tasto',pc:0.18,som:'suave e velado',como:'arco leve e mais rápido'},
+         {r:'Natural',it:'ordinario',pc:0.50,som:'o som cheio de sempre',como:'peso e velocidade no meio-termo'},
+         {r:'Cavalete',it:'sul ponticello',pc:0.84,som:'duro e metálico',como:'mais peso e arco mais lento'}];
+function pcIx(){return (S.aPC==null||!PCA[S.aPC])?1:S.aPC;}
+/* no ponto natural deixa-se o som como está (pode ser de amostras); nos outros
+   o som passa pelo gerador do app, que é quem sabe desenhar o ponto de contato */
+function opArco(){return pcIx()===1?null:{modo:'arco',pc:PCA[pcIx()].pc};}
+function notaPC(){var P=PCA[pcIx()]; return pcIx()===1?'':' Arco <b>junto ao '+P.r.toLowerCase()+'</b> (<i>'+P.it+'</i>): '+P.como+'; o som fica '+P.som+'.';}
 /* conjuntos de cordas: pares e trios vizinhos, e as quatro */
 function conjuntos(){
   var N=ESTR.length,o=[],i;
@@ -3470,7 +3486,7 @@ function tocaArco(cj,pad,dirs,golpe,reg,reps,btn){
       var inv=alterna&&(r0%2===1);
       pad.v.forEach(function(k,i){
         var q=dirs[i], baixo=((q.dir===1)!==inv), midis=notasDoPasso(cj,pad,k);
-        ev.push({t:t0+i*passo, midis:midis, dur:dur*duraDe(q.e)/0.62, vis:function(){
+        ev.push({t:t0+i*passo, midis:midis, dur:dur*duraDe(q.e)/0.62, op:opArco(), vis:function(){
           if(i===0){guiaArco(r0,reps);sinaisArco(inv);if(inv){var ci=document.getElementById('arcoCont'); if(ci)ci.textContent+=' \u00b7 arco ao contr\u00e1rio';}}
           if(pad.nBase&&i===pad.nBase){var cr=document.getElementById('arcoCont'); if(cr)cr.textContent+=' · reverso';}
           var e=document.getElementById('arco-n'+i);
@@ -3712,7 +3728,7 @@ function desenhaArco(EST){
           :'Yost trata o cruzamento de cordas como a maior dificuldade do arco, e manda praticar cada movimento junto com o seu reverso.')+'</p>');
   o.push(minisArco(duplas?'duplas':'cruz',golpe,CJ,!duplas));
   o.push('<p class="note" style="margin:-4px 0 12px"><b>'+golpe.n+'. '+golpe.nome+'</b> \u2014 '+golpe.nota+' Dinâmica: '+golpe.din+'. '+
-    (golpe.reg==='movel'?'Aqui, '+reg.rot+'.':'')+'</p>');
+    (golpe.reg==='movel'?'Aqui, '+reg.rot+'.':'')+notaPC()+'</p>');
   o.push('<div class="painel arcoFixo">'+svgBarraArco(reg.a,reg.b,EST).svg+'</div>');
   o.push('<div class="painel cordasFixo">'+(duplas?svgDuplas(cj.pares,pad,m,EST):svgCruzamento(cj,pad,m,EST))+repLinha(duplas?'':'<label class="cx rev"><input type="checkbox" id="fRev"'+(S.fRev?' checked':'')+'> com o movimento reverso</label>')+'</div>');
   o.push(gradeArcadas(LA,pad.v.length));
@@ -3812,6 +3828,7 @@ function desenhaCruzDedos(EST){
   o.push('<section class="q"><h3>'+eCap(pad.rot)+' com dedilhado · '+cj.rot+' · '+pd.rot+'</h3>');
   o.push('<p class="note">Yost trata o cruzamento de cordas como a maior dificuldade do arco, e diz que o problema mais importante é coordenar, <b>num só e mesmo exercício</b>, o movimento e o seu reverso. Aqui o par de cordas recebe um dedo de cada lado: muda-se o dedilhado e o braço tem de reencontrar o nível das cordas com outra mão.</p>');
   o.push(minisArco('dedos',golpe,CJ,true));
+  if(pcIx()!==1)o.push('<p class="note" style="margin:-4px 0 10px">'+notaPC().replace(/^ /,'')+'</p>');
   /* o cartão fixo: a barra do arco, a célula na pauta, as repetições e o guia */
   if(bons){
     o.push('<p class="rot">'+(emSeq&&combos.length>1?'Sequência de '+combos.length+' dedilhados'+(S.fRev?', com o reverso':''):'A célula, '+(S.fRev?'com o movimento reverso':'num sentido só'))+'</p>');
@@ -3893,7 +3910,7 @@ function desenhaCruzDedos(EST){
       var invR=inv; if(alterna)inv=!inv;
       listaC.forEach(function(q,i2){
         var e2=m[i2]?m[i2].e:'d', d=duraDe(e2);
-        todos.push({t:t,midis:[q.midi],dur:Math.max(0.1,d*passo*0.95),
+        todos.push({t:t,midis:[q.midi],dur:Math.max(0.1,d*passo*0.95),op:opArco(),
           vis:(function(qq,jj,rr,cc,iv){return function(){
             if(listas.length>1&&jj===0&&rr===0){
               var pp=document.getElementById('aPainel'); if(pp)pp.innerHTML=pauta(listas[cc],'aCruz',EST,m);
