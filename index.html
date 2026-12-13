@@ -9793,5 +9793,87 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
 }
 </script>
+<script>
+/* Botão «Instalar» — só no celular e no tablet, e só enquanto o app não estiver no aparelho.
+   No Android o próprio navegador oferece a instalação; no iPhone e no iPad mostra-se o caminho. */
+(function(){
+  var pedido=null, bt=null, cartao=null, CHAVE='autonomosInstalarOculto';
+  function escondido(){try{return localStorage.getItem(CHAVE)==='1';}catch(e){return false;}}
+  function guarda(){try{localStorage.setItem(CHAVE,'1');}catch(e){}}
+  function jaInstalado(){
+    try{ if(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches)return true; }catch(e){}
+    return navigator.standalone===true;
+  }
+  function toque(){try{return matchMedia('(pointer:coarse)').matches;}catch(e){return false;}}
+  function maca(){return /iPad|iPhone|iPod/.test(navigator.userAgent||'')||((navigator.platform||'')==='MacIntel'&&navigator.maxTouchPoints>1);}
+  function podeAparecer(){return toque()&&!jaInstalado()&&!escondido();}
+  function estilo(){
+    if(document.getElementById('insEstilo'))return;
+    var s=document.createElement('style'); s.id='insEstilo';
+    s.textContent='.insBt{margin-left:8px!important;align-self:center}'
+      +'.insBt svg{width:19px;height:19px}'
+      /* no celular o lema da marca sai de cena enquanto o botão está ali: cabem os dois mal */
+      +'@media (max-width:720px){body.temInstalar .marca .lema{display:none}'
+      +'.insBt{padding:6px 10px 6px 8px;gap:5px;font-size:12.5px}.insBt svg{width:17px;height:17px}}'
+      /* tela estreita: a marca encolhe um pouco para a palavra «Instalar» continuar à vista */
+      +'@media (max-width:420px){body.temInstalar .marca{gap:7px}body.temInstalar .marcaA{width:32px;height:32px}body.temInstalar .marca .nome{font-size:20px}}'
+      /* tela bem estreita: fica só o desenho, para o nome da marca caber inteiro */
+      +'@media (max-width:330px){.insBt .insTx{display:none}.insBt{padding:6px 9px}}'
+      +'.insFundo{position:fixed;inset:0;background:rgba(20,48,46,.38);z-index:120;display:flex;align-items:center;justify-content:center;padding:18px}'
+      +'.insCart{background:var(--card,#fff);color:var(--ink,#14302E);border:1.5px solid var(--line,#ddd6c7);border-radius:16px;max-width:340px;width:100%;padding:16px 16px 12px;box-shadow:0 14px 40px rgba(20,48,46,.22);font-size:14.5px;line-height:1.45}'
+      +'.insCart h2{font-size:16.5px;margin:0 0 8px;font-weight:800}'
+      +'.insCart p{margin:0 0 10px}'
+      +'.insPes{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:12px}'
+      +'.insCart button{font:inherit;font-weight:800;border-radius:999px;cursor:pointer;min-height:38px;padding:7px 14px}'
+      +'.insOk{background:var(--ink,#14302E);color:#F6F3EC;border:0}'
+      +'.insNao{background:none;border:0;color:var(--ink,#14302E);opacity:.7;font-weight:600;text-decoration:underline;padding:7px 2px}';
+    document.head.appendChild(s);
+  }
+  function cria(){
+    if(bt||!podeAparecer())return;
+    var g=document.getElementById('btGuia'); if(!g||!g.parentNode)return;
+    estilo();
+    bt=document.createElement('button');
+    bt.type='button'; bt.className='btGuia insBt'; bt.id='btInstalar';
+    bt.title='Instalar o Autônomos no aparelho';
+    bt.setAttribute('aria-label','Instalar o Autônomos no aparelho');
+    bt.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5v10.5"/><path d="M8 10.5l4 4 4-4"/><path d="M4.5 16v2.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V16"/></svg><span class="insTx">Instalar</span>';
+    bt.addEventListener('click',clique);
+    g.parentNode.insertBefore(bt,g.nextSibling);
+    document.body.classList.add('temInstalar');
+  }
+  function tira(){ if(bt&&bt.parentNode)bt.parentNode.removeChild(bt); bt=null; document.body.classList.remove('temInstalar'); }
+  function clique(){
+    if(pedido){ var p=pedido; pedido=null;
+      try{ p.prompt(); }catch(e){ abreCartao(); return; }
+      if(p.userChoice&&p.userChoice.then)p.userChoice.then(function(r){ if(r&&r.outcome==='accepted')tira(); },function(){});
+      return; }
+    abreCartao();
+  }
+  function esc(e){ if(e.key==='Escape')fechaCartao(); }
+  function fechaCartao(){ if(cartao&&cartao.parentNode)cartao.parentNode.removeChild(cartao); cartao=null; document.removeEventListener('keydown',esc); }
+  function abreCartao(){
+    estilo(); fechaCartao();
+    var f=document.createElement('div'); f.className='insFundo';
+    var passos=maca()
+      ? '<p>Na barra do navegador, toque em <b>Compartilhar</b> — o quadrado com a seta para cima.</p><p>Depois escolha <b>Adicionar à Tela de Início</b>.</p>'
+      : '<p>Abra o menu do navegador — os três pontinhos, no alto.</p><p>Escolha <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.</p>';
+    f.innerHTML='<div class="insCart" role="dialog" aria-modal="true" aria-label="Instalar no aparelho">'
+      +'<h2>Instalar no aparelho</h2>'+passos
+      +'<p>O Autônomos passa a abrir como aplicativo, em tela cheia, e funciona sem internet.</p>'
+      +'<div class="insPes"><button type="button" class="insOk">Entendi</button><button type="button" class="insNao">Não mostrar de novo</button></div></div>';
+    document.body.appendChild(f); cartao=f;
+    f.querySelector('.insOk').addEventListener('click',fechaCartao);
+    f.querySelector('.insNao').addEventListener('click',function(){ guarda(); tira(); fechaCartao(); });
+    f.addEventListener('click',function(e){ if(e.target===f)fechaCartao(); });
+    document.addEventListener('keydown',esc);
+    var ok=f.querySelector('.insOk'); if(ok)ok.focus();
+  }
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); pedido=e; cria(); });
+  window.addEventListener('appinstalled',function(){ pedido=null; tira(); fechaCartao(); });
+  /* no iPhone e no iPad o navegador não avisa nada: o botão aparece sozinho */
+  if(maca()){ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',cria); else cria(); }
+})();
+</script>
 </body>
 </html>
