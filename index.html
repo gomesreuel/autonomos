@@ -278,6 +278,18 @@ body.estreito .painel.rola svg.figRit{min-width:0}
 .dFila .dConta{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin:7px 0 0;display:block}
 .dTodos{margin:0 0 12px}
 .dTodos>.rot{margin:0 0 6px}
+/* a figura da maneira de arquear, no meio da fila */
+.gemFig{flex:1;display:flex;align-items:center;justify-content:center;min-width:0}
+.gemFig svg{width:auto!important;height:52px!important;min-width:0!important;max-width:100%!important}
+.gemFila .dConta{text-transform:none;letter-spacing:0;font-size:12px;opacity:.8}
+.gemFila .dConta b{font-variant-numeric:tabular-nums;letter-spacing:.06em}
+@media(max-width:720px){.gemFig svg{height:44px!important}}
+/* o que o ornamento exprime, e o cartão do trinado fechado */
+.gemN{border-left:3px solid var(--accent);padding-left:10px}
+.gemCart{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:11px 13px 9px;margin:16px 0 0;max-width:720px}
+.gemCart>.rot{display:block;margin:0 0 6px}
+.gemCart p{margin:0 0 8px;font-size:14.5px;line-height:1.5}
+.gemCart p.dica{margin:0;font-size:12.5px}
 /* a pauta de quatro notas cabe inteira na tela do celular */
 body.estreito:not(.tabH) #dPauta,body.tabH:not(.celH) .dedCabe #dPauta{overflow:hidden}
 body.estreito:not(.tabH) #dPauta svg,body.tabH:not(.celH) .dedCabe #dPauta svg{display:block;width:100%!important;min-width:0!important;max-width:100%!important;height:var(--dedF,auto)!important;max-height:none!important}
@@ -1302,7 +1314,7 @@ body.tabH .rot:has(+ .ligF) .dica{display:none}
 <details class="fontes"><summary>Fontes, métodos e notas de uso</summary>
 <p><b>Dedilhados: possibilidade, não regra única.</b> Os dedilhados desta página são uma possibilidade de estudo entre outras. Isso vale para as escalas, para os arpejos e, em especial, para o movimento cromático, em que diferentes escolas usam soluções diferentes. Cabe ao professor adotar, adaptar ou substituir cada dedilhado conforme a mão do estudante, o repertório e a sua própria prática de ensino. As orientações atribuídas a Ritter, a Kummer, a Simandl e a Yost aparecem como referência de um método, e não como norma.</p>
 <p><b>O instrumento.</b> As partes do instrumento e do arco seguem a numeração dos próprios métodos: F. A. Kummer, <i>Método de violoncelo</i>, op. 60, p. 5, e F. Simandl, <i>Novo método para contrabaixo</i>, Livro I, p. 3. A empunhadura e os pontos de apoio vêm da escola de cada instrumento: H. Ritter, <i>Escola de viola</i>, vol. 1, p. 8 (viola e violino), Kummer, §3 (violoncelo), F. Simandl, Livro I, p. 6 (contrabaixo, empunhadura alemã) e G. Bottesini, <i>Grande método completo de contrabaixo</i>, p. 24 (empunhadura francesa). As três escolas concordam em pôr o polegar em frente ao dedo médio, na cavidade do talão, e cada figura mostra duas vistas, porque o que distingue uma empunhadura da outra é a posição dos dedos <i>em torno</i> da vara: de frente e de lado. A letra dos métodos foi conferida contra a prática corrente do ensino de cada instrumento. L. Auer adverte que descrever o arco por escrito é «uma tarefa de dificuldade quase insuperável», e que nada substitui o professor. As formas de produção sonora e o ponto de contato vêm da apostila construída nesta pesquisa, aqui com som.</p>
-<p><b>Os métodos que orientam cada instrumento.</b> Viola e violino: a regra do acervo construído nesta pesquisa. Violoncelo: F. A. Kummer, <i>Método de violoncelo para o primeiro ensino</i>, op. 60 (Leipzig, Hofmeister), §7, «Dedilhado. Posições», com S. Lee, <i>Método prático para violoncelo</i>, op. 30 (Mogúncia, Schott), adotado no Conservatório de Paris, e J. Werner, <i>O primeiro começo no violoncelo</i>, op. 41 (Leipzig, Rühle). Contrabaixo: o sistema de Simandl; a pauta escreve-o uma oitava acima do que soa, como é de uso, e o 8 sob a clave de fá diz isso. Mudança de posição: G. Yost, <i>The Yost System for Violin: exercises for change of position</i> (1928). Arco: G. Yost, <i>The Key to the Mastery of Bowing</i> (1938). Ação dos dedos: G. Yost, <i>Studies in Finger Action and Position Playing</i> (1937). Ornamentos: Kummer, op. 60, §12, «Ornamentos: apojatura, grupeto, mordente e trinado», que grava cada um em duas pautas, «Escrita» e «Execução», com a regra de mão esquerda de Lee para o batimento do 4.º dedo. Arcadas: as 17 fórmulas da Tabela 1 de Yost (1938, p. 9), que o autor manda aplicar aos padrões de quatro notas. Funções harmônicas: H. J. Koellreutter, <i>Harmonia Funcional</i> (S. Paulo, 1986), pp. 60-64 — cifragem e cadências das três leis tonais, obra ainda protegida, de que aqui se usam os procedimentos e os símbolos, não o texto nem as gravuras. As demais obras estão em domínio público.</p>
+<p><b>Os métodos que orientam cada instrumento.</b> Viola e violino: a regra do acervo construído nesta pesquisa. Violoncelo: F. A. Kummer, <i>Método de violoncelo para o primeiro ensino</i>, op. 60 (Leipzig, Hofmeister), §7, «Dedilhado. Posições», com S. Lee, <i>Método prático para violoncelo</i>, op. 30 (Mogúncia, Schott), adotado no Conservatório de Paris, e J. Werner, <i>O primeiro começo no violoncelo</i>, op. 41 (Leipzig, Rühle). Contrabaixo: o sistema de Simandl; a pauta escreve-o uma oitava acima do que soa, como é de uso, e o 8 sob a clave de fá diz isso. Mudança de posição: G. Yost, <i>The Yost System for Violin: exercises for change of position</i> (1928). Arco: G. Yost, <i>The Key to the Mastery of Bowing</i> (1938). Ação dos dedos: G. Yost, <i>Studies in Finger Action and Position Playing</i> (1937). Ornamentos: Kummer, op. 60, §12, «Ornamentos: apojatura, grupeto, mordente e trinado», que grava cada um em duas pautas, «Escrita» e «Execução», com a regra de mão esquerda de Lee para o batimento do 4.º dedo. Arcadas: as 17 fórmulas da Tabela 1 de Yost (1938, p. 9), que o autor manda aplicar aos padrões de quatro notas, e as maneiras de arquear grupos de 2 a 6 notas de F. Geminiani, <i>The Art of Playing on the Violin</i>, op. IX (Londres, 1751), Exemplo XVI, com a advertência dele contra marcar o tempo com o arco (Exemplos VIII e XXIV); do mesmo tratado vêm o que cada ornamento exprime (Exemplo XVIII) e a regra das Ordens, em que trocar o dedo na mesma nota é mudar de posição (Exemplo I-D). Funções harmônicas: H. J. Koellreutter, <i>Harmonia Funcional</i> (S. Paulo, 1986), pp. 60-64 — cifragem e cadências das três leis tonais, obra ainda protegida, de que aqui se usam os procedimentos e os símbolos, não o texto nem as gravuras. As demais obras estão em domínio público.</p>
 <p><b>Os experimentos.</b> O laboratório do ouvido segue os planos de E. Willems, <i>As bases psicológicas da educação musical</i> — sensorial, afetivo e mental — e as suas «ordenações elementares (sons e nomes)». O do ritmo segue as séries de J. E. Gramani, contrapostas a uma segunda voz; as doze estruturas de cada uma das cinco séries são geradas pela regra que o autor enuncia, e a unidade escolhida decide ao mesmo tempo a figura escrita e a velocidade. As leituras retrógrada e alternada, o cânone, a defasagem e a divisão do ciclo em partes iguais são operações da ferramenta sobre esses mesmos valores, declaradas como tais. O da harmonia segue H. J. Koellreutter, <i>Harmonia funcional</i> (S. Paulo, 1986), pp. 60-64, que manda reconhecer as funções e improvisar sobre as cadências «baseando-as em fórmulas rítmicas simples». Willems e Gramani são obras protegidas: usam-se aqui os procedimentos, não as lições, e o que soa é sempre gerado da tonalidade, da posição e do instrumento escolhidos.</p>
 <p><b>Como ler.</b> Cada corda tem a sua cor, que se repete na pauta. O número é o dedo; 0 é a corda solta; um círculo com × indica que a corda solta não serve àquela escala. O anel escuro marca a tônica, ou a nota principal do arpejo. O padrão (P1 a P6) é a disposição de tons e semitons entre os dedos naquela corda. A pauta mostra uma realização possível: subindo, a escala prefere a corda solta; descendo, prefere o quarto dedo.</p>
 <p><b>Intervalos.</b> A ordem dos níveis segue E. Willems, <i>Solfejo: curso elementar</i>, pp. 10-21: graus conjuntos, notas repetidas, terceiras e a sua sequência, que leva ao acorde, com a relatividade antes do nome fixo. Obra protegida: usa-se a ordem que o autor enuncia, não as lições; os motivos são sorteados na tonalidade escolhida, e os níveis de quartas em diante são prolongamento desta ferramenta.</p>
@@ -2851,6 +2863,18 @@ function dedosDaPos(acc,pd,ol,nm){
   return offsDe(acc,pd,ol).filter(function(d){
     return !(I.permite&&pd.tipo==='simandl')||I.permite(pd.p,nm,d.k);});
 }
+/* Geminiani, Exemplo I (D): mudar de dedo na mesma nota é mudar de Ordem — o que
+   hoje chamamos posição. Aqui se procura, numa corda, toda posição em que a mesma
+   altura cai sob algum dedo. */
+function mesmaNotaNasOrdens(acc,ol,nm,midi){
+  var om=EOMI[nm], out=[];
+  posLista().forEach(function(pd,i){
+    dedosDaPos(acc,pd,ol,nm).forEach(function(d){
+      if(om+d.off===midi&&d.k>0)out.push({i:i,rot:pd.rot,k:d.k});
+    });
+  });
+  return out;
+}
 function exercicio(acc,pdA,pdB,nm,ol,dx,dy){
   var A=dedosDaPos(acc,pdA,ol,nm), B=dedosDaPos(acc,pdB,ol,nm);
   var fa=null,fb=null,fx=null,fy=null,i;
@@ -3058,6 +3082,19 @@ function desenhaMud(EST){
     o.push('</tr>');
   });
   o.push('</table>');
+  /* a mesma nota, com outro dedo, está noutra Ordem (Geminiani, Exemplo I-D) */
+  (function(){
+    var B2=dedosDaPos(acc,pdB,ol,nm).filter(function(d){return d.k===S.mY;})[0];
+    if(!B2||!S.mY)return;
+    var mid=EOMI[nm]+B2.off, nn=nomeDe(mid,acc), rt=rot(nn.l,nn.a,mid);
+    var eq=mesmaNotaNasOrdens(acc,ol,nm,mid);
+    if(eq.length<2)return;
+    var lista=eq.map(function(x){
+      return '<button class="lk" data-ordem="'+x.i+'" data-dedo="'+x.k+'">'+x.rot+' \u00b7 '+x.k+'.\u00ba dedo</button>';}).join(' ');
+    o.push('<div class="gemCart"><span class="rot">A mesma nota, outra Ordem</span>'+
+      '<p>'+rt+' na corda '+nm+' sai com '+eq.length+' dedos diferentes, cada um na sua posição: '+lista+'</p>'+
+      '<p class="dica">Geminiani (1751, Exemplo I-D): se uma nota se faz com o 4.º dedo na 1.ª Ordem, a mesma nota com o 3.º dedo já está na 2.ª; com o 2.º, na 3.ª; com o 1.º, na 4.ª. Trocar o dedo na mesma altura <b>é</b> mudar de posição \u2014 toque para levar a mudança até lá.</p></div>');
+  })();
   var ex=exercicio(acc,pdA,pdB,nm,ol,S.mX,S.mY);
   if(!ex){o.push('<p class="aviso">Esta combinação não existe nesta corda e nestas posições.</p></section>');
     document.getElementById('conteudo').innerHTML=o.join(''); return;}
@@ -3072,6 +3109,12 @@ function desenhaMud(EST){
   o.push('</section>');
   document.getElementById('conteudo').innerHTML=o.join('');
   document.getElementById('titulo').textContent='Mudança de posição · '+I.nome+' · '+K.maior;
+  Array.prototype.forEach.call(document.querySelectorAll('.gemCart .lk[data-ordem]'),function(b){
+    b.addEventListener('click',function(){
+      var i2=parseInt(b.getAttribute('data-ordem'),10), k2=parseInt(b.getAttribute('data-dedo'),10);
+      if(i2===S.mA){S.mB=S.mA;S.mA=(i2+1)%PI.length;}
+      S.mB=i2; S.mY=k2; if(S.mA===S.mB)S.mA=(i2+PI.length-1)%PI.length;
+      desenha();});});
   document.getElementById('mA').addEventListener('change',function(){S.mA=parseInt(this.value,10);desenha();});
   document.getElementById('mB').addEventListener('change',function(){S.mB=parseInt(this.value,10);desenha();});
   document.getElementById('mC').addEventListener('change',function(){S.mC=parseInt(this.value,10);desenha();});
@@ -3106,7 +3149,9 @@ function miniGrupo(rot,campo,itens,sel){
 }
 function minisArco(modo,golpe,CJ,comCordas){
   var o='<div class="minis">';
-  o+=miniGrupo('Estudo','aModo',[{v:'cruz',t:'Soltas',tit:'Cruzamento de cordas soltas'},{v:'dedos',t:'Com dedos',tit:'Cruzamento com dedilhado'},{v:'duplas',t:'Duplas',tit:'Cordas duplas'}],modo);
+  o+=miniGrupo('Estudo','aModo',[{v:'cruz',t:'Soltas',tit:'Cruzamento de cordas soltas'},{v:'dedos',t:'Com dedos',tit:'Cruzamento com dedilhado'},{v:'duplas',t:'Duplas',tit:'Cordas duplas'},{v:'gem',t:'Geminiani',tit:'Exemplo XVI: todas as maneiras de arquear um grupo de notas'}],modo);
+  if(modo==='gem')o+=miniGrupo('Notas','aGemN',[2,3,4,5,6].map(function(k){
+    return {v:k,t:numx(k),c:String(k),tit:numx(k)+' notas: '+Math.pow(2,k)+' maneiras'};}),S.aGemN==null?4:S.aGemN);
   o+=miniGrupo('Golpe','aG',GOLPES.map(function(g,i){return {v:i,t:g.n+' · '+GOLPE_CURTO[i],c:String(g.n),cs:g.n+' · '+GOLPE_MINI[i],tit:g.n+'. '+g.nome};}),S.aG);
   if(golpe.reg==='movel')o+=miniGrupo('Arco','aReg',REGS.map(function(R,i){return {v:i,t:eCap(R.rot.replace(/^n[oa] /,'')),tit:'Parte do arco: '+R.rot};}),S.aReg);
   if(comCordas)o+=miniGrupo('Cordas','aCj',CJ.map(function(c,i){return {v:i,t:eCap(c.rot.replace(/^cordas /,'')),c:(c.n===4?'Todas':c.ix.map(function(k){return ESTR[k][0];}).join('·')),tit:eCap(c.rot)};}),S.aCj);
@@ -3265,6 +3310,42 @@ var ARCX={};
 function yostTabsDe(n){return n===4?[1]:n===8?[2]:n===6?[3]:n===12?[4]:n===16?[9,2]:null;}
 function ligsDe(x){var lg=[];(x.g||[]).forEach(function(q){if(q.n>1&&lg.indexOf(q.n)<0)lg.push(q.n);});return lg;}
 /* as fórmulas que servem a uma célula de n notas: a tabela de Yost, ou a lista geral */
+/* ---- Geminiani, «A Arte de Tocar Violino» (op. IX, Londres, 1751), Exemplo XVI ----
+   «Este Exemplo mostra de quantas maneiras diferentes de arcada se podem tocar 2, 3,
+   4, 5 e 6 notas»: 2 notas de 4 maneiras, 3 de 8, 4 de 16, 5 de 32 e 6 de 62 na gravura
+   — pela progressão, 64. Cada maneira é uma divisão do grupo em arcadas, ligadas ou
+   soltas, mais o sentido em que se parte: (g) giù, para baixo, e (s) su, para cima.
+   Obra em domínio público; as maneiras são geradas aqui, não copiadas da gravura. */
+var GEMX={};
+function gemComps(n){
+  var out=[];
+  (function faz(resta,acc){
+    if(!resta){out.push(acc.slice());return;}
+    for(var k=1;k<=resta;k++){acc.push(k);faz(resta-k,acc);acc.pop();}
+  })(n,[]);
+  return out;
+}
+function gemCod(c,d0){
+  var s=[], d=d0;
+  c.forEach(function(k){s.push((d>0?'g':'s')+(k>1?k:''));d=-d;});
+  return s.join(' ');
+}
+function gemNome(c,d0){
+  var p=c.map(function(k){return k===1?'uma':numx(k)+' ligadas';}).join(', ');
+  return eCap(p)+' \u00b7 parte para '+(d0>0?'baixo':'cima');
+}
+function gemArcadas(n){
+  if(GEMX[n])return GEMX[n];
+  var L=[];
+  [1,-1].forEach(function(d0){
+    gemComps(n).forEach(function(c){
+      L.push({id:'G'+n+'.'+(L.length+1),num:L.length+1,dir0:d0,c:c,
+              g:c.map(function(k){return {n:k,e:k>1?'l':'d'};}),
+              cod:gemCod(c,d0),rot:gemNome(c,d0)});
+    });
+  });
+  return (GEMX[n]=L);
+}
 function arcadasPara(n){
   var ts=yostTabsDe(n); if(!ts)return ARCADAS;
   if(ARCX[n])return ARCX[n];
@@ -3356,7 +3437,8 @@ function ligaFiltroLig(){
 }
 /* para cada nota: direção do arco (1 baixo, -1 cima), estilo, lugar no grupo */
 function aplicaArcada(n,f){
-  var out=[],d=1,i=0,gi=0;
+  /* dir0 = -1 faz o grupo partir para cima, como metade das maneiras de Geminiani */
+  var out=[],d=(f&&f.dir0===-1)?-1:1,i=0,gi=0;
   while(i<n){
     var g=f.g[gi%f.g.length], cnt=(g.n===0)?(n-i):Math.min(g.n,n-i);
     for(var j=0;j<cnt;j++)out.push({dir:d,e:g.e,ini:(j===0),fim:(j===cnt-1),tam:cnt,pos:j});
@@ -3730,9 +3812,18 @@ function desenhaArco(EST){
   if(S.aReg==null)S.aReg=1;
   if(S.aLig==null)S.aLig=0;
   if(S.aModo==='dedos'){desenhaCruzDedos(EST);return;}
-  var duplas=(S.aModo==='duplas');
-  var CJ=conjuntos(), cj, L, pad;
-  if(duplas){
+  var duplas=(S.aModo==='duplas'), gem=(S.aModo==='gem');
+  var CJ=conjuntos(), cj, L, pad, nG=0;
+  if(gem){
+    if(S.aGemN==null)S.aGemN=4;
+    nG=S.aGemN;
+    if(S.aCj==null||S.aCj>=CJ.length)S.aCj=0;
+    cj=CJ[S.aCj];
+    L=gemArcadas(nG);
+    if(S.aGem==null||S.aGem>=L.length)S.aGem=0;
+    pad={id:'gem',rot:numx(nG)+' notas',v:[]};
+    for(var ig=0;ig<nG;ig++)pad.v.push(ig%cj.n);
+  }else if(duplas){
     var P=paresDe();
     cj={duplas:true,pares:P,rot:'cordas duplas'};
     L=padroesDuplas();
@@ -3749,22 +3840,39 @@ function desenhaArco(EST){
         :(golpe.reg==='equi')?{k:'equi',rot:'no ponto de equilíbrio',a:0.24,b:0.24+(golpe.frac||0.1)}
         :(function(){var R=REGS[S.aReg],m=(R.a+R.b)/2,hh=(golpe.frac||0.25)/2;
            return {k:R.k,rot:R.rot,a:Math.max(0.02,m-hh),b:Math.min(0.98,m+hh)};})();
-  var rev=duplas?null:achaReverso(cj.n,pad.v), pad0=pad;
+  var rev=(duplas||gem)?null:achaReverso(cj.n,pad.v), pad0=pad;
   /* com o movimento reverso: o padrão seguido do seu reverso, no mesmo estudo (Yost) */
-  if(!duplas&&S.fRev){var rv=(rev&&rev!==pad)?rev.v:pad.v.slice().reverse();
+  if(!duplas&&!gem&&S.fRev){var rv=(rev&&rev!==pad)?rev.v:pad.v.slice().reverse();
     pad={rot:pad.rot,v:pad.v.concat(rv),nBase:pad.v.length};}
-  var LA=arcadasPara(pad.v.length), f=arcadaDe(pad.v.length), m=aplicaArcada(pad.v.length,f);
+  var LA=gem?L:arcadasPara(pad.v.length), f=gem?L[S.aGem]:arcadaDe(pad.v.length), m=aplicaArcada(pad.v.length,f);
   if(S._aN!==pad.v.length){S._aN=pad.v.length;S.aComp=null;}
   var o=[];
-  o.push('<section class="q"><h3>'+eCap(pad.rot)+' \u00b7 '+(duplas?'cordas duplas':cj.rot)+'</h3>');
+  o.push('<section class="q"><h3>'+(gem?('Maneiras de arquear '+numx(nG)+' notas \u00b7 '+cj.rot)
+      :(eCap(pad.rot)+' \u00b7 '+(duplas?'cordas duplas':cj.rot)))+'</h3>');
   o.push('<p class="note">Estudo da mão direita: as cordas soam soltas, para que a atenção fique inteira no arco. '+
-    (duplas?'Nas cordas duplas o arco percorre duas cordas ao mesmo tempo, de modo igual e seguro; os dedos pousam juntos (Kummer, §13).'
+    (gem?'Geminiani reúne num só exemplo <b>todas</b> as maneiras de arquear um grupo: 2 notas de 4 maneiras, 3 de 8, 4 de 16, 5 de 32 e 6 de 64 — na gravura de 1751 estão numeradas 62. Cada maneira é uma divisão do grupo em arcadas, ligadas ou soltas, mais o sentido em que se parte: (g) para baixo, (s) para cima.'
+    :duplas?'Nas cordas duplas o arco percorre duas cordas ao mesmo tempo, de modo igual e seguro; os dedos pousam juntos (Kummer, §13).'
           :'Yost trata o cruzamento de cordas como a maior dificuldade do arco, e manda praticar cada movimento junto com o seu reverso.')+'</p>');
-  o.push(minisArco(duplas?'duplas':'cruz',golpe,CJ,!duplas));
+  o.push(minisArco(gem?'gem':(duplas?'duplas':'cruz'),golpe,CJ,!duplas));
   o.push('<p class="note" style="margin:-4px 0 12px"><b>'+golpe.n+'. '+golpe.nome+'</b> \u2014 '+golpe.nota+' Dinâmica: '+golpe.din+'. '+
     (golpe.reg==='movel'?'Aqui, '+reg.rot+'.':'')+'</p>');
   o.push('<div class="painel arcoFixo">'+svgBarraArco(reg.a,reg.b,EST).svg+'</div>');
-  o.push('<div class="painel cordasFixo">'+(duplas?svgDuplas(cj.pares,pad,m,EST):svgCruzamento(cj,pad,m,EST))+repLinha(duplas?'':'<label class="cx rev"><input type="checkbox" id="fRev"'+(S.fRev?' checked':'')+'> com o movimento reverso</label>')+'</div>');
+  o.push('<div class="painel cordasFixo">'+(duplas?svgDuplas(cj.pares,pad,m,EST):svgCruzamento(cj,pad,m,EST))+repLinha((duplas||gem)?'':'<label class="cx rev"><input type="checkbox" id="fRev"'+(S.fRev?' checked':'')+'> com o movimento reverso</label>')+'</div>');
+  if(gem){
+    o.push('<div class="dFila gemFila"><div class="dFilaTopo"><span class="rot">Exemplo XVI \u00b7 '+numx(nG)+' notas</span>'
+      +'<button class="dIr" id="gIr" aria-expanded="false" aria-controls="gTodos">Ir para outra</button></div>');
+    o.push('<div class="dLinhaG"><button class="dnB" id="gAnt" aria-label="Maneira anterior">\u2039</button>'
+      +'<span class="gemFig">'+svgArcada(f,nG,false)+'</span>'
+      +'<button class="dnB" id="gProx" aria-label="Próxima maneira">\u203a</button></div>');
+    o.push('<div class="dBarra" role="progressbar" aria-valuemin="1" aria-valuemax="'+L.length+'" aria-valuenow="'+(S.aGem+1)+'" aria-label="Avanço nas maneiras"><i style="width:'+Math.max(2,Math.round((S.aGem+1)/L.length*100))+'%"></i></div>');
+    o.push('<span class="dConta">'+(S.aGem+1)+' de '+L.length+' \u00b7 '+(f.dir0>0?'parte para baixo':'parte para cima')+' \u00b7 <b>'+f.cod+'</b></span></div>');
+    o.push('<div class="dTodos" id="gTodos" hidden><p class="rot">As '+L.length+' maneiras de '+numx(nG)+' notas</p><div class="pads fms n'+nG+'">');
+    L.forEach(function(x,i2){var sel=(i2===S.aGem);
+      o.push('<button class="cel fm'+(sel?' sel':'')+'" data-gem="'+i2+'" aria-pressed="'+(sel?'true':'false')+'" title="'+x.rot+'">'+
+        svgArcada(x,nG,sel)+'<span>'+x.cod+'</span></button>');});
+    o.push('</div></div>');
+    o.push('<p class="note">Geminiani adverte contra puxar o arco para baixo na primeira nota de cada compasso \u2014 «aquela regra miserável» \u2014 e contra marcar o tempo com o arco. Por isso metade das maneiras parte para cima.</p>');
+  }else{
   o.push(gradeArcadas(LA,pad.v.length));
   o.push('<p class="rot">Padrão</p><div class="pads pps">');
   L.forEach(function(x,i2){
@@ -3776,12 +3884,33 @@ function desenhaArco(EST){
     if(rev&&rev!==pad0) o.push('<p class="note">O reverso deste movimento é <b>'+rev.rot+'</b>: pratique os dois no mesmo estudo, como pede Yost.</p>');
     else o.push('<p class="note">Este movimento é o seu próprio reverso: lido de trás para a frente, dá o mesmo caminho.</p>');
   }
-  o.push('<p class="note" style="margin-top:14px">Procedimento de Gaylord Yost, <i>The Key to the Mastery of Bowing</i> (1938): os seis golpes fundamentais, as fórmulas de arcada e o cruzamento de cordas com os movimentos reversos. As cordas duplas seguem também Kummer, op. 60, §13. Obras em domínio público; os padrões aqui são gerados para as cordas deste instrumento e não reproduzem a notação dos originais.</p>');
+  }
+  if(gem)o.push('<p class="note" style="margin-top:14px">Francesco Geminiani, <i>A Arte de Tocar Violino</i>, op. IX (Londres, 1751), Exemplo XVI \u2014 obra em domínio público. As maneiras são geradas aqui para as cordas deste instrumento; a numeração é a das divisões possíveis, não a da gravura. O grupo de notas é o que Geminiani chama de aprendizado da arte de arquear: «o aprendiz deve ser incansável na prática deste Exemplo».</p>');
+  else o.push('<p class="note" style="margin-top:14px">Procedimento de Gaylord Yost, <i>The Key to the Mastery of Bowing</i> (1938): os seis golpes fundamentais, as fórmulas de arcada e o cruzamento de cordas com os movimentos reversos. As cordas duplas seguem também Kummer, op. 60, §13. Obras em domínio público; os padrões aqui são gerados para as cordas deste instrumento e não reproduzem a notação dos originais.</p>');
   o.push('</section>');
   document.getElementById('conteudo').innerHTML=o.join('');
   document.getElementById('titulo').textContent='Arco \u00b7 '+I.nome;
-  ligaMinis();
+  ligaMinis(function(c){ if(c==='aGemN'||c==='aModo'||c==='aCj')S.aGem=0; });
   ligaRep(function(){if(!arcoTocando())guiaArco(-1);});
+  if(gem){
+    var vaiG=function(d){ S.aGem=(S.aGem+d+L.length)%L.length; desenha();
+      var t=document.getElementById('aToca'); if(t)t.click(); };
+    var gA=document.getElementById('gAnt'), gP=document.getElementById('gProx');
+    if(gA)gA.addEventListener('click',function(){vaiG(-1);});
+    if(gP)gP.addEventListener('click',function(){vaiG(1);});
+    var gIr=document.getElementById('gIr'), gTT=document.getElementById('gTodos');
+    if(gIr&&gTT)gIr.addEventListener('click',function(){
+      var abre=gTT.hidden; gTT.hidden=!abre;
+      this.setAttribute('aria-expanded',abre?'true':'false');
+      this.textContent=abre?'Fechar a lista':'Ir para outra';
+      if(abre){var s=gTT.querySelector('.cel.sel'); if(s&&s.scrollIntoView)s.scrollIntoView({block:'nearest'});}});
+    Array.prototype.forEach.call(document.querySelectorAll('.cel[data-gem]'),function(b){
+      b.addEventListener('click',function(){
+        var v=parseInt(b.getAttribute('data-gem'),10);
+        if(v===S.aGem&&arcoTocando()){document.getElementById('aToca').click();return;}
+        S.aGem=v; desenha();
+        var t=document.getElementById('aToca'); if(t)t.click();});});
+  }
   Array.prototype.forEach.call(document.querySelectorAll('.pads .cel[data-lig]'),function(b){
     b.addEventListener('click',function(){var i3=parseInt(b.getAttribute('data-lig'),10);
       if(i3===S.aLig&&arcoTocando()){document.getElementById('aToca').click();return;}
@@ -4360,19 +4489,23 @@ function desenhaDedos(EST){
    execução é gerada da escala e da posição escolhidas, e as duas soam. */
 var ORN=[
  {id:'apoL', nome:'Apojatura longa', princ:2,
-  regra:'Vale metade do valor da nota principal e tira-lhe outro tanto, quando esta se pode dividir em duas partes iguais.'},
+  regra:'Vale metade do valor da nota principal e tira-lhe outro tanto, quando esta se pode dividir em duas partes iguais.',
+  gem:'Exprime amor, afeição, prazer. Deve ser feita bastante longa, dando-lhe mais da metade do valor da nota a que pertence, crescendo o som aos poucos e, perto do fim, forçando um pouco o arco.'},
  {id:'apoLp', nome:'Apojatura em nota pontuada', princ:3,
   regra:'Se a nota principal for de divisão desigual, a apojatura recebe a metade maior do valor dela: dois terços para a apojatura, um terço para a principal.'},
  {id:'apoB', nome:'Apojatura breve', princ:1,
-  regra:'Liga-se rapidamente à nota principal. Costuma marcar-se com um traço atravessando a haste, para distingui-la da longa.'},
+  regra:'Liga-se rapidamente à nota principal. Costuma marcar-se com um traço atravessando a haste, para distingui-la da longa.',
+  gem:'Feita curta, perde muito daquelas qualidades de amor e ternura, mas sempre terá efeito agradável, e pode ser acrescentada a qualquer nota que se queira.'},
  {id:'apoD', nome:'Apojatura dupla', princ:1,
   regra:'A apojatura pode ser formada por uma ou por várias notas. Na dupla, duas notas pequenas conduzem à principal por graus conjuntos.'},
  {id:'grup', nome:'Grupeto', princ:1.5,
   regra:'Indica-se com o sinal do grupeto e exige sempre, como notas auxiliares, a nota imediatamente superior e a imediatamente inferior à principal. Se uma delas tiver de ser elevada ou abaixada, junta-se ao sinal um acidente: acima dele para a auxiliar superior, abaixo para a inferior.'},
  {id:'mord', nome:'Mordente', princ:1.5,
-  regra:'Executa-se muito depressa e redondo: a principal, a auxiliar inferior e a principal outra vez.'},
+  regra:'Executa-se muito depressa e redondo: a principal, a auxiliar inferior e a principal outra vez.',
+  gem:'Serve a paixões diversas: forte e prolongado, exprime fúria, raiva, resolução; menos forte e mais curto, alegria e satisfação; bem suave e crescendo a nota, horror, medo, tristeza, lamentação.'},
  {id:'tril', nome:'Trinado', princ:2,
-  regra:'Alternância rápida da nota escrita com a imediatamente superior, de meio tom ou de tom inteiro conforme a escala da tonalidade. Todo trinado deve, em regra, ter uma terminação, formada pela nota abaixo da principal e por esta mesma.'},
+  regra:'Alternância rápida da nota escrita com a imediatamente superior, de meio tom ou de tom inteiro conforme a escala da tonalidade. Todo trinado deve, em regra, ter uma terminação, formada pela nota abaixo da principal e por esta mesma.',
+  gem:'O trinado simples é próprio para movimentos rápidos, e passa-se logo, depois dele, à nota seguinte. Com volteio, rápido e longo, exprime alegria; curto, e continuando a nota de forma simples e suave, exprime as paixões mais ternas.'},
  {id:'trilP',nome:'Trinado preparado', princ:2,
   regra:'Muitas vezes prepara-se o trinado pela nota imediatamente abaixo da principal. A terminação continua obrigatória.'},
  {id:'trilA',nome:'Trinado que acelera', princ:4,
@@ -4516,6 +4649,7 @@ function desenhaOrn(EST){
   });
   o.push('</div>');
   o.push('<p class="note">'+orn.regra+'</p>');
+  if(orn.gem)o.push('<p class="note gemN"><b>O que exprime</b> \u2014 '+orn.gem+' <i>(Geminiani, 1751, Exemplo XVIII)</i></p>');
   o.push('<div class="ctrl2">');
   o.push('<label class="cx">Corda <select id="oC">'+ESTR.map(function(s2,i){return '<option value="'+i+'"'+(i===S.oC?' selected':'')+'>'+s2[0]+'</option>';}).join('')+'</select></label>');
   o.push('<label class="cx">Nota principal <select id="oD">'+opcoes.map(function(x){
@@ -4536,6 +4670,12 @@ function desenhaOrn(EST){
     '<button class="b sec" id="oCompara">Comparar com a nota seca</button>'+
     '<button class="b sec" id="oCtx">Dentro da escala</button>'+
     '<span class="cont" id="oCont" aria-live="polite"></span></div>');
+  o.push('<div class="gemCart"><span class="rot">Trinado fechado \u00b7 o vibrato</span>'+
+    '<p>Geminiani fecha a lista dos catorze ornamentos com um que, diz ele, <b>não pode ser descrito com notas</b>: o trinado fechado, que hoje chamamos vibrato. '+
+    'Para executá-lo, pressione firme o dedo sobre a corda e mova o punho para dentro e para fora, de modo lento e regular. '+
+    'Prolongado, crescendo o som aos poucos, aproximando o arco do cavalete e terminando muito forte, exprime majestade e dignidade; mais curto, mais baixo e mais suave, aflição e medo. '+
+    'Em notas curtas, serve só para tornar o som mais agradável \u2014 e por isso, diz ele, deve ser usado tantas vezes quanto possível.</p>'+
+    '<p class="dica">Este é o único ornamento da lista que a ferramenta não toca: ele vive na mão, não na altura das notas.</p></div>');
   o.push('<p class="note" style="margin-top:14px">Segundo F. A. Kummer, <i>Método de violoncelo para o primeiro ensino</i>, op. 60, §12, «Ornamentos: apojatura, grupeto, mordente e trinado», que grava cada um em duas pautas, «Escrita» e «Execução». Aqui a execução é gerada da escala e da posição escolhidas, com a corda e o dedo de cada nota auxiliar, e vale para os quatro instrumentos. '+
     (orn.id.indexOf('tril')===0?'Lee (op. 30) acrescenta uma regra de mão esquerda: se o batimento se faz com o 4.º dedo sobre um tom inteiro, o 3.º deve bater ao mesmo tempo.':'')+'</p>');
   o.push('</section>');
