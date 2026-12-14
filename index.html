@@ -806,12 +806,19 @@ body.estreito .oitMapa{max-width:none!important}
 .passo .ptx{flex:1 1 260px;min-width:0}
 .passo .pseg{font:inherit;font-weight:800;font-size:14px;color:#fff;background:var(--accent);border:none;border-radius:999px;padding:7px 14px;cursor:pointer;min-height:38px;white-space:nowrap}
 .passo .pfe{font:inherit;font-size:20px;line-height:1;color:var(--body);background:transparent;border:none;cursor:pointer;padding:4px 6px;min-height:38px}
-.guiaFundo{position:fixed;inset:0;top:0;right:0;bottom:0;left:0;z-index:100;background:rgba(23,48,47,.55);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.guiaFundo{position:fixed;inset:0;top:0;right:0;bottom:0;left:0;z-index:100;background:rgba(23,48,47,.55);display:block;padding:24px 12px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
 .guiaFundo[hidden]{display:none}
-.guia{width:100%;max-width:720px;background:var(--card);border-radius:22px;box-shadow:0 18px 50px rgba(20,48,46,.3);padding:22px 22px 18px;color:var(--body);margin:auto 0}
+.guia{width:100%;max-width:720px;background:var(--card);border-radius:22px;box-shadow:0 18px 50px rgba(20,48,46,.3);padding:22px 22px 18px;color:var(--body);margin:0 auto}
 .guia h2{font-size:24px;line-height:1.2;color:var(--ink);margin:0 0 6px;font-weight:800}
 .guia h3{font-size:16px;color:var(--ink);margin:18px 0 8px;font-weight:800}
 .guia p{margin:0 0 8px}
+.gDet{margin:18px 0 0;border-top:1px solid var(--line);padding-top:4px}
+.gDet>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font:700 17px/1.3 Nunito,system-ui,sans-serif;color:var(--tinta);padding:10px 2px;min-height:44px}
+.gDet>summary::-webkit-details-marker{display:none}
+.gDet>summary::after{content:'';width:10px;height:10px;border-right:2.5px solid var(--tinta);border-bottom:2.5px solid var(--tinta);transform:rotate(45deg) translateY(-2px);opacity:.55;transition:transform .15s}
+.gDet[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
+.gDet>summary:focus-visible{outline:3px solid var(--ouro);outline-offset:2px;border-radius:10px}
+.gDet h3{margin-top:14px}
 .guia .gTopo{display:flex;align-items:center;gap:12px;margin:0 0 10px;position:sticky;top:0;z-index:3;background:var(--card);padding:6px 0 8px}
 .guia .gTopo svg{width:48px;height:48px;min-width:0!important;flex:none}
 .guia .gX{margin-left:auto;align-self:flex-start;font:inherit;font-size:26px;line-height:1;color:var(--body);background:transparent;border:none;cursor:pointer;padding:2px 8px;min-height:40px}
@@ -854,8 +861,19 @@ body.estreito .oitMapa{max-width:none!important}
 @media (max-width:720px){
  .btGuia{padding:6px 10px;font-size:13px;min-height:36px}
  .btGuia .gtx{display:none}
- .guiaFundo{padding:0;align-items:flex-start}
- .guia{border-radius:0;min-height:100%;margin:0;padding:0 16px calc(10px + env(safe-area-inset-bottom))}
+ .guiaFundo{padding:0}
+ /* no celular o topo e o rodapé do guia ficam presos à tela, e não à rolagem:
+    assim a saída está sempre ali, mesmo que a rolagem falhe no aparelho */
+ .guia{border-radius:0;min-height:100%;margin:0;padding:72px 16px calc(132px + env(safe-area-inset-bottom))}
+ #guiaFundo .gTopo{position:fixed;top:0;left:0;right:0;z-index:6;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;margin:0}
+ #guiaFundo .gTopo h2{font-size:19px}
+ #guiaFundo .gMarca{width:34px;height:34px}
+ #guiaFundo .gPe{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);margin:0;border-top:1px solid var(--line);padding:9px 16px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -10px 18px -14px rgba(20,48,46,.6)}
+ #guiaFundo .guia>p:first-of-type{font-size:15px}
+ .guia h3{margin:16px 0 8px}
+ .gNiv button{padding:10px 11px}
+ .gNiv .gnN{font-size:15px}
+ .gNiv .gnD{font-size:12.5px}
  .guia h2{font-size:21px}
  .gInst{grid-template-columns:repeat(2,minmax(0,1fr))}
  .gPassos{grid-template-columns:1fr}
@@ -1296,23 +1314,24 @@ body.tabH .rot:has(+ .ligF) .dica{display:none}
 <p class="gNota">Não é preciso terminar a técnica para chegar à música: em todo estudo você passa pelas quatro áreas, um pouco de cada. Toque numa etapa para ir até lá.</p>
 <ol class="gCiclo" id="gCiclo"></ol>
 <p class="gNota"><b>Hoje</b>, com a sua Rotina, abre e fecha a volta: no começo diz o que estudar; no fim, você marca o que fez e pensa no que repetir amanhã.</p>
-<h3>4. O mapa da ferramenta</h3>
+<details class="gDet" open><summary><span>4. O mapa da ferramenta</span></summary>
 <ul class="gPassos">
 <li><button type="button" data-g="i" data-aba="tInst"><span class="gn">Área · Instrumento</span><span class="gt">Conhecer e afinar</span><span class="gd">As partes do instrumento, as cordas e as posições, e o <b>Afinador</b>.</span></button></li>
 <li><button type="button" data-g="t" data-aba="tArco"><span class="gn">Área · Técnica</span><span class="gt">Arco, dedos e mudanças</span><span class="gd">Os movimentos que fazem o som e a afinação. É o aquecimento de cada dia.</span></button></li>
 <li><button type="button" data-g="m" data-aba="tEsc"><span class="gn">Área · Música</span><span class="gt">Escalas, arpejos e mais</span><span class="gd">As tonalidades, com a digitação de cada nota, para ouvir e tocar junto.</span></button></li>
 <li><button type="button" data-g="p" data-aba="tExp"><span class="gn">Área · Prática</span><span class="gt">Ouvido, leitura e repertório</span><span class="gd">Jogos de ouvido, intervalos, compassos e canções brasileiras.</span></button></li>
-</ul>
-<h3>Dicas</h3>
+</ul></details>
+<details class="gDet" open><summary><span>Dicas</span></summary>
 <ul class="gDicas">
 <li>Em cada aba, o botão <b>Ajustar</b> muda a tonalidade, a posição, o arco e a velocidade.</li>
 <li>Comece devagar. Aumente a velocidade só quando a afinação estiver segura.</li>
 <li>No celular, instale a ferramenta: no menu do navegador, toque em <b>Instalar app</b> ou <b>Adicionar à Tela de Início</b>. Depois ela funciona sem internet.</li>
 <li>O Autônomos não substitui o professor. Leve as suas dúvidas para a aula.</li>
-</ul>
-<h3>Fale com a gente</h3>
+</ul></details>
+<details class="gDet" open><summary><span>Fale com a gente</span></summary>
 <p class="gNota">O Autônomos é feito com quem usa. Conte o que funcionou, o que faltou e como você estuda.</p>
 <div class="ctLista"><a class="ctItem" href="mailto:reuel.aulas@gmail.com?subject=Aut%C3%B4nomos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span><b>E-mail</b><span>reuel.aulas@gmail.com</span></span></a><a class="ctItem" href="https://www.instagram.com/moda.docente/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg><span><b>@moda.docente</b><span>MODA · Movimento de Orientação do Docente de Arte</span></span></a><button type="button" class="ctItem ctAval" data-aval="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/></svg><span><b>Avaliar o Autônomos</b><span>Dê de 1 a 5 estrelas e conte o que achou</span></span></button></div>
+</details>
 <div class="gPe"><div class="gOpc"><label><input type="checkbox" id="guiaDicas" checked> Mostrar a etapa da sessão no alto de cada aba</label></div><div class="gBts"><button type="button" class="gSec" id="guiaInst">Conhecer o instrumento</button><button type="button" class="gOk" id="guiaOk">Começar o estudo de hoje</button></div></div>
 </section>
 </div>
@@ -9371,15 +9390,40 @@ carregaAmostras();
 
   /* abrir e fechar */
   var antes=null;
+  /* a página de trás é presa pelo corpo, e não pelo documento: no iOS prender o
+     documento tira a rolagem também de dentro da camada aberta. Uma trava só,
+     partilhada, para o guia e a avaliação não se atrapalharem */
+  if(!window.travaFundo)window.travaFundo=function(liga){
+    var b=document.body;
+    if(liga){
+      if(b.hasAttribute('data-trava'))return;
+      var y=window.pageYOffset||document.documentElement.scrollTop||0;
+      b.setAttribute('data-trava',y);
+      b.style.position='fixed'; b.style.top=(-y)+'px'; b.style.left='0'; b.style.right='0'; b.style.width='100%';
+    }else{
+      if(!b.hasAttribute('data-trava'))return;
+      var y2=parseInt(b.getAttribute('data-trava')||'0',10)||0;
+      b.removeAttribute('data-trava');
+      b.style.position=''; b.style.top=''; b.style.left=''; b.style.right=''; b.style.width='';
+      try{window.scrollTo(0,y2);}catch(e){}
+    }
+  };
+  function prende(){window.travaFundo(true);}
+  function solta(){window.travaFundo(false);}
   function abre(foco){
     antes=document.activeElement; if(cxDicas)cxDicas.checked=dicasOn(); if(cxTodas)cxTodas.checked=todas();
     if(sI)marca(gInst,'data-k',sI.value); marca(gNiv,'data-n',nivel());
-    fundo.hidden=false; document.documentElement.style.overflow='hidden';
+    /* no celular o guia abre curto: as seções longas ficam fechadas até serem tocadas */
+    var curto=(window.innerWidth||0)<=720;
+    Array.prototype.forEach.call(fundo.querySelectorAll('.gDet'),function(d,i){
+      if(curto&&!(foco&&foco.contains&&foco.contains(d)))d.removeAttribute('open'); else d.setAttribute('open','');
+    });
+    fundo.hidden=false; prende();
     if(foco&&foco.scrollIntoView){try{foco.scrollIntoView({block:'center'});}catch(e){}}
     var f=(foco&&foco.querySelector('button[aria-pressed="true"]'))||fundo.querySelector('#gInst button[aria-pressed="true"]')||fundo.querySelector('button'); if(f)f.focus();
   }
   function fecha(volta){
-    fundo.hidden=true; document.documentElement.style.overflow=''; grava(K_VISTO,'1');
+    fundo.hidden=true; solta(); grava(K_VISTO,'1');
     /* a Rotina já desenhada passa a mostrar o nível novo */
     if(ativa()==='tRot'){var nb=document.querySelector('[data-rotn="'+nivel()+'"]'); if(nb&&!nb.classList.contains('sel'))nb.click();}
     if(volta===true&&antes&&antes!==document.body&&antes.focus){try{antes.focus();}catch(e){}}
@@ -9431,14 +9475,16 @@ carregaAmostras();
   function setNota(n){nota=n;pinta(document.getElementById('avEstrelas'),n);document.getElementById('avNotaTx').textContent=n?n+' de 5 · '+NOMES[n]:'Toque nas estrelas.';}
 
   var antes=null;
+  function prendeAv(){if(window.travaFundo)window.travaFundo(true);}
+  function soltaAv(){if(window.travaFundo)window.travaFundo(false);}
   function abre(n){
     if(guia&&!guia.hidden){guia.hidden=true;}
     antes=document.activeElement; if(n)setNota(n);
     document.getElementById('avOk').className='avOk'; document.getElementById('avOk').textContent='';
-    fundo.hidden=false; document.documentElement.style.overflow='hidden'; esconde();
+    fundo.hidden=false; prendeAv(); esconde();
     var f=fundo.querySelector('#avEstrelas button[aria-pressed="true"]')||fundo.querySelector('#avEstrelas button'); if(f)f.focus();
   }
-  function fecha(){fundo.hidden=true;document.documentElement.style.overflow='';if(antes&&antes!==document.body&&antes.focus){try{antes.focus();}catch(e){}}}
+  function fecha(){fundo.hidden=true;soltaAv();if(antes&&antes!==document.body&&antes.focus){try{antes.focus();}catch(e){}}}
   document.getElementById('avX').addEventListener('click',fecha);
   fundo.addEventListener('click',function(e){if(e.target===fundo)fecha();});
   document.addEventListener('keydown',function(e){if(!fundo.hidden&&e.key==='Escape'){e.preventDefault();fecha();}});
