@@ -294,6 +294,13 @@ body.estreito .painel.rola svg.figRit{min-width:0}
 body.estreito:not(.tabH) #dPauta,body.tabH:not(.celH) .dedCabe #dPauta{overflow:hidden}
 body.estreito:not(.tabH) #dPauta svg,body.tabH:not(.celH) .dedCabe #dPauta svg{display:block;width:100%!important;min-width:0!important;max-width:100%!important;height:var(--dedF,auto)!important;max-height:none!important}
 body.estreito:not(.tabH) #dDica,.dedCabe #dDica{display:none}
+/* a posição de cada dupla da escala: só se destaca quando muda */
+.dpPosL{letter-spacing:.02em}
+.dpPosL b{color:#0F5E63}
+.dpPosL .ig{opacity:.42}
+/* a pauta das cordas duplas nunca passa da largura, e nunca se estica */
+#dpPauta{overflow:hidden}
+#dpPauta svg{display:block;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;max-height:210px!important}
 /* tudo numa tela só: a fila, o braço, a pauta, a série e os botões */
 .dedCabe #dBraco{overflow:hidden;padding:4px 8px;margin:0 0 8px}
 .dedCabe #dBraco svg{display:block;width:100%!important;min-width:0!important;max-width:100%!important;height:var(--dedF,auto)!important;max-height:none!important}
@@ -1216,6 +1223,7 @@ body.tabH .rot:has(+ .ligF) .dica{display:none}
 <button id="tAfi" aria-pressed="false">Afinador</button>
 <button id="tArco" aria-pressed="false">Arco</button>
 <button id="tDed" aria-pressed="false">Dedos</button>
+<button id="tDup" aria-pressed="false">Duplas</button>
 <button id="tMud" aria-pressed="false">Mudança</button>
 <button id="tEsc" aria-pressed="true">Escalas</button>
 <button id="tArp" aria-pressed="false">Arpejos</button>
@@ -2084,6 +2092,7 @@ function pauta(lista,id,estreito,arc){
   var topoArc=arc?(estreito?46:56):0;
   /* ritmo e ornamento pedem ar acima: hastes, ligaduras e sinais */
   var temSinal=lista.some(function(q){return q.sinal;}), temLiga=lista.some(function(q){return q.liga;});
+  var temJunto=lista.some(function(q){return q.junto;});
   var topoOrn=ritmo?(estreito?26:32):0;
   if(temSinal||temLiga)topoOrn+=(estreito?20:26);
   /* hastes para baixo e as suas barras não podem cair sobre a linha dos dedos */
@@ -2095,10 +2104,14 @@ function pauta(lista,id,estreito,arc){
   /* a digitação escreve-se por cima da pauta, como nas partes de cordas: cada número logo acima da sua nota,
      por cima da haste, da barra, da ligadura e do ponto que ela tiver */
   var topoDedo=(estreito?13:16);
-  var YM=(estreito?22:30)+hi*(SP/2)+12+topoArc+topoOrn+topoDedo, H=YM+(-lo)*(SP/2)+(estreito?54:66)-(estreito?18:22)+(ritmo?(estreito?16:20):0)+extraD;
+  var YM=(estreito?22:30)+hi*(SP/2)+12+topoArc+topoOrn+topoDedo, H=YM+(-lo)*(SP/2)+(estreito?54:66)-(estreito?18:22)+(ritmo?(estreito?16:20):0)+extraD+(temJunto?(estreito?13:15):0);
   /* com ritmo, a largura de cada nota segue a sua duração */
-  var xs=[], xa=X0;
+  var xs=[], xa=X0, RX0=(estreito?7.4:9);
   lista.forEach(function(q,i){
+    /* corda dupla: a nota marcada «junto» soa com a anterior, no mesmo ponto do
+       tempo. Quando as duas são vizinhas na pauta, a de cima desloca-se para a
+       direita, como manda a gravação. */
+    if(q.junto&&i>0){ xs.push(xs[i-1]+(Math.abs(idxs[i]-idxs[i-1])<=1?RX0*1.85:0)); return; }
     xs.push(xa);
     xa+=ritmo?PASSO*Math.min(1.95,0.42+0.62*Math.pow(q.dur||1,0.42)):PASSO;
   });
@@ -2182,7 +2195,11 @@ function pauta(lista,id,estreito,arc){
       teto[i]=Math.min(y-RY*kp-1, dir>0?hy:1e9);
     } else teto[i]=y-RY*kp-1;
     dedoPos[i]=s.length; s.push('');
-    s.push('<text x="'+x+'" y="'+yCorda+'" font-size="'+(estreito?11:13)+'" text-anchor="middle" fill="#8b8276" pointer-events="none">'+q.corda+'</text>');
+    /* numa corda dupla os dois nomes vão um sob o outro, o da corda aguda em cima */
+    var yC=q.junto?yCorda:((lista[i+1]&&lista[i+1].junto)?(yCorda+(estreito?13:15)):yCorda);
+    /* em cordas duplas o par de cordas é sempre o mesmo: o nome só volta quando muda */
+    var poeC=!temJunto||i<2||!lista[i-2]||lista[i-2].corda!==q.corda;
+    if(poeC)s.push('<text x="'+x+'" y="'+yC+'" font-size="'+(estreito?11:13)+'" text-anchor="middle" fill="#8b8276" pointer-events="none">'+q.corda+'</text>');
     s.push('</g>');
   });
   /* as barras das notas curtas. Cada nível de barra liga os trechos seguidos
@@ -2223,7 +2240,10 @@ function pauta(lista,id,estreito,arc){
     if(yF)return; yF=[];
     lista.forEach(function(q,i){
       if(dedoPos[i]==null)return;
-      yF[i]=Math.max(fD+1,teto[i]-(estreito?4:5)); if(yF[i]-fD<topoF)topoF=yF[i]-fD;
+      yF[i]=Math.max(fD+1,teto[i]-(estreito?4:5));
+      /* numa corda dupla os dois números empilham-se: o da corda aguda por cima */
+      if(q.junto&&yF[i-1]!=null)yF[i]=Math.min(yF[i],yF[i-1]-fD-1);
+      if(yF[i]-fD<topoF)topoF=yF[i]-fD;
       s[dedoPos[i]]='<text x="'+xs[i]+'" y="'+yF[i]+'" font-size="'+fD+'" font-weight="800" text-anchor="middle" fill="'+SC[q.corda]+'" pointer-events="none">'+q.dedo+'</text>';
     });
   }
@@ -2404,7 +2424,7 @@ function desenha0(){
   var EST=estreitoQ();
   document.body.classList.toggle('estreito',EST);
   var alvo=document.getElementById('conteudo'),out=[];GUARDA={};MELSOBE=null;
-  var wa=document.getElementById('wrapArc'); if(wa)wa.hidden=(S.tipo==='arco'||S.tipo==='ded'||S.tipo==='orn'||S.tipo==='fun'||S.tipo==='inst'||S.tipo==='exp'||S.tipo==='rep'||S.tipo==='int'||S.tipo==='rot'||S.tipo==='cmp'||S.tipo==='oit'||S.tipo==='afi');
+  var wa=document.getElementById('wrapArc'); if(wa)wa.hidden=(S.tipo==='arco'||S.tipo==='dup'||S.tipo==='ded'||S.tipo==='orn'||S.tipo==='fun'||S.tipo==='inst'||S.tipo==='exp'||S.tipo==='rep'||S.tipo==='int'||S.tipo==='rot'||S.tipo==='cmp'||S.tipo==='oit'||S.tipo==='afi');
   if(S.tipo==='oit'){
     document.getElementById('selTon').disabled=false;document.getElementById('selPos').disabled=true;
     desenhaOit(EST);
@@ -2478,6 +2498,14 @@ function desenha0(){
     POS=posLista(); if(S.pos>=POS.length)S.pos=0;
     desenhaOrn(EST);
     document.getElementById('leg').innerHTML=ESTR.map(function(S2){return '<span><i style="background:'+SC[S2[0]]+'"></i>'+S2[0]+'</span>';}).join('');
+    document.getElementById('h1').textContent=subLinha();
+    return;
+  }
+  if(S.tipo==='dup'){
+    document.getElementById('selTon').disabled=false;document.getElementById('selPos').disabled=false;
+    POS=posLista(); if(S.pos>=POS.length)S.pos=0;
+    desenhaDuplas(EST);
+    document.getElementById('leg').innerHTML=ESTR.map(function(S3){return '<span><i style="background:'+SC[S3[0]]+'"></i>'+S3[0]+'</span>';}).join('');
     document.getElementById('h1').textContent=subLinha();
     return;
   }
@@ -4139,6 +4167,252 @@ function notasDoPadrao(acc,pd,nm,ol,pat){
   });
 }
 /* a corda, com os dedos da posição e o caminho da mão numerado */
+/* ---- cordas duplas ----
+   F. Geminiani, «The Art of Playing on the Violin» (1751), Exemplo XXII: todas as
+   duplas entre o uníssono e a oitava, repetidas com dedilhados diferentes em cada
+   Ordem. F. A. Kummer, op. 60, §13: «nas cordas duplas o arco deve percorrer duas
+   cordas ao mesmo tempo, de modo igual e seguro… os dedos devem pousar ao mesmo
+   tempo e com firmeza», com as escalas com a terça acima e com a sexta abaixo.
+   Ambas em domínio público; aqui as duplas são geradas da posição e da tonalidade
+   deste instrumento, não copiadas das gravuras. */
+var IVN={0:'uníssono',1:'2.ª menor',2:'2.ª maior',3:'3.ª menor',4:'3.ª maior',5:'4.ª justa',
+         6:'trítono',7:'5.ª justa',8:'6.ª menor',9:'6.ª maior',10:'7.ª menor',11:'7.ª maior',12:'8.ª justa'};
+var IVC={0:'1',1:'2m',2:'2M',3:'3m',4:'3M',5:'4J',6:'4A',7:'5J',8:'6m',9:'6M',10:'7m',11:'7M',12:'8J'};
+/* as notas da tonalidade que caem sob a mão, nesta corda e nesta posição */
+function dupOpc(acc,pd,ix){
+  var S0=ESTR[ix], nm=S0[0], ol=S0[1], om=EOMI[nm];
+  var ds=dedosDaPos(acc,pd,ol,nm);
+  return [{k:0,off:0}].concat(ds.map(function(d){return {k:d.k,off:d.off};}))
+    .filter(function(o){return nomeDe(om+o.off,acc).esc;})
+    .map(function(o){var n=nomeDe(om+o.off,acc);
+      return {k:o.k,off:o.off,midi:om+o.off,corda:nm,l:n.l,a:n.a,rotulo:rot(n.l,n.a,om+o.off)};});
+}
+function dupPares(){var o=[],i; for(i=0;i<ESTR.length-1;i++)o.push({i:i,rot:ESTR[i+1][0]+'–'+ESTR[i][0]}); return o;}
+/* um dedo não pode estar em duas alturas: o mesmo dedo nas duas cordas só vale
+   quando as alturas coincidem — e é justamente a quinta */
+function dupVale(a,g){return !(a.k&&g.k&&a.k===g.k&&a.off!==g.off);}
+function dupVaoRot(d){return d===1?'1 semitom':(d+' semitons');}
+function dupMao(d){
+  if(!d.ag.k&&!d.gr.k)return 'as duas soltas';
+  if(!d.ag.k||!d.gr.k)return 'uma solta e um dedo';
+  if(d.umDedo)return 'o mesmo dedo nas duas';
+  return d.vao===0?'os dois dedos na mesma altura':('a mão abre '+dupVaoRot(d.vao));
+}
+function dupMonta(a,g){
+  return {iv:a.midi-g.midi, ag:a, gr:g, vao:Math.abs(a.off-g.off),
+          umDedo:!!(a.k&&g.k&&a.k===g.k),
+          rot:IVN[a.midi-g.midi]||((a.midi-g.midi)+' semitons'),
+          cod:IVC[a.midi-g.midi]||String(a.midi-g.midi)};
+}
+/* o catálogo de Geminiani: todas as duplas do par, nesta posição e tonalidade */
+function duplasDe(acc,pd,iAg){
+  var A=dupOpc(acc,pd,iAg), G=dupOpc(acc,pd,iAg+1), out=[];
+  A.forEach(function(a){G.forEach(function(g){
+    if(!dupVale(a,g))return;
+    var iv=a.midi-g.midi; if(iv<0||iv>12)return;
+    out.push(dupMonta(a,g));
+  });});
+  out.sort(function(x,y){return (x.iv-y.iv)||(x.gr.midi-y.gr.midi)||(x.ag.midi-y.ag.midi);});
+  return out;
+}
+/* a escala em duplas de Kummer: cada nota da corda grave com o seu grau acima */
+function duplasPorGrau(acc,pd,iAg,passos){
+  var A=dupOpc(acc,pd,iAg), G=dupOpc(acc,pd,iAg+1), out=[];
+  G.forEach(function(g){
+    var alvo=((g.l+passos)%7+7)%7;
+    var cand=A.filter(function(a){return a.l===alvo&&a.midi>g.midi&&(a.midi-g.midi)<=12&&dupVale(a,g);});
+    cand.sort(function(x,y){return x.midi-y.midi;});
+    if(cand.length)out.push(dupMonta(cand[0],g));
+  });
+  out.sort(function(x,y){return x.gr.midi-y.gr.midi;});
+  return out;
+}
+/* o nome curto da posição, para a escala que muda de posição */
+function posCurto(pd){
+  var r=pd.rot, m=r.match(/^(\d+)\.ª posição/); if(m)return m[1]+'.ª';
+  m=r.match(/^Entre a (\d+)\.ª e a (\d+)\.ª/); if(m)return m[1]+'\u2013'+m[2];
+  m=r.match(/^Posição (.+)$/); if(m)return m[1].replace(' (m.P.)','');
+  if(/^Meia/.test(r))return 'meia';
+  return r;
+}
+/* a escala em duplas de uma oitava: sobe pelo par de cordas e muda de posição
+   quando a mão não alcança mais (Kummer, §13) */
+function duplasEscala(acc,iAg,passos,tonL,ipPref){
+  var POSL=posLista(), vistos={}, ordem=[];
+  POSL.forEach(function(pd,ip){
+    duplasPorGrau(acc,pd,iAg,passos).forEach(function(d){
+      var ch=d.gr.midi+'|'+d.ag.midi, v=vistos[ch];
+      if(!v){d.ip=ip; d.pos=posCurto(pd); vistos[ch]=d; ordem.push(d);}
+      else if(ip===ipPref&&v.ip!==ipPref){d.ip=ip; d.pos=posCurto(pd); ordem[ordem.indexOf(v)]=d; vistos[ch]=d;}
+    });
+  });
+  ordem.sort(function(a,b){return (a.gr.midi-b.gr.midi)||(a.ip-b.ip);});
+  if(!ordem.length)return ordem;
+  /* sobe uma oitava a partir da nota mais grave da tonalidade que o par alcança:
+     é onde a corda solta e a 1.ª posição ajudam o estudante */
+  var base=ordem[0].gr.midi;
+  return ordem.filter(function(d){return d.gr.midi<=base+12;});
+}
+/* as duas cordas lado a lado, com o dedo de cada uma e o vão entre elas */
+function bracoDuplas(acc,pd,iAg,dup,estreito){
+  var ag=ESTR[iAg], gr=ESTR[iAg+1];
+  var oA=dupOpc(acc,pd,iAg), oG=dupOpc(acc,pd,iAg+1);
+  var todos=oA.concat(oG), mx=Math.max.apply(null,todos.map(function(o){return o.off;}));
+  var X0=estreito?42:110, larg=estreito?262:500, W=X0+larg+(estreito?34:60);
+  var prim=Math.min.apply(null,todos.filter(function(o){return o.off>0;}).map(function(o){return o.off;}))||1;
+  var gap=1.6, span=Math.max(1,gap+(mx-prim)), passo=larg/span;
+  function x(off){return off===0?X0:X0+(gap+(off-prim))*passo;}
+  var R=Math.max(11,Math.min(estreito?15:18,passo*0.42));
+  var yA=estreito?42:52, yG=yA+(estreito?62:76), H=yG+R+(estreito?34:40), s=[];
+  s.push('<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="As duas cordas, com o dedo de cada uma">');
+  [[ag[0],yA,oA,dup.ag],[gr[0],yG,oG,dup.gr]].forEach(function(L){
+    var nm=L[0], y=L[1], opc=L[2], usa=L[3], cor=SC[nm];
+    s.push('<text x="4" y="'+(y+4)+'" font-size="'+(estreito?12:14)+'" font-weight="700" fill="'+cor+'">'+nm+'</text>');
+    s.push('<line x1="'+(X0-20)+'" y1="'+y+'" x2="'+(X0+larg+18)+'" y2="'+y+'" stroke="'+cor+'" stroke-width="2.2" opacity=".4"/>');
+    opc.forEach(function(o){
+      var xx=x(o.off), usado=(o.k===usa.k&&o.off===usa.off);
+      s.push('<g class="pt" tabindex="0" role="button" data-midi="'+o.midi+'" data-corda="'+nm+'" data-dedo="'+o.k+'" data-id="dup" aria-label="'+o.rotulo+', '+(o.k?o.k+'.º dedo':'corda solta')+(usado?', desta dupla':'')+'">');
+      s.push('<circle class="hit" cx="'+xx+'" cy="'+y+'" r="'+(R+10)+'" fill="transparent"/>');
+      s.push('<circle class="disco" cx="'+xx+'" cy="'+y+'" r="'+R+'" fill="'+(usado?(o.k?cor:'#FFFDF8'):'#FFFDF8')+'" stroke="'+cor+'" stroke-width="2.2" opacity="'+(usado?'1':'.38')+'"/>');
+      s.push('<text x="'+xx+'" y="'+(y+(estreito?4:5))+'" font-size="'+(estreito?13:15)+'" font-weight="800" text-anchor="middle" fill="'+(usado&&o.k?'#FFFDF8':cor)+'" opacity="'+(usado?'1':'.5')+'" pointer-events="none">'+o.k+'</text>');
+      s.push('</g>');
+      if(usado)s.push('<text x="'+xx+'" y="'+(y+R+(estreito?14:17))+'" font-size="'+(estreito?11:13)+'" font-weight="700" text-anchor="middle" fill="'+cor+'">'+o.rotulo+'</text>');
+    });
+  });
+  /* o vão da mão entre os dois dedos, só quando são dois dedos */
+  if(dup.ag.k&&dup.gr.k){
+    var xa=x(dup.ag.off), xg=x(dup.gr.off);
+    s.push('<line x1="'+xa+'" y1="'+(yA+R+2)+'" x2="'+xg+'" y2="'+(yG-R-2)+'" stroke="#8b8276" stroke-width="1.6" stroke-dasharray="4 3" opacity=".8"/>');
+    s.push('<text x="'+((xa+xg)/2+(estreito?16:20))+'" y="'+((yA+yG)/2+4)+'" font-size="'+(estreito?11.5:13)+'" font-weight="700" fill="#8b8276">'+
+      (dup.vao===0?'mesma altura':dupVaoRot(dup.vao))+'</text>');
+  }
+  s.push('</svg>');
+  return s.join('');
+}
+function desenhaDuplas(EST){
+  var K=eKey(EKEYS[S.ton]), acc=K.esc[0][1], POSL=posLista();
+  if(S.pos>=POSL.length)S.pos=0;
+  var pd=POSL[S.pos], PR=dupPares();
+  if(S.dpPar==null||S.dpPar>=PR.length)S.dpPar=0;
+  var iAg=PR[S.dpPar].i, par=PR[S.dpPar];
+  if(S.dpModo==null)S.dpModo=0;
+  if(S.dpRep==null)S.dpRep=2;
+  if(S.dpGrau==null)S.dpGrau=2;
+  var escala=(S.dpModo===1);
+  var GRAUS=[{v:2,rot:'terças',c:'3.ªs'},{v:5,rot:'sextas',c:'6.ªs'},{v:7,rot:'oitavas',c:'8.ªs'},{v:4,rot:'quintas',c:'5.ªs'}];
+  var todas=duplasDe(acc,pd,iAg);
+  var ivs=[]; todas.forEach(function(d){if(ivs.indexOf(d.iv)<0)ivs.push(d.iv);});
+  ivs.sort(function(a,b){return a-b;});
+  if(S.dpIv==null||ivs.indexOf(S.dpIv)<0)S.dpIv=(ivs.indexOf(4)>=0?4:(ivs.length?ivs[0]:null));
+  var lote=todas.filter(function(d){return d.iv===S.dpIv;});
+  if(S.dpIx==null||S.dpIx>=lote.length)S.dpIx=0;
+  var serie=escala?duplasEscala(acc,iAg,S.dpGrau,K.esc[0][2],S.pos):lote;
+  var atual=escala?null:lote[S.dpIx];
+  var o=[];
+  var tit=escala?('Escala em '+GRAUS.filter(function(g){return g.v===S.dpGrau;})[0].rot+' · cordas '+par.rot)
+                :(atual?(eCap(atual.rot)+' · cordas '+par.rot):('Cordas duplas · '+par.rot));
+  o.push('<section class="q"><h3>'+tit+' · '+(escala?('a partir da '+pd.rot.toLowerCase()):pd.rot)+'</h3>');
+  o.push('<p class="note">'+(escala
+    ? 'Kummer manda estudar a escala da tonalidade com o intervalo acima, as duas cordas ao mesmo tempo: «os dedos devem pousar ao mesmo tempo e com firmeza sobre as cordas». Aqui ela sobe uma oitava pelo par de cordas escolhido, na tonalidade escolhida, e muda de posição quando a mão não alcança mais.'
+    : 'Geminiani reúne no Exemplo XXII <b>todas</b> as duplas entre o uníssono e a oitava, cada uma com os seus dedos, «de modo que, em qualquer Ordem em que se encontre alguma delas, se saberá como tocá-la». Aqui elas são geradas para as cordas e a posição deste instrumento.')+'</p>');
+  o.push('<div class="minis">');
+  o.push(miniGrupo('Estudo','dpModo',[{v:0,t:'Catálogo',tit:'Todas as duplas, intervalo por intervalo (Geminiani, Exemplo XXII)'},
+                                      {v:1,t:'Escala',tit:'A escala da tonalidade em duplas (Kummer, §13)'}],S.dpModo));
+  o.push(miniGrupo('Cordas','dpPar',PR.map(function(x,i){return {v:i,t:x.rot,tit:'Par de cordas '+x.rot};}),S.dpPar));
+  if(escala)o.push(miniGrupo('Em','dpGrau',GRAUS.map(function(g){return {v:g.v,t:eCap(g.rot),c:g.c,tit:'A escala com a '+g.rot.replace(/s$/,'')+' acima'};}),S.dpGrau));
+  else if(ivs.length)o.push(miniGrupo('Intervalo','dpIv',ivs.map(function(k){
+    var n=todas.filter(function(d){return d.iv===k;}).length;
+    return {v:k,t:IVC[k]+' ('+n+')',c:IVC[k],tit:eCap(IVN[k])+': '+n+(n>1?' duplas':' dupla')};}),S.dpIv));
+  o.push('</div>');
+  if(!todas.length||(escala&&!serie.length)||(!escala&&!lote.length)){
+    o.push('<p class="aviso">Nesta posição e nesta tonalidade não sai nenhuma dupla neste par de cordas. Escolha outro par, acima, ou outra posição.</p></section>');
+    document.getElementById('conteudo').innerHTML=o.join('');
+    document.getElementById('titulo').textContent='Cordas duplas · '+I.nome+' · '+K.maior;
+    ligaMinis(function(c){ if(c!=='dpIx')S.dpIx=0; });
+    return;
+  }
+  /* a fila: uma dupla de cada vez, com as setas e a lista a um toque */
+  if(!escala){
+    o.push('<div class="dFila"><div class="dFilaTopo"><span class="rot">Exemplo XXII · '+eCap(atual.rot)+'</span>'
+      +'<button class="dIr" id="dpIr" aria-expanded="false" aria-controls="dpTodas">Ir para outra</button></div>');
+    o.push('<div class="dLinhaG"><button class="dnB" id="dpAnt" aria-label="Dupla anterior">‹</button>'
+      +'<b class="dGrande mono">'+atual.gr.rotulo+'–'+atual.ag.rotulo+'</b>'
+      +'<button class="dnB" id="dpProx" aria-label="Próxima dupla">›</button></div>');
+    o.push('<div class="dBarra" role="progressbar" aria-valuemin="1" aria-valuemax="'+lote.length+'" aria-valuenow="'+(S.dpIx+1)+'" aria-label="Avanço nas duplas"><i style="width:'+Math.max(3,Math.round((S.dpIx+1)/lote.length*100))+'%"></i></div>');
+    o.push('<span class="dConta">'+(S.dpIx+1)+' de '+lote.length+' · dedos <b>'+(atual.gr.k||'0')+'–'+(atual.ag.k||'0')+'</b> · '+
+      dupMao(atual)+'</span></div>');
+    o.push('<div class="dTodos" id="dpTodas" hidden><p class="rot">As '+lote.length+' de '+IVN[S.dpIv]+' nesta posição</p><div class="pads grade3">');
+    lote.forEach(function(d,i){
+      o.push('<button class="cel'+(i===S.dpIx?' sel':'')+'" data-dup="'+i+'" aria-pressed="'+(i===S.dpIx?'true':'false')+'">'+d.gr.rotulo+'–'+d.ag.rotulo+'<br><small>'+(d.gr.k||'0')+'–'+(d.ag.k||'0')+'</small></button>');
+    });
+    o.push('</div></div>');
+  }
+  var lista=[];
+  serieDaVez().forEach(function(d,i){
+    lista.push({midi:d.gr.midi,l:d.gr.l,a:d.gr.a,corda:d.gr.corda,dedo:d.gr.k,rotulo:d.gr.rotulo});
+    lista.push({midi:d.ag.midi,l:d.ag.l,a:d.ag.a,corda:d.ag.corda,dedo:d.ag.k,rotulo:d.ag.rotulo,junto:true});
+  });
+  function serieDaVez(){return escala?serie:[atual];}
+  GUARDA['dupP']={sobe:lista,desce:lista.slice().reverse()};
+  if(!escala)o.push('<div class="painel" id="dpBraco">'+bracoDuplas(acc,pd,iAg,atual,EST)+'</div>');
+  o.push('<div class="painel rola" id="dpPauta">'+pauta(lista,'dupP',EST)+'</div>');
+  if(escala){
+    o.push('<p class="note dpPosL">Posição de cada dupla: '+serie.map(function(d,i){
+      return (i>0&&serie[i-1].pos===d.pos)?('<span class="ig">'+d.pos+'</span>'):('<b>'+d.pos+'</b>');}).join(' \u00b7 ')+'</p>');
+    o.push('<p class="note">'+(serie.length===1?'Só sai uma dupla':'São '+serie.length+' duplas')+': a escala sobe uma oitava na corda '+ESTR[iAg+1][0]+', cada nota com o seu grau na corda '+ESTR[iAg][0]+'. Quando a mão não alcança mais, a posição muda \u2014 acima está a de cada dupla, e os dedos estão na pauta.'+
+      (serie.length<3?' Neste par de cordas esta tonalidade quase não se arma: experimente outro par ou outro intervalo.':'')+'</p>');
+  }
+  o.push('<div class="ctrl2"><label class="cx">Repetições <input type="number" id="dpRep" min="1" max="20" step="1" value="'+S.dpRep+'"></label></div>');
+  o.push('<div class="barra">'+
+    (escala?'<button class="b" id="dpToca">Tocar a escala</button>'
+           :'<button class="b" id="dpToca">Tocar esta</button>'+
+            '<button class="b sec" id="dpTudo">Percorrer as '+lote.length+'</button>'+
+            '<button class="b sec" id="dpAnt2">Anterior</button>'+
+            '<button class="b sec" id="dpProx2">Próximo</button>')+
+    '<span class="cont" id="dpCont" aria-live="polite"></span></div>');
+  o.push('<p class="note" style="margin-top:14px">F. Geminiani, <i>A Arte de Tocar Violino</i>, op. IX (Londres, 1751), Exemplo XXII, e F. A. Kummer, <i>Método de violoncelo</i>, op. 60, §13 — obras em domínio público. As duplas são geradas da posição, da tonalidade e das cordas deste instrumento, e não reproduzem a notação dos originais. Um dedo não pode estar em duas alturas: por isso o mesmo dedo nas duas cordas só aparece na quinta. O arco percorre as duas cordas ao mesmo tempo, de modo igual, e os dedos pousam juntos; estude devagar, que o assunto aqui é a afinação.</p>');
+  o.push('</section>');
+  document.getElementById('conteudo').innerHTML=o.join('');
+  document.getElementById('titulo').textContent='Cordas duplas · '+I.nome+' · '+K.maior;
+  ligaMinis(function(c){ if(c==='dpPar'||c==='dpIv'||c==='dpModo')S.dpIx=0; });
+  var elR=document.getElementById('dpRep');
+  if(elR)elR.addEventListener('change',function(){var v=parseInt(this.value,10); if(isNaN(v)||v<1)v=1; if(v>20)v=20; S.dpRep=v; this.value=v;});
+  function vaiD(n){ S.dpIx=(S.dpIx+n+lote.length)%lote.length; desenha();
+    var t=document.getElementById('dpToca'); if(t)t.click(); }
+  ['dpAnt','dpAnt2'].forEach(function(id){var b=document.getElementById(id); if(b)b.addEventListener('click',function(){vaiD(-1);});});
+  ['dpProx','dpProx2'].forEach(function(id){var b=document.getElementById(id); if(b)b.addEventListener('click',function(){vaiD(1);});});
+  var dIr=document.getElementById('dpIr'), dTT=document.getElementById('dpTodas');
+  if(dIr&&dTT)dIr.addEventListener('click',function(){
+    var abre=dTT.hidden; dTT.hidden=!abre;
+    this.setAttribute('aria-expanded',abre?'true':'false');
+    this.textContent=abre?'Fechar a lista':'Ir para outra';
+    if(abre){var s2=dTT.querySelector('.cel.sel'); if(s2&&s2.scrollIntoView)s2.scrollIntoView({block:'nearest'});}});
+  Array.prototype.forEach.call(document.querySelectorAll('.cel[data-dup]'),function(b){
+    b.addEventListener('click',function(){S.dpIx=parseInt(b.getAttribute('data-dup'),10);desenha();
+      var t=document.getElementById('dpToca'); if(t)t.click();});});
+  function toca(btn,L,rep){
+    if(TOCANDO&&TOCANDO.el===btn){paraTudo();return;}
+    paraTudo(); if(!audio())return; marcaBotao(btn);
+    var passo=60/S.bpm*2, t=0, ev=[], cont=document.getElementById('dpCont');
+    for(var r=0;r<(rep||1);r++)L.forEach(function(d,i){
+      ev.push({t:t,midis:[d.gr.midi,d.ag.midi],dur:passo*0.92,
+        vis:(function(dd,ii,rr){return function(){
+          acende('dupP',dd.gr.corda,dd.gr.k,dd.gr.midi,ii*2,520);
+          acende('dupP',dd.ag.corda,dd.ag.k,dd.ag.midi,ii*2+1,520);
+          acende('dup',dd.gr.corda,dd.gr.k,dd.gr.midi,null,520);
+          acende('dup',dd.ag.corda,dd.ag.k,dd.ag.midi,null,520);
+          if(cont)cont.textContent=(L.length>1?(ii+1)+' de '+L.length:'')+((rep||1)>1?((L.length>1?' · ':'')+'repetição '+(rr+1)+' de '+rep):'');
+        };})(d,i,r)});
+      t+=passo;
+    });
+    metAplica(ev,60/S.bpm,t);
+    agendaSeq(ev,function(){restauraBotao(); if(cont)cont.textContent='';},false,0);
+  }
+  var bT=document.getElementById('dpToca');
+  if(bT)bT.addEventListener('click',function(){toca(this,serieDaVez(),S.dpRep);});
+  var bTd=document.getElementById('dpTudo');
+  if(bTd)bTd.addEventListener('click',function(){toca(this,lote,1);});
+}
 function bracoDedos(acc,pd,nm,ol,pat,estreito){
   var ds=offsDe(acc,pd,ol).filter(function(d){
     return !(I.permite&&pd.tipo==='simandl')||I.permite(pd.p,nm,d.k);});
@@ -8297,6 +8571,7 @@ var ROT_MAPA=[
  {nome:'Técnica',cor:'var(--gt)',cor2:'#E0F0EE',abas:[
   ['tArco','Arco','Cordas soltas, golpes de arco e cruzamento de cordas.',0],
   ['tDed','Dedos','Todos os padrões de quatro notas, um por um ou em série.',0],
+  ['tDup','Duplas','As duas cordas ao mesmo tempo: o catálogo por intervalo e a escala em duplas.',2],
   ['tMud','Mudança','Exercícios de mudança de posição.',2]]},
  {nome:'Música',cor:'var(--gm)',cor2:'#ECE6FA',abas:[
   ['tEsc','Escalas','Escalas maiores e menores, com ritmos, arcadas e metrônomo.',0],
@@ -8701,6 +8976,7 @@ function modo(t){S.tipo=t;
   document.getElementById('tMud').setAttribute('aria-pressed',t==='mud');
   document.getElementById('tArco').setAttribute('aria-pressed',t==='arco');
   document.getElementById('tDed').setAttribute('aria-pressed',t==='ded');
+  document.getElementById('tDup').setAttribute('aria-pressed',t==='dup');
   document.getElementById('tOrn').setAttribute('aria-pressed',t==='orn');
   document.getElementById('tFun').setAttribute('aria-pressed',t==='fun');
   document.getElementById('tInst').setAttribute('aria-pressed',t==='inst');
@@ -8722,6 +8998,7 @@ document.getElementById('tCrom').addEventListener('click',function(){modo('crom'
 document.getElementById('tMud').addEventListener('click',function(){modo('mud');});
 document.getElementById('tArco').addEventListener('click',function(){modo('arco');});
 document.getElementById('tDed').addEventListener('click',function(){modo('ded');});
+document.getElementById('tDup').addEventListener('click',function(){modo('dup');});
 document.getElementById('tOrn').addEventListener('click',function(){modo('orn');});
 document.getElementById('tFun').addEventListener('click',function(){modo('fun');});
 document.getElementById('tInst').addEventListener('click',function(){modo('inst');});
@@ -8748,7 +9025,7 @@ document.getElementById('selMet').addEventListener('change',function(){S.metro=t
    O metrônomo bate os TEMPOS; o compasso agrupa os tempos e põe o acento no primeiro.
    No celular, a barra fica presa acima das áreas: liga e desliga, velocidade, tempos por
    compasso e o compasso de contagem. Os pontos acendem com cada clique; o maior é o 1.º tempo. */
-var MET_ABAS={esc:2,arp:2,crom:2,arco:2,oit:2,mud:2,ded:2,orn:2,fun:2};
+var MET_ABAS={esc:2,arp:2,crom:2,arco:2,oit:2,mud:2,ded:2,dup:2,orn:2,fun:2};
 function metAuto(n){return !n?4:(n%4===0?4:(n%3===0?3:(n%2===0?2:(n<=4?n:4))));}
 function compAtual(){return S.tipo==='arco'?(S.aComp||metAuto(S._aN)):(S.metComp||4);}
 function metBarVale(){ /* chamada ainda durante a abertura da página, antes de MET_ABAS existir */
@@ -8855,7 +9132,7 @@ carregaAmostras();
 <script>
 /* os quatro grupos de abas */
 (function(){
-  var ID={tInst:'i',tAfi:'i',tArco:'t',tDed:'t',tMud:'t',tEsc:'m',tArp:'m',tCrom:'m',tOit:'m',tOrn:'m',tFun:'m',tExp:'p',tInt:'p',tCmp:'p',tRep:'p',tRot:'h'};
+  var ID={tInst:'i',tAfi:'i',tArco:'t',tDed:'t',tDup:'t',tMud:'t',tEsc:'m',tArp:'m',tCrom:'m',tOit:'m',tOrn:'m',tFun:'m',tExp:'p',tInt:'p',tCmp:'p',tRep:'p',tRot:'h'};
   var ult={h:'tRot',i:'tInst',t:'tArco',m:'tEsc',p:'tExp'};
   var nav=document.querySelector('.seg.abas'); if(!nav)return;
   var abas=Array.prototype.slice.call(nav.querySelectorAll('button'));
@@ -8898,7 +9175,7 @@ carregaAmostras();
     {nome:'Intermediário',sub:'quatro cordas, duas oitavas e mudança de posição'},
     {nome:'Avançado',sub:'posições altas, golpes de arco e ornamentos'}];
   /* a partir de que nível cada aba aparece */
-  var DESDE={tInst:0,tAfi:0,tArco:0,tDed:0,tEsc:0,tRot:0,tExp:0,tCmp:0,tRep:0,tArp:1,tInt:1,tMud:2,tCrom:2,tOit:2,tFun:2,tOrn:3};
+  var DESDE={tInst:0,tAfi:0,tArco:0,tDed:0,tDup:2,tEsc:0,tRot:0,tExp:0,tCmp:0,tRep:0,tArp:1,tInt:1,tMud:2,tCrom:2,tOit:2,tFun:2,tOrn:3};
   function nivel(){var v=parseInt(le(K_NIV)||'0',10);return (v>=0&&v<=3)?v:0;}
   function todas(){return le(K_TODAS)==='1';}
 
@@ -8910,7 +9187,7 @@ carregaAmostras();
     {n:4,nome:'Tocar',aba:'tRep',g:'p',tx:'Toque uma canção inteira, do começo ao fim, como se fosse para alguém ouvir.'},
     {n:5,nome:'Avaliar',aba:'tRot',g:'h',tx:'Marque o que fez. O que saiu bem? O que vale repetir amanhã?'}];
   /* em que etapa fica cada aba */
-  var ETAPA_DA={tAfi:0,tArco:1,tDed:1,tMud:1,tEsc:2,tArp:2,tCrom:2,tOit:2,tOrn:2,tFun:2,tRep:3,tExp:3,tInt:3,tCmp:3,tRot:4};
+  var ETAPA_DA={tAfi:0,tArco:1,tDed:1,tDup:2,tMud:1,tEsc:2,tArp:2,tCrom:2,tOit:2,tOrn:2,tFun:2,tRep:3,tExp:3,tInt:3,tCmp:3,tRot:4};
   var DICA_NIV={
     tArco:['Cordas soltas, arco inteiro, contando os tempos.','Cordas soltas e primeiros dedos com o arco solto.','Divisões do arco e troca de cordas sem ruído.','Golpes de arco e dinâmicas.'],
     tEsc:['Escalas de uma oitava na 1.ª posição.','Escalas em duas tonalidades, 1.ª posição.','Escalas de duas oitavas com mudança de posição.','Escalas em posições altas e em várias oitavas.']};
@@ -9685,6 +9962,7 @@ carregaAmostras();
   var LABS_DISPONIVEIS = [
     { id: 'tArco', curto: 'Arco' },
     { id: 'tDed',  curto: 'Dedos' },
+    { id: 'tDup',  curto: 'Duplas' },
     { id: 'tMud',  curto: 'Mudança' },
     { id: 'tEsc',  curto: 'Escalas' },
     { id: 'tArp',  curto: 'Arpejos' },
