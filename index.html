@@ -265,6 +265,24 @@ body.estreito .painel.rola svg.figRit{min-width:0}
 .pads.dois .cel{padding:8px 15px}
 .barra label.cx{margin:0 2px}
 .pads.grade4{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;max-width:560px}
+/* a fila dos padrões de Yost: um de cada vez, com as setas e o avanço sobre os 320 */
+.dFila{background:var(--card);border:1.5px solid var(--line);border-left:5px solid var(--accent);border-radius:14px;padding:10px 12px 11px;margin:0 0 12px;max-width:560px}
+.dFilaTopo{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dFilaTopo .rot{margin:0}
+.dIr{font:inherit;font-size:12.5px;font-weight:700;color:var(--accent);background:none;border:1.5px solid var(--line);border-radius:999px;padding:5px 11px;min-height:34px;cursor:pointer}
+.dLinhaG{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 9px}
+.dLinhaG .dnB{font:inherit;font-size:26px;line-height:1;font-weight:700;color:var(--accent);background:var(--card);border:1.5px solid var(--line);border-radius:10px;min-width:46px;min-height:46px;cursor:pointer;flex:none}
+.dGrande{flex:1;text-align:center;font-size:30px;font-weight:700;letter-spacing:.06em;color:var(--accent);min-width:0}
+.dBarra{height:6px;border-radius:999px;background:var(--line);overflow:hidden}
+.dBarra i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.dFila .dConta{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin:7px 0 0;display:block}
+.dTodos{margin:0 0 12px}
+.dTodos>.rot{margin:0 0 6px}
+/* a pauta de quatro notas cabe inteira na tela do celular */
+body.estreito:not(.tabH) #dPauta{overflow:hidden}
+body.estreito:not(.tabH) #dPauta svg{display:block;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;max-height:none!important}
+body.estreito:not(.tabH) #dDica{display:none}
+@media(max-width:380px){.dGrande{font-size:25px}.dLinhaG .dnB{min-width:42px;min-height:42px;font-size:24px}}
 .pads.grade4 .cel{padding:7px 2px;font-size:12.5px;min-width:0}
 label.cx.cbx{align-items:center;gap:6px}
 .ctrl2.serie{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;align-items:center}
@@ -4170,14 +4188,22 @@ function desenhaDedos(EST){
     return;
   }
   if(S.dMudo)o.push('<p class="note" style="margin:-4px 0 12px">Estudo silencioso, como manda o primeiro exercício de Yost: sem arco, os dedos caem como martelos e os que não se movem ficam pousados na corda. Serve à força e à independência. <b>Ao primeiro sinal de cansaço, pare</b> e só volte com a mão descansada.</p>');
-  o.push('<p class="rot">Padrão '+(S.dPat+1)+' de '+lote.length+' neste grupo · '+ordem+' de '+todos.length+' ao todo</p>');
-  o.push('<div class="pads grade4">');
+  /* a fila: um padrão de cada vez, as setas andam pelos 320 em ordem, e a lista do
+     grupo fica a um toque para quem quiser escolher à mão */
+  o.push('<div class="dFila"><div class="dFilaTopo"><span class="rot">Fila de hoje \u00b7 corda '+nm+'</span>'
+    +'<button class="dIr" id="dIr" aria-expanded="false" aria-controls="dTodos">Ir para outro</button></div>');
+  o.push('<div class="dLinhaG"><button class="dnB" id="dAnt2" aria-label="Padrão anterior">\u2039</button>'
+    +'<b class="dGrande mono">'+pat.join('\u2013')+'</b>'
+    +'<button class="dnB" id="dProx2" aria-label="Próximo padrão">\u203a</button></div>');
+  o.push('<div class="dBarra" role="progressbar" aria-valuemin="1" aria-valuemax="'+todos.length+'" aria-valuenow="'+ordem+'" aria-label="Avanço na fila"><i style="width:'+Math.max(1,Math.round(ordem/todos.length*100))+'%"></i></div>');
+  o.push('<span class="dConta">padrão '+ordem+' de '+todos.length+' \u00b7 repetindo '+S.dRep+(S.dRep>1?' vezes':' vez')+' cada</span></div>');
+  o.push('<div class="dTodos" id="dTodos" hidden><p class="rot">Os '+lote.length+' que começam '+(S.dIni?'com o '+S.dIni+'.\u00ba dedo':'com a corda solta')+'</p><div class="pads grade4">');
   lote.forEach(function(x,i){
-    o.push('<button class="cel mono'+(i===S.dPat?' sel':'')+'" data-p="'+i+'" aria-pressed="'+(i===S.dPat?'true':'false')+'">'+x.join('–')+'</button>');
+    o.push('<button class="cel mono'+(i===S.dPat?' sel':'')+'" data-p="'+i+'" aria-pressed="'+(i===S.dPat?'true':'false')+'">'+x.join('\u2013')+'</button>');
   });
-  o.push('</div>');
+  o.push('</div></div>');
   o.push('<div class="painel" id="dBraco">'+bracoDedos(acc,pd,nm,ol,pat,EST)+'</div>');
-  o.push('<p class="dica">A pauta rola para o lado →</p><div class="painel rola" id="dPauta">'+pauta(notas,'ded',EST)+'</div>');
+  o.push('<p class="dica" id="dDica">A pauta rola para o lado →</p><div class="painel rola" id="dPauta">'+pauta(notas,'ded',EST)+'</div>');
   o.push('<div class="proximo" id="dAfter" hidden aria-live="polite"></div>');
   if(!vazio){
     o.push('<div class="ctrl2 serie"><span class="rot">Série de estudo</span>');
@@ -4223,10 +4249,26 @@ function desenhaDedos(EST){
     b.addEventListener('click',function(){S.dPat=parseInt(b.getAttribute('data-p'),10);desenha();
       var t=document.getElementById('dUm'); if(t)t.click();});
   });
-  function vai(n){S.dPat=(S.dPat+n+lote.length)%lote.length;desenha();
+  /* o passo corre a fila inteira: ao fim de um grupo, entra no seguinte */
+  function vai(n){
+    var i=todos.indexOf(pat); if(i<0)i=0;
+    var alvo=todos[(i+n+todos.length)%todos.length];
+    S.dIni=alvo[0];
+    var novo=todos.filter(function(p){return p[0]===S.dIni;});
+    S.dPat=novo.indexOf(alvo); if(S.dPat<0)S.dPat=0;
+    desenha();
     var t=document.getElementById('dUm'); if(t)t.click();}
   document.getElementById('dAnt').addEventListener('click',function(){vai(-1);});
   document.getElementById('dProx').addEventListener('click',function(){vai(1);});
+  var dA2=document.getElementById('dAnt2'), dP2=document.getElementById('dProx2');
+  if(dA2)dA2.addEventListener('click',function(){vai(-1);});
+  if(dP2)dP2.addEventListener('click',function(){vai(1);});
+  var dIr=document.getElementById('dIr'), dTT=document.getElementById('dTodos');
+  if(dIr&&dTT)dIr.addEventListener('click',function(){
+    var abre=dTT.hidden; dTT.hidden=!abre;
+    this.setAttribute('aria-expanded',abre?'true':'false');
+    this.textContent=abre?'Fechar a lista':'Ir para outro';
+    if(abre){var s=dTT.querySelector('.cel.sel'); if(s&&s.scrollIntoView)s.scrollIntoView({block:'nearest'});}});
   document.getElementById('dSort').addEventListener('click',function(){
     var alvo=todos[Math.floor(Math.random()*todos.length)];
     S.dIni=alvo[0];
