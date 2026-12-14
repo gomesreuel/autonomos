@@ -294,6 +294,9 @@ body.estreito .painel.rola svg.figRit{min-width:0}
 body.estreito:not(.tabH) #dPauta,body.tabH:not(.celH) .dedCabe #dPauta{overflow:hidden}
 body.estreito:not(.tabH) #dPauta svg,body.tabH:not(.celH) .dedCabe #dPauta svg{display:block;width:100%!important;min-width:0!important;max-width:100%!important;height:var(--dedF,auto)!important;max-height:none!important}
 body.estreito:not(.tabH) #dDica,.dedCabe #dDica{display:none}
+/* o cartão «a seguir» das duplas cabe no celular, em duas linhas se precisar */
+#dpAfter{flex-wrap:wrap;row-gap:4px}
+#dpAfter .pad{font-size:16px}
 /* a posição de cada dupla da escala: só se destaca quando muda */
 .dpPosL{letter-spacing:.02em}
 .dpPosL b{color:#0F5E63}
@@ -4269,6 +4272,39 @@ function duplasEscala(acc,iAg,passos,tonL,ipPref){
   var base=ordem[0].gr.midi;
   return ordem.filter(function(d){return d.gr.midi<=base+12;});
 }
+/* a miniatura do cartão «a seguir»: as duas cordas com os dedos desta dupla */
+function miniDuplas(acc,pd,iAg,dup,estreito){
+  var ag=ESTR[iAg], gr=ESTR[iAg+1];
+  var oA=dupOpc(acc,pd,iAg), oG=dupOpc(acc,pd,iAg+1), ks=[];
+  oA.concat(oG).forEach(function(o){if(ks.indexOf(o.k)<0)ks.push(o.k);});
+  ks.sort(function(a,b){return a-b;});
+  var dx=(estreito?21:27), R=(estreito?8.6:10), y1=(estreito?15:17), y2=(estreito?36:41);
+  var W=16+ks.length*dx, H=(estreito?48:56), s=[];
+  s.push('<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" aria-hidden="true">');
+  [[ag[0],y1,oA,dup.ag],[gr[0],y2,oG,dup.gr]].forEach(function(L){
+    var nm=L[0], y=L[1], opc=L[2], usa=L[3], cor=SC[nm];
+    s.push('<line x1="9" y1="'+y+'" x2="'+(W-9)+'" y2="'+y+'" stroke="'+cor+'" stroke-width="1.5" opacity=".35"/>');
+    ks.forEach(function(k,i){
+      var o=null; opc.forEach(function(q){if(q.k===k&&!o)o=q;});
+      if(!o)return;
+      var x=14+i*dx, usado=(o.k===usa.k&&o.off===usa.off);
+      s.push('<circle cx="'+x+'" cy="'+y+'" r="'+R+'" fill="'+(usado?(k?cor:'#FFFDF8'):'#FFFDF8')+'" stroke="'+cor+'" stroke-width="'+(estreito?1.7:2)+'" opacity="'+(usado?'1':'.3')+'"/>');
+      s.push('<text x="'+x+'" y="'+(y+(estreito?3.5:4))+'" font-size="'+(estreito?10.5:11.5)+'" font-weight="700" text-anchor="middle" fill="'+((usado&&k)?'#FFFDF8':cor)+'" opacity="'+(usado?'1':'.35')+'">'+k+'</text>');
+    });
+  });
+  s.push('</svg>');
+  return s.join('');
+}
+function mostraProxDup(acc,iAg,dup,perto,estreito){
+  var c=document.getElementById('dpAfter');
+  if(!c)return;
+  if(!dup){c.hidden=true;c.classList.remove('perto');return;}
+  var POSL=posLista(), pd=(dup.ip!=null&&POSL[dup.ip])?POSL[dup.ip]:POSL[S.pos];
+  c.hidden=false; c.classList.toggle('perto',!!perto);
+  c.innerHTML='<span class="rot">'+(perto?'Prepare-se — a seguir':'A seguir')+'</span>'+
+    '<span class="pad">'+dup.gr.rotulo+'–'+dup.ag.rotulo+'</span>'+miniDuplas(acc,pd,iAg,dup,estreito)+
+    (dup.pos?'<span class="rot">'+dup.pos+' posição</span>':'');
+}
 /* as duas cordas lado a lado, com o dedo de cada uma e o vão entre elas */
 function bracoDuplas(acc,pd,iAg,dup,estreito){
   var ag=ESTR[iAg], gr=ESTR[iAg+1];
@@ -4379,6 +4415,7 @@ function desenhaDuplas(EST){
   GUARDA['dupP']={sobe:lista,desce:lista.slice().reverse()};
   if(!escala)o.push('<div class="painel" id="dpBraco">'+bracoDuplas(acc,pd,iAg,atual,EST)+'</div>');
   o.push('<div class="painel rola" id="dpPauta">'+pauta(lista,'dupP',EST)+'</div>');
+  o.push('<div class="proximo" id="dpAfter" hidden aria-live="polite"></div>');
   if(escala){
     o.push('<p class="note dpPosL">Posição de cada dupla: '+serie.map(function(d,i){
       return (i>0&&serie[i-1].pos===d.pos)?('<span class="ig">'+d.pos+'</span>'):('<b>'+d.pos+'</b>');}).join(' \u00b7 ')+'</p>');
@@ -4458,15 +4495,16 @@ function desenhaDuplas(EST){
             acende('dup',dd.gr.corda,dd.gr.k,dd.gr.midi,null,520);
             acende('dup',dd.ag.corda,dd.ag.k,dd.ag.midi,null,520);
             if(cont)cont.textContent=(L.length>1?'dupla '+(ii+1)+' de '+L.length+' · ':'')+
-              'repetição '+(rr+1)+' de '+nR+
-              ((rr===nR-1&&prox)?' · a seguir '+prox.gr.rotulo+'–'+prox.ag.rotulo+' ('+(prox.gr.k||'0')+'–'+(prox.ag.k||'0')+')':'');
+              'repetição '+(rr+1)+' de '+nR;
+            /* o cartão da próxima: aparece no começo e acende na última repetição */
+            if(rr===0||rr===nR-1)mostraProxDup(acc,iAg,prox||null,rr===nR-1&&!!prox,EST);
           };})(d,ip,r)});
         t+=passo;
       }
       t+=passo*0.35;
     });
     metAplica(ev,60/S.bpm,t);
-    agendaSeq(ev,function(){restauraBotao(); if(cont)cont.textContent='';},false,0);
+    agendaSeq(ev,function(){restauraBotao(); if(cont)cont.textContent=''; mostraProxDup(acc,iAg,null);},false,0);
   }
   var bT=document.getElementById('dpToca');
   if(bT)bT.addEventListener('click',function(){toca(this,[atual],S.dpRep);});
