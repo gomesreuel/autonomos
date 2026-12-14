@@ -279,9 +279,33 @@ body.estreito .painel.rola svg.figRit{min-width:0}
 .dTodos{margin:0 0 12px}
 .dTodos>.rot{margin:0 0 6px}
 /* a pauta de quatro notas cabe inteira na tela do celular */
-body.estreito:not(.tabH) #dPauta{overflow:hidden}
-body.estreito:not(.tabH) #dPauta svg{display:block;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;max-height:none!important}
-body.estreito:not(.tabH) #dDica{display:none}
+body.estreito:not(.tabH) #dPauta,body.tabH:not(.celH) .dedCabe #dPauta{overflow:hidden}
+body.estreito:not(.tabH) #dPauta svg,body.tabH:not(.celH) .dedCabe #dPauta svg{display:block;width:100%!important;min-width:0!important;max-width:100%!important;height:var(--dedF,auto)!important;max-height:none!important}
+body.estreito:not(.tabH) #dDica,.dedCabe #dDica{display:none}
+/* tudo numa tela só: a fila, o braço, a pauta, a série e os botões */
+.dedCabe #dBraco{overflow:hidden;padding:4px 8px;margin:0 0 8px}
+.dedCabe #dBraco svg{display:block;width:100%!important;min-width:0!important;max-width:100%!important;height:var(--dedF,auto)!important;max-height:none!important}
+.dedCabe #dPauta{padding:4px 8px;margin:0 0 8px}
+.dedCabe .dFila{padding:6px 10px 7px;margin:0 0 7px}
+.dedCabe .dFila .rot{font-size:11px}
+.dedCabe .dGrande{font-size:23px}
+.dedCabe .dLinhaG{margin:0 0 5px;gap:8px}
+.dedCabe .dLinhaG .dnB{min-width:38px;min-height:38px;font-size:21px}
+.dedCabe .dFila .dConta{font-size:10px;margin:4px 0 0}
+.dedCabe .dIr{font-size:11.5px;min-height:30px;padding:4px 9px}
+.dedCabe .ctrl2.serie{padding:6px 9px;gap:5px 10px;margin:0 0 8px;align-items:center}
+.dedCabe .ctrl2.serie .rot{flex:1 1 100%;font-size:10.5px;margin:0}
+.dedCabe .ctrl2.serie label.cx{font-size:12px;flex:0 1 auto;gap:5px}
+.dedCabe .ctrl2.serie label.cx input[type=number]{width:52px;font-size:13px;padding:4px 6px;min-height:32px}
+.dedCabe .ctrl2.serie label.cx select{font-size:12.5px;padding:4px 6px;min-height:32px;max-width:190px}
+.dedCabe .ctrl2.serie label.cx:nth-of-type(2){order:3;flex:1 1 100%}
+.dCurto{display:none}
+.dedCabe .ctrl2.serie .rot{display:none}
+.dedCabe .ctrl2.serie .dLong{display:none}
+.dedCabe .ctrl2.serie .dCurto{display:inline}
+.dedCabe>.barra{gap:6px;margin:0}
+.dedCabe>.barra .b{font-size:12.5px;padding:7px 11px;min-height:36px}
+.dedCabe>.barra .cont{font-size:11.5px}
 @media(max-width:380px){.dGrande{font-size:25px}.dLinhaG .dnB{min-width:42px;min-height:42px;font-size:24px}}
 .pads.grade4 .cel{padding:7px 2px;font-size:12.5px;min-width:0}
 label.cx.cbx{align-items:center;gap:6px}
@@ -4125,6 +4149,54 @@ function tocaSerie(serie,reps,btn,ctx){
   agendaSeq(ev,function(){restauraBotao(); if(cont)cont.textContent=''; mostraProximo(null,null,null,null,null);},false,0);
 }
 /* ---- a aba ---- */
+/* no celular e no tablet em pé a aba de trabalho inteira — a fila, o braço, a pauta,
+   a série e os botões — cabe numa tela só: as duas figuras ficam com o que sobra,
+   as duas na mesma escala. */
+function dedCabe(){
+  var br=document.getElementById('dBraco'), pa=document.getElementById('dPauta');
+  var sec=br&&br.closest('section.q'); if(!sec||!pa)return null;
+  sec.classList.remove('dedCabe');
+  br.style.removeProperty('--dedF'); pa.style.removeProperty('--dedF');
+  var emPe=tabletEmPeQ(), tab=(tabletQ()||emPe)&&!celDeitadoQ()&&window.innerHeight>500;
+  var cel=estreitoQ()&&!tabletQ()&&!emPe;
+  if(!(cel||tab))return null;
+  /* a pauta já vem recortada em cima: a conta usa a figura como ela ficou */
+  try{apertaPauta();}catch(e){}
+  function vbDe(el){var s=el.querySelector('svg'), v=s&&s.viewBox&&s.viewBox.baseVal;
+    return (v&&v.width>0&&v.height>0)?{w:v.width,h:v.height}:null;}
+  var vB=vbDe(br), vP=vbDe(pa); if(!vB||!vP)return null;
+  sec.classList.add('dedCabe');
+  var g=document.getElementById('grupos'), tp=document.getElementById('topo'), disp;
+  if(tab){ var alto=(g?g.offsetHeight:0)+(tp?tp.offsetHeight:0)+8; disp=window.innerHeight-alto-12-metAlt(); }
+  else{ var navH=(g&&getComputedStyle(g).position==='fixed')?g.offsetHeight:0; disp=window.innerHeight-navH-metAlt()-10; }
+  var fila=sec.querySelector('.dFila'), serie=sec.querySelector('.ctrl2.serie'), barra=sec.querySelector(':scope > .barra');
+  /* o que os painéis gastam fora da figura: moldura, respiro e o espaço entre eles */
+  var sB=br.querySelector('svg'), sP=pa.querySelector('svg');
+  var cromo=(br.offsetHeight-(sB?sB.getBoundingClientRect().height:0))
+           +(pa.offsetHeight-(sP?sP.getBoundingClientRect().height:0))+16;
+  var fixo=(fila?fila.offsetHeight+7:0)+(serie?serie.offsetHeight+8:0)+(barra?barra.offsetHeight:0)+cromo+6;
+  var larg=Math.max(120,br.clientWidth-14);
+  /* cada figura na largura cheia; se as duas não couberem na altura, encolhem juntas */
+  var hB=vB.h*(larg/vB.w), hP=vP.h*(larg/vP.w);
+  var k=Math.min(1,(disp-fixo)/(hB+hP)); if(!(k>0))k=1;
+  br.style.setProperty('--dedF',Math.max(56,Math.round(hB*k))+'px');
+  pa.style.setProperty('--dedF',Math.max(48,Math.round(hP*k))+'px');
+  return k;
+}
+/* traz a fila para o alto da tela: dali para baixo está tudo à vista */
+function dedAlinha(){
+  var sec=document.querySelector('section.q.dedCabe'), f=sec&&sec.querySelector('.dFila'); if(!f)return;
+  var tp=document.getElementById('topo'), g=document.getElementById('grupos');
+  if(document.body.classList.contains('tabH')){
+    var alto=(g?g.offsetHeight:0)+(tp?tp.offsetHeight:0)+8;
+    var yt=f.getBoundingClientRect().top-alto;
+    if(Math.abs(yt)>4)window.scrollTo(0,Math.max(0,window.pageYOffset+yt));
+    return;
+  }
+  var y=f.getBoundingClientRect().top-6;
+  if(Math.abs(y)>4)window.scrollTo(0,Math.max(0,window.pageYOffset+y));
+  setTimeout(function(){if(tp&&document.querySelector('section.q.dedCabe')&&!document.body.classList.contains('tabH'))tp.classList.add('some');},120);
+}
 function desenhaDedos(EST){
   var K=eKey(EKEYS[S.ton]), acc=K.esc[0][1], POSL=posLista();
   if(S.pos>=POSL.length)S.pos=0;
@@ -4207,14 +4279,13 @@ function desenhaDedos(EST){
   o.push('<div class="proximo" id="dAfter" hidden aria-live="polite"></div>');
   if(!vazio){
     o.push('<div class="ctrl2 serie"><span class="rot">Série de estudo</span>');
-    o.push('<label class="cx">Quantos padrões <input type="number" id="dSerie" min="1" max="64" step="1" value="'+S.dSerie+'"></label>');
-    o.push('<label class="cx">Escolha <select id="dOrdem">'+
+    o.push('<label class="cx"><span class="dLong">Quantos padrões</span><span class="dCurto">Padrões</span> <input type="number" id="dSerie" min="1" max="64" step="1" value="'+S.dSerie+'"></label>');
+    o.push('<label class="cx"><span class="dLong">Escolha</span><span class="dCurto">Ordem</span> <select id="dOrdem">'+
       '<option value="seq"'+(S.dOrdem==='rand'?'':' selected')+'>em ordem, a partir deste</option>'+
       '<option value="rand"'+(S.dOrdem==='rand'?' selected':'')+'>sorteados</option></select></label>');
-    o.push('<label class="cx">Repetindo cada <input type="number" id="dRep" min="1" max="30" step="1" value="'+S.dRep+'"> vezes</label>');
+    o.push('<label class="cx"><span class="dLong">Repetindo cada</span><span class="dCurto">Repete</span> <input type="number" id="dRep" min="1" max="30" step="1" value="'+S.dRep+'"> <span class="dLong">vezes</span><span class="dCurto">\u00d7</span></label>');
     o.push('</div>');
-    o.push('<p class="note" style="margin:-6px 0 14px">Yost manda repetir cada padrão <b>oito vezes</b> antes de passar ao seguinte, começando devagar, e tomar cada dia uma corda e uma tonalidade diferentes.</p>');
-  }
+    }
   o.push('<div class="barra">'+
     '<button class="b" id="dSerieToca">'+(S.dMudo?'Passar a série':'Tocar a série')+'</button>'+
     '<button class="b sec" id="dUm">'+(S.dMudo?'Ver este':'Tocar este')+'</button>'+
@@ -4222,6 +4293,7 @@ function desenhaDedos(EST){
     '<button class="b sec" id="dProx">Próximo</button>'+
     '<button class="b sec" id="dSort">Sortear um</button>'+
     '<span class="cont" id="dCont" aria-live="polite"></span></div>');
+  o.push('<p class="note" style="margin:12px 0 0">Yost manda repetir cada padrão <b>oito vezes</b> antes de passar ao seguinte, começando devagar, e tomar cada dia uma corda e uma tonalidade diferentes.</p>');
   o.push('<p class="note" style="margin-top:14px">Procedimento de Gaylord Yost, <i>Studies in Finger Action and Position Playing</i> (1937), obra em domínio público. Yost pede que se mude a tonalidade de um dia para o outro e que se tome cada dia uma corda diferente, para cobrir as quatro. Primeiro devagar; a velocidade vem depois, e cada compasso se repete muitas vezes antes de passar ao seguinte.</p>');
   o.push('</section>');
   document.getElementById('conteudo').innerHTML=o.join('');
@@ -4246,7 +4318,7 @@ function desenhaDedos(EST){
   var elOrd=document.getElementById('dOrdem');
   if(elOrd)elOrd.addEventListener('change',function(){S.dOrdem=this.value;});
   Array.prototype.forEach.call(document.querySelectorAll('.grade4 .cel'),function(b){
-    b.addEventListener('click',function(){S.dPat=parseInt(b.getAttribute('data-p'),10);desenha();
+    b.addEventListener('click',function(){S.dPat=parseInt(b.getAttribute('data-p'),10);desenha();dedAlinha();
       var t=document.getElementById('dUm'); if(t)t.click();});
   });
   /* o passo corre a fila inteira: ao fim de um grupo, entra no seguinte */
@@ -4256,7 +4328,7 @@ function desenhaDedos(EST){
     S.dIni=alvo[0];
     var novo=todos.filter(function(p){return p[0]===S.dIni;});
     S.dPat=novo.indexOf(alvo); if(S.dPat<0)S.dPat=0;
-    desenha();
+    desenha(); dedAlinha();
     var t=document.getElementById('dUm'); if(t)t.click();}
   document.getElementById('dAnt').addEventListener('click',function(){vai(-1);});
   document.getElementById('dProx').addEventListener('click',function(){vai(1);});
@@ -4277,9 +4349,10 @@ function desenhaDedos(EST){
     desenha();
     var t=document.getElementById('dUm'); if(t)t.click();});
   document.getElementById('dUm').addEventListener('click',function(){
-    tocaSerie([pat],S.dRep,this,ctx);});
+    dedAlinha(); tocaSerie([pat],S.dRep,this,ctx);});
   document.getElementById('dSerieToca').addEventListener('click',function(){
-    tocaSerie(montaSerie(todos,pat,S.dSerie,S.dOrdem),S.dRep,this,ctx);});
+    dedAlinha(); tocaSerie(montaSerie(todos,pat,S.dSerie,S.dOrdem),S.dRep,this,ctx);});
+  dedCabe();
 }
 /* ---- ornamentos ----
    F. A. Kummer, op. 60, §12 «Ornamentos: apojatura, grupeto, mordente e
