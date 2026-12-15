@@ -13,7 +13,7 @@ Funciona no navegador do computador e do celular, e pode ser **instalada no celu
 A ferramenta se organiza em quatro áreas:
 
 - **Instrumento:** as partes do instrumento e do arco, e a empunhadura de cada escola.
-- **Técnica:** arco, ação dos dedos e mudança de posição.
+- **Técnica:** arco, ação dos dedos e mudança de posição (com a escala numa corda da 1.ª à 3.ª posição, dedilhado 1-2-1-2-3-4).
 - **Música:**
   - escalas e arpejos em todas as tonalidades e posições;
   - escalas e arpejos de duas, três e quatro oitavas, com o caminho da mão no braço;
@@ -22,7 +22,14 @@ A ferramenta se organiza em quatro áreas:
   - rotinas semanais por nível, com modo guiado e cronômetro;
   - experimentos de ouvido, ritmo e harmonia;
   - intervalos;
-  - um repertório de canções folclóricas brasileiras, que podem ser transpostas para qualquer tonalidade e posição.
+  - um repertório de canções folclóricas brasileiras, que podem ser transpostas para qualquer tonalidade e posição;
+  - **tocar junto:** cada canção ganha baixo e acordes (cifra embaixo de cada frase), com a melodia ou só o acompanhamento;
+  - **abrir uma partitura em MusicXML** (.musicxml ou .mxl), que entra no repertório com tonalidade, posição e dedilhado;
+  - a ficha de cada canção traz a extensão e as cordas usadas.
+
+No computador, a partitura pode ser aumentada ou diminuída (A− / A+) e vista em tela cheia.
+
+Estes recursos vêm do [Coletivos](https://gomesreuel.github.io/coletivos/), a ferramenta irmã para grupos musicais.
 
 Toda nota pode ser ouvida. Cada corda tem a sua cor, que se repete no braço desenhado e na pauta.
 
