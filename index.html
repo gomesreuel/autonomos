@@ -294,6 +294,28 @@ body.estreito .painel.rola svg.figRit{min-width:0}
 body.estreito:not(.tabH) #dPauta,body.tabH:not(.celH) .dedCabe #dPauta{overflow:hidden}
 body.estreito:not(.tabH) #dPauta svg,body.tabH:not(.celH) .dedCabe #dPauta svg{display:block;width:100%!important;min-width:0!important;max-width:100%!important;height:var(--dedF,auto)!important;max-height:none!important}
 body.estreito:not(.tabH) #dDica,.dedCabe #dDica{display:none}
+.ctrl2 .cx.vria{align-items:center;gap:7px}
+.ctrl2 .cx.vria input{width:18px;height:18px;margin:0}
+/* o que esta peça pede: os exercícios que nascem da peça */
+.pede .pdLista{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.pede .pdLista li{border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:var(--card);display:grid;gap:5px}
+.pede .pdT{font:800 16px/1.3 Nunito,system-ui,sans-serif;color:var(--tinta)}
+.pede .pdD{font-size:14px;color:#6d6459;line-height:1.45}
+.pede .pdB{display:flex;flex-wrap:wrap;gap:7px;margin-top:3px}
+.pede .pdGo{border:1px solid var(--line);background:var(--papel);border-radius:999px;padding:7px 13px;font:700 13.5px/1 Nunito,system-ui,sans-serif;color:var(--tinta);cursor:pointer;min-height:36px}
+.pede .pdGo:hover{border-color:var(--tinta)}
+.pede .pdGo:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+/* o que volta hoje: a revisão espaçada na aba Hoje */
+.volta .vLista{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.volta .vLista li{border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:var(--card);display:grid;gap:5px}
+.volta .vQuando{font:800 12px/1.2 Nunito,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8b8276}
+.volta .vO{font:700 17px/1.3 Nunito,system-ui,sans-serif;color:var(--tinta)}
+.volta .vTr{font-weight:600;color:#6d6459}
+.volta .vAj{font-size:13.5px;color:#6d6459}
+.volta .vLabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.volta .vLab{border:1px solid var(--line);background:var(--papel);border-radius:999px;padding:6px 12px;font:700 13.5px/1 Nunito,system-ui,sans-serif;color:var(--tinta);cursor:pointer;min-height:34px}
+.volta .vLab:hover{border-color:var(--tinta)}
+.volta .vLab:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
 /* o cartão «a seguir» das duplas cabe no celular, em duas linhas se precisar */
 #dpAfter{flex-wrap:wrap;row-gap:4px}
 #dpAfter .pad{font-size:16px}
@@ -4292,6 +4314,10 @@ function duplasPorGrau(acc,pd,iAg,passos){
   out.sort(function(x,y){return x.gr.midi-y.gr.midi;});
   return out;
 }
+/* as três maneiras de passar uma dupla, uma por repetição: as duas juntas e
+   depois cada corda sozinha, que é como se confere a afinação de uma dupla.
+   O material não muda — muda o que se ouve dele (James, «A atenção») */
+var DPVAR=[{rot:'as duas juntas',v:'ambas'},{rot:'só a corda grave',v:'gr'},{rot:'só a corda aguda',v:'ag'}];
 /* a série de estudo: as duplas seguintes a partir desta, ou sorteadas (Yost) */
 function montaSerieDup(todas,atual,n,modo){
   var o=[],i;
@@ -4406,6 +4432,7 @@ function desenhaDuplas(EST){
   if(S.dpModo==null)S.dpModo=0;
   if(S.dpRep==null)S.dpRep=4;
   if(S.dpSerie==null)S.dpSerie=8;
+  if(S.dpVar==null)S.dpVar=true;
   if(S.dpOrdem==null)S.dpOrdem='seq';
   if(S.dpGrau==null)S.dpGrau=2;
   var escala=(S.dpModo===1);
@@ -4482,7 +4509,8 @@ function desenhaDuplas(EST){
     o.push('<label class="cx"><span class="dLong">Quantas duplas</span><span class="dCurto">Duplas</span> <input type="number" id="dpSerie" min="1" max="'+Math.max(2,todas.length)+'" step="1" value="'+Math.min(S.dpSerie,todas.length)+'"></label>');
     o.push('<label class="cx"><span class="dLong">Escolha</span><span class="dCurto">Ordem</span> <select id="dpOrdem">'+
       '<option value="seq"'+(S.dpOrdem==='rand'?'':' selected')+'>em ordem, a partir desta</option>'+
-      '<option value="rand"'+(S.dpOrdem==='rand'?' selected':'')+'>sorteadas</option></select></label></div>');
+      '<option value="rand"'+(S.dpOrdem==='rand'?' selected':'')+'>sorteadas</option></select></label>');
+    o.push('<label class="cx vria"><input type="checkbox" id="dpVar"'+(S.dpVar?' checked':'')+'> <span class="dLong">A cada repetição, conferir uma corda</span><span class="dCurto">Conferir cada corda</span></label></div>');
   }
   o.push('<div class="barra">'+
     (escala?'<button class="b" id="dpSerieToca">Tocar a escala</button>'
@@ -4507,6 +4535,8 @@ function desenhaDuplas(EST){
   });
   var elO=document.getElementById('dpOrdem');
   if(elO)elO.addEventListener('change',function(){S.dpOrdem=this.value;});
+  var elV=document.getElementById('dpVar');
+  if(elV)elV.addEventListener('change',function(){S.dpVar=this.checked;});
   /* as setas correm as duplas todas, na ordem do Exemplo XXII */
   function poeDupla(d){ S.dpIv=d.iv; S.dpIx=todas.filter(function(x){return x.iv===d.iv;}).indexOf(d); }
   function vaiD(n){ poeDupla(todas[((gIx+n)%todas.length+todas.length)%todas.length]); desenha();
@@ -4531,7 +4561,8 @@ function desenhaDuplas(EST){
     var passo=60/S.bpm*2, t=0, ev=[], nR=Math.max(1,reps||1);
     L.forEach(function(d,ip){
       for(var r=0;r<nR;r++){
-        ev.push({t:t,midis:[d.gr.midi,d.ag.midi],dur:passo*0.92,
+        var VV=(S.dpVar&&nR>1)?DPVAR[r%DPVAR.length]:DPVAR[0];
+      ev.push({t:t,midis:(VV.v==='gr'?[d.gr.midi]:(VV.v==='ag'?[d.ag.midi]:[d.gr.midi,d.ag.midi])),dur:passo*0.92,
           vis:(function(dd,ii,rr){return function(){
             var prox=L[ii+1];
             if(rr===0&&L.length>1&&!escala){
@@ -4549,7 +4580,7 @@ function desenhaDuplas(EST){
             acende('dup',dd.gr.corda,dd.gr.k,dd.gr.midi,null,520);
             acende('dup',dd.ag.corda,dd.ag.k,dd.ag.midi,null,520);
             if(cont)cont.textContent=(L.length>1?'dupla '+(ii+1)+' de '+L.length+' · ':'')+
-              'repetição '+(rr+1)+' de '+nR;
+              'repetição '+(rr+1)+' de '+nR+((S.dpVar&&nR>1)?' · '+DPVAR[rr%DPVAR.length].rot:'');
             /* o cartão da próxima: aparece no começo e acende na última repetição */
             if(rr===0||rr===nR-1)mostraProxDup(acc,iAg,prox||null,rr===nR-1&&!!prox,EST);
           };})(d,ip,r)});
@@ -4675,6 +4706,20 @@ function mostraPadrao(acc,pd,nm,ol,pat,EST,todos){
   });
   return notas;
 }
+/* ---------------------------------------------------------------------------
+   UMA COISA MUDA A CADA REPETIÇÃO
+   William James, «A atenção» (Palestras a professores, 1899): a atenção
+   voluntária não se sustenta, vem em pulsações, e de um assunto imutável ela
+   inevitavelmente se afasta. A receita dele é fazer o assunto mostrar aspectos
+   novos de si mesmo. Aqui o material é sempre o mesmo padrão; o que muda, de
+   repetição em repetição, é só o ritmo — a maneira antiga de estudar um trecho
+   que não sai, e que mantém a mão ocupada e o ouvido desperto. As proporções
+   somam sempre quatro tempos, para o compasso não escorregar.
+   --------------------------------------------------------------------------- */
+var DVAR=[{rot:'igual',p:[1,1,1,1]},
+          {rot:'longo-curto',p:[1.5,0.5,1.5,0.5]},
+          {rot:'curto-longo',p:[0.5,1.5,0.5,1.5]},
+          {rot:'o primeiro longo',p:[2.5,0.5,0.5,0.5]}];
 function tocaSerie(serie,reps,btn,ctx){
   if(TOCANDO&&TOCANDO.el===btn){paraTudo();
     var c0=document.getElementById('dCont'); if(c0)c0.textContent=''; return;}
@@ -4688,11 +4733,14 @@ function tocaSerie(serie,reps,btn,ctx){
     for(var r=0;r<reps;r++){
       (function(r0,t0){
         var prox=serie[ip+1]||null, ultima=(r0===reps-1);
+        var V=(ctx.varia&&reps>1)?DVAR[r0%DVAR.length]:DVAR[0], ac=0, offs=[];
+        V.p.forEach(function(x){offs.push(ac); ac+=x;});
         notasDoPadrao(ctx.acc,ctx.pd,ctx.nm,ctx.ol,pat).forEach(function(q,i){
-          ev.push({t:t0+i*passo, midis:mudo?[]:[q.midi], dur:dur, vis:function(){
+          var pi=V.p[i]||1;
+          ev.push({t:t0+offs[i]*passo, midis:mudo?[]:[q.midi], dur:Math.min(1.6,passo*pi*0.88), vis:function(){
             if(i===0){
               if(cont)cont.textContent=(serie.length>1?'padrão '+(ip+1)+' de '+serie.length+' \u00b7 ':'')+
-                'repetição '+(r0+1)+' de '+reps;
+                'repetição '+(r0+1)+' de '+reps+((ctx.varia&&reps>1)?' \u00b7 '+V.rot:'');
               if(r0===0)mostraPadrao(ctx.acc,ctx.pd,ctx.nm,ctx.ol,pat,ctx.EST,ctx.todos);
               mostraProximo(ctx.acc,ctx.pd,ctx.nm,ctx.ol,prox,false);
             }
@@ -4759,6 +4807,7 @@ function dedAlinha(){
 }
 function desenhaDedos(EST){
   var K=eKey(EKEYS[S.ton]), acc=K.esc[0][1], POSL=posLista();
+  if(S.dVar==null)S.dVar=true;
   if(S.pos>=POSL.length)S.pos=0;
   var pd=POSL[S.pos];
   if(S.dC==null||S.dC>=ESTR.length)S.dC=0;
@@ -4844,6 +4893,7 @@ function desenhaDedos(EST){
       '<option value="seq"'+(S.dOrdem==='rand'?'':' selected')+'>em ordem, a partir deste</option>'+
       '<option value="rand"'+(S.dOrdem==='rand'?' selected':'')+'>sorteados</option></select></label>');
     o.push('<label class="cx"><span class="dLong">Repetindo cada</span><span class="dCurto">Repete</span> <input type="number" id="dRep" min="1" max="30" step="1" value="'+S.dRep+'"> <span class="dLong">vezes</span><span class="dCurto">\u00d7</span></label>');
+    o.push('<label class="cx vria"><input type="checkbox" id="dVar"'+(S.dVar?' checked':'')+'> <span class="dLong">Variar o ritmo a cada repetição</span><span class="dCurto">Variar o ritmo</span></label>');
     o.push('</div>');
     }
   o.push('<div class="barra">'+
@@ -4866,7 +4916,7 @@ function desenhaDedos(EST){
   document.getElementById('dRep').addEventListener('change',function(){var v=parseInt(this.value,10);
     if(isNaN(v)||v<1)v=1; if(v>30)v=30; S.dRep=v; this.value=v;});
   document.getElementById('dMudo').addEventListener('change',function(){S.dMudo=this.checked;desenha();});
-  var ctx={acc:acc,pd:pd,nm:nm,ol:ol,EST:EST,todos:todos,mudo:S.dMudo};
+  var ctx={acc:acc,pd:pd,nm:nm,ol:ol,EST:EST,todos:todos,mudo:S.dMudo,varia:S.dVar};
   ['dSerie','dRep'].forEach(function(id){
     var el=document.getElementById(id); if(!el)return;
     el.addEventListener('change',function(){
@@ -4912,6 +4962,8 @@ function desenhaDedos(EST){
     dedAlinha(); tocaSerie([pat],S.dRep,this,ctx);});
   document.getElementById('dSerieToca').addEventListener('click',function(){
     dedAlinha(); tocaSerie(montaSerie(todos,pat,S.dSerie,S.dOrdem),S.dRep,this,ctx);});
+  var cxV=document.getElementById('dVar');
+  if(cxV)cxV.addEventListener('change',function(){S.dVar=this.checked; ctx.varia=this.checked;});
   dedCabe();
 }
 /* ---- ornamentos ----
@@ -8193,6 +8245,102 @@ function repTranspoe(song,tl,ta,O){
 }
 /* corda e dedo de uma altura, na posição: corda solta, depois dedo exato,
    depois (viola e violino) o dedo deslocado um semitom */
+/* ---------------------------------------------------------------------------
+   O QUE ESTA PEÇA PEDE — o exercício que nasce da peça
+   William James, «O interesse» (Palestras a professores, 1899): nada que não
+   interesse por si fica interessante senão associando-se ao que já interessa,
+   e o objeto nativamente mais interessante para alguém é a sua própria sorte.
+   O estudante não se importa com a escala; importa-se com a peça que vai
+   tocar. Aqui a ferramenta olha a peça escolhida, conta o que ela exige do
+   instrumento e manda o estudante ao exercício certo, dizendo de onde veio.
+   --------------------------------------------------------------------------- */
+function repPede(fr,acc,P,pdAtual){
+  var ms=[]; fr.forEach(function(f){f.forEach(function(q){if(!q.pausa&&q.midi!=null)ms.push(q);});});
+  var r={n:ms.length,posicoes:[],fora:0,saltos:0,maiorSalto:0,alterados:0,ambito:0};
+  if(!ms.length)return r;
+  var lo=ms[0].midi, hi=ms[0].midi;
+  ms.forEach(function(q){if(q.midi<lo)lo=q.midi; if(q.midi>hi)hi=q.midi;});
+  r.ambito=hi-lo;
+  /* quantas notas cada posição alcança */
+  r.posicoes=P.map(function(pd,i){
+    var fora=0; ms.forEach(function(q){if(!repDedo(q.midi,acc,pd))fora++;});
+    return {i:i,pd:pd,fora:fora,dentro:ms.length-fora};
+  });
+  var melhor=r.posicoes.slice().sort(function(a,b){return a.fora-b.fora||a.i-b.i;})[0];
+  r.melhor=melhor;
+  var atual=r.posicoes[P.indexOf(pdAtual)]||melhor;
+  r.atual=atual; r.fora=atual.fora;
+  /* se a posição de agora não basta, qual a segunda que cobre o que ficou de fora */
+  if(atual.fora>0){
+    var faltam=ms.filter(function(q){return !repDedo(q.midi,acc,atual.pd);});
+    var par=null;
+    r.posicoes.forEach(function(x){
+      if(x.i===atual.i)return;
+      var pega=0; faltam.forEach(function(q){if(repDedo(q.midi,acc,x.pd))pega++;});
+      if(!par||pega>par.pega||(pega===par.pega&&x.i<par.i))par={i:x.i,pd:x.pd,pega:pega,resto:faltam.length-pega};
+    });
+    r.par=par; r.faltam=faltam.length;
+  }
+  /* saltos melódicos e notas fora da armadura */
+  var ant=null;
+  ms.forEach(function(q){
+    if(ant!=null){var s=Math.abs(q.midi-ant); if(s>=8)r.saltos++; if(s>r.maiorSalto)r.maiorSalto=s;}
+    ant=q.midi;
+    if(acc&&q.l!=null&&acc[q.l]!==undefined&&q.a!==acc[q.l])r.alterados++;
+  });
+  return r;
+}
+/* o intervalo em palavras, inclusive acima da oitava */
+function ivFrase(d){
+  if(d<0)d=-d;
+  if(d<=12)return (typeof IVN!=='undefined'&&IVN[d])?IVN[d]:(d+' semitons');
+  var o=Math.floor(d/12), r=d%12;
+  return (o===1?'uma oitava':o+' oitavas')+(r?' e '+((typeof IVN!=='undefined'&&IVN[r])?IVN[r]:(r+' semitons')):'');
+}
+/* «na 1.ª posição», «entre a 1.ª e a 2.ª», «na posição II» — sem torcer o português */
+function posFrase(pd){
+  var r=(pd&&pd.rot)||'';
+  if(/^Entre/i.test(r))return r.charAt(0).toLowerCase()+r.slice(1);
+  if(/^\d/.test(r))return 'na '+r;
+  return 'na '+r.charAt(0).toLowerCase()+r.slice(1);
+}
+function repCartaoPede(fr,acc,P,pd,song){
+  var d=repPede(fr,acc,P,pd); if(!d.n)return '';
+  var o=[], itens=[];
+  if(d.atual&&d.atual.fora===0){
+    itens.push({t:'Cabe inteira '+posFrase(d.atual.pd),
+      d:'Nenhuma nota sai da mão. É a posição em que esta peça se estuda primeiro.',
+      b:[{k:'ded',r:'Estudar os dedos desta posição'}]});
+  }else if(d.par&&d.par.pega>0){
+    itens.push({t:'Pede duas mãos: '+d.atual.pd.rot+' e '+d.par.pd.rot,
+      d:d.faltam+' nota'+(d.faltam>1?'s ficam':' fica')+' fora da mão de agora'+(d.par.resto?', e '+d.par.resto+' ainda fora das duas':'')+'. A mudança entre as duas é o que esta peça cobra de você.',
+      b:[{k:'mud',r:'Estudar esta mudança'},{k:'pos',r:'Pôr a mão na outra',pi:d.par.i}]});
+  }else if(d.melhor&&d.melhor.fora===0&&d.melhor.i!==(d.atual&&d.atual.i)){
+    itens.push({t:'Cabe inteira '+posFrase(d.melhor.pd),
+      d:'Na posição de agora, '+d.fora+' nota'+(d.fora>1?'s ficam':' fica')+' fora. '+eCap(posFrase(d.melhor.pd))+', nenhuma.',
+      b:[{k:'pos',r:'Pôr a mão ali',pi:d.melhor.i}]});
+  }
+  if(d.saltos)itens.push({t:d.saltos+' salto'+(d.saltos>1?'s':'')+' de sexta ou mais',
+    d:'O maior é de '+ivFrase(d.maiorSalto)+'. Salto é afinação de ouvido: a mão só acerta o que o ouvido já espera.',
+    b:[{k:'int',r:'Treinar estes intervalos'}]});
+  if(d.alterados)itens.push({t:d.alterados+' nota'+(d.alterados>1?'s':'')+' fora da armadura',
+    d:'São as notas que a tonalidade não dá de graça. Veja onde elas caem na escala e o que fazem na harmonia.',
+    b:[{k:'esc',r:'Estudar a escala'},{k:'fun',r:'Ver as funções'}]});
+  if(d.ambito>=19)itens.push({t:'A peça abre '+ivFrase(d.ambito),
+    d:'Mais de uma oitava e meia: ela atravessa as cordas, e a mão precisa saber onde cada nota repete.',
+    b:[{k:'oit',r:'Estudar as oitavas'}]});
+  if(!itens.length)return '';
+  o.push('<section class="q pede"><h3>O que esta peça pede</h3>');
+  o.push('<p class="note">A ferramenta leu as '+d.n+' notas de <b>'+repEsc(song.t)+'</b> no seu instrumento e separou o que ela cobra. Cada exercício abaixo nasce daqui — e é por isso que vale estudá-lo.</p>');
+  o.push('<ul class="pdLista">');
+  itens.forEach(function(x){
+    o.push('<li><b class="pdT">'+x.t+'</b><span class="pdD">'+x.d+'</span><span class="pdB">'+
+      x.b.map(function(y){return '<button type="button" class="pdGo" data-pede="'+y.k+'"'+(y.pi!=null?' data-pedepos="'+y.pi+'"':'')+'>'+y.r+'</button>';}).join('')+
+      '</span></li>');
+  });
+  o.push('</ul></section>');
+  return o.join('');
+}
 function repDedo(midi,acc,pd){
   var best=null;
   ESTR.forEach(function(S0){
@@ -8379,6 +8527,8 @@ function desenhaRep(EST){
     '<button class="b sec brep" data-rtoca="acomp">Tocar junto: só o acompanhamento</button>'+
     '<button class="b sec" data-rir="esc">Estudar a escala desta tonalidade</button>'+
     '<button class="b sec" data-rauto="1">Tonalidade e posição automáticas</button></div>');
+  /* o que esta peça pede: os exercícios que nascem dela */
+  o.push(repCartaoPede(fr,acc,P,pd,song));
   /* o braço com as notas da canção */
   var rows=ESTR.map(function(S0,ci){
     var nm=S0[0], ol=S0[1], om=EOMI[nm], ps=[], vistos={};
@@ -8703,6 +8853,15 @@ document.addEventListener('click',function(e){
     desenha();var h=document.querySelector('section.q:nth-of-type(2) h3');if(h&&h.scrollIntoView)h.scrollIntoView({behavior:'smooth',block:'start'});return;}
   b=e.target.closest('[data-roit]'); if(b){paraTudo();S.rOit=parseInt(b.getAttribute('data-roit'),10);S.rModAberto=true;desenha();return;}
   b=e.target.closest('[data-rir]'); if(b){modo('esc');return;}
+  b=e.target.closest('[data-pede]'); if(b){
+    var alvo=b.getAttribute('data-pede'), pi=b.getAttribute('data-pedepos');
+    paraTudo();
+    if(pi!=null){S.pos=parseInt(pi,10); var Pp=posLista(); if(S.pos>=Pp.length)S.pos=0;
+      var sp=document.getElementById('selPos'); if(sp)sp.value=String(S.pos);}
+    if(alvo==='pos'){desenha();return;}
+    modo(alvo);
+    try{window.scrollTo({top:0,behavior:'smooth'});}catch(e2){window.scrollTo(0,0);}
+    return;}
   b=e.target.closest('[data-rdel]'); if(b){var id=b.getAttribute('data-rdel');
     repGuarda(repImportadas().filter(function(x){return x.id!==id;})); if(S.rId===id)S.rId=null; desenha(); return;}
   if(e.target.id==='repTr'){
@@ -8919,6 +9078,71 @@ document.addEventListener('change',function(e){
   if(e.target.id!=='rotNivS')return;
   var b=document.querySelector('.nivTicks [data-rotn="'+e.target.value+'"]'); if(b&&!b.classList.contains('sel'))b.click();
 });
+/* ---------------------------------------------------------------------------
+   O QUE VOLTA HOJE — a revisão espaçada
+   William James, «A memória» (Palestras a professores, 1899): metade do que se
+   aprende escapa na primeira meia hora, dois terços em oito horas, quatro
+   quintos ao fim de um mês — mas o que já se aprendeu uma vez custa sempre
+   menos a aprender de novo. E a memória não melhora em geral: melhora para
+   sistemas especiais de coisas associadas, e só volta quando alguma deixa a
+   chama. Este quadro é a deixa: traz do diário o que foi estudado ontem, há
+   uma semana e há um mês.
+   --------------------------------------------------------------------------- */
+var REV_ALVOS=[{d:1,de:1,ate:3,rot:'ontem'},{d:7,de:4,ate:12,rot:'há uma semana'},{d:30,de:20,ate:60,rot:'há um mês'}];
+function revSessoes(){
+  try{var v=JSON.parse(localStorage.getItem('autonomos-pistrak-sessoes-v1')||'[]');return Array.isArray(v)?v:[];}
+  catch(e){return [];}
+}
+function revDiasAte(iso){
+  var p=String(iso||'').split('-');
+  if(p.length!==3)return null;
+  var d=new Date(+p[0],+p[1]-1,+p[2]); if(isNaN(d.getTime()))return null;
+  var hj=new Date(); hj.setHours(0,0,0,0); d.setHours(0,0,0,0);
+  return Math.round((hj-d)/86400000);
+}
+function revVoltam(){
+  var ss=revSessoes(), usados={}, saida=[];
+  ss.forEach(function(s,i){s.__i=i; s.__dias=revDiasAte(s.data);});
+  REV_ALVOS.forEach(function(A){
+    var melhor=null;
+    ss.forEach(function(s){
+      if(s.__dias==null||usados[s.__i])return;
+      if(s.__dias<A.de||s.__dias>A.ate)return;
+      if(!s.metaPeca)return;
+      if(!melhor||Math.abs(s.__dias-A.d)<Math.abs(melhor.__dias-A.d))melhor=s;
+    });
+    if(melhor){usados[melhor.__i]=1; saida.push({s:melhor,rot:A.rot});}
+  });
+  return saida;
+}
+function revCartao(){
+  var v=revVoltam(), o=[];
+  o.push('<section class="q volta"><h3>O que volta hoje</h3>');
+  if(!v.length){
+    o.push('<p class="note">Aqui vai aparecer o que você estudou <b>ontem</b>, <b>há uma semana</b> e <b>há um mês</b>, para dar uma passada antes de seguir adiante. O quadro se enche sozinho à medida que você guardar as sessões na aba <b>Planejador</b>.</p>'+
+      '<div class="rcBot"><button class="b sec" data-volta="tPlan">Abrir o Planejador</button></div></section>');
+    return o.join('');
+  }
+  o.push('<p class="note">Metade do que se aprende escapa na primeira meia hora, e quatro quintos ao fim de um mês — mas o que já passou uma vez custa cada vez menos a voltar. Dê uma passada nisto antes do estudo de hoje.</p>');
+  o.push('<ul class="vLista">');
+  v.forEach(function(x){
+    var s=x.s, labs=(s.labs||[]).filter(function(id){return !!document.getElementById(id);});
+    o.push('<li><span class="vQuando">'+x.rot+' · '+rotEsc(s.data.split('-').reverse().slice(0,2).join('/'))+'</span>'+
+      '<b class="vO">'+rotEsc(s.metaPeca)+(s.metaTrecho?' <span class="vTr">('+rotEsc(s.metaTrecho)+')</span>':'')+'</b>'+
+      (s.erroAjuste?'<span class="vAj">tinha experimentado: '+rotEsc(s.erroAjuste)+'</span>':'')+
+      (labs.length?'<span class="vLabs">'+labs.map(function(id){
+        return '<button type="button" class="vLab" data-volta="'+id+'">'+rotEsc(revNomeAba(id))+'</button>';}).join('')+'</span>':'')+
+      '</li>');
+  });
+  o.push('</ul><p class="note">Pouco tempo em cada um: o que se busca aqui é a deixa, não o estudo inteiro de novo.</p></section>');
+  return o.join('');
+}
+function revNomeAba(id){
+  var b=document.getElementById(id);
+  if(!b)return id;
+  var t=(b.textContent||'').replace(/\s+/g,' ').trim();
+  return t||id;
+}
 function desenhaRot(EST){
   var L=rotNivel(), o=[], hoje=new Date().getDay(), log=rotLog(), fil=S.rotF||'todas', P=rotPerfil();
   var w=rotSemana(), wN=rotSemanasNoNivel();
@@ -8954,6 +9178,8 @@ function desenhaRot(EST){
   }else{
     o.push('<section class="q"><h3>'+(P&&P.nome?'Olá, '+rotEsc(P.nome)+'! ':'')+'Hoje é dia de descanso</h3><p class="note">No seu plano não há estudo neste dia. Ouvir música também conta. Se quiser tocar, escolha um estudo no mapa abaixo.</p></section>');
   }
+  /* o que volta hoje: a deixa da revisão espaçada, logo abaixo do estudo do dia */
+  o.push(revCartao());
   if(!P&&!S.rpTmp)o.push(perfilHTML());
   /* a semana corrente */
   var seg=rotSegunda(new Date()), marcas=[], feitos=0, minS=0, plano=rotPlano();
@@ -9101,6 +9327,8 @@ document.addEventListener('click',function(e){
   if((b=e.target.closest('[data-rotn]'))){rotMudaNivel(parseInt(b.getAttribute('data-rotn'),10));S.rotEd=null;desenha();return;}
   if((b=e.target.closest('[data-rotf]'))){S.rotF=b.getAttribute('data-rotf');desenha();return;}
   if((b=e.target.closest('[data-rotgo]'))){rotInicia(parseInt(b.getAttribute('data-rotgo'),10));return;}
+  if((b=e.target.closest('[data-volta]'))){var alvo=document.getElementById(b.getAttribute('data-volta'));
+    if(alvo){alvo.click(); try{window.scrollTo({top:0,behavior:'smooth'});}catch(e2){window.scrollTo(0,0);}} return;}
   if((b=e.target.closest('[data-roted]'))){var di=+b.getAttribute('data-roted'),R=rotDia(rotNivel(),di);
     S.rotEd=di;S.rotEdB=R.blocos.map(function(x){return {aba:x.aba,min:x.min};});desenha();return;}
   if(S.rotEd==null||!S.rotEdB)return;
