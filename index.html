@@ -296,6 +296,7 @@ body.estreito:not(.tabH) #dPauta svg,body.tabH:not(.celH) .dedCabe #dPauta svg{d
 body.estreito:not(.tabH) #dDica,.dedCabe #dDica{display:none}
 .ctrl2 .cx.vria{align-items:center;gap:7px}
 .ctrl2 .cx.vria input{width:18px;height:18px;margin:0}
+@media (max-width:380px){ .gNivNota{display:none} }
 /* o que esta peça pede: os exercícios que nascem da peça */
 .pede .pdLista{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
 .pede .pdLista li{border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:var(--card);display:grid;gap:5px}
@@ -894,6 +895,8 @@ body.estreito .oitMapa{max-width:none!important}
  #guiaFundo .guia>p:first-of-type{font-size:15px}
  .guia h3{margin:16px 0 8px}
  .gNiv button{padding:10px 11px}
+ /* numa tela pequena, as escolhas vêm primeiro: a explicação do nível fica para o fim */
+ #guiaFundo .guia>p:first-of-type{font-size:14.5px;line-height:1.45}
  .gNiv .gnN{font-size:15px}
  .gNiv .gnD{font-size:12.5px}
  .guia h2{font-size:21px}
@@ -1341,12 +1344,12 @@ p.cifras{font-size:15px}
 <h3>1. Qual é o seu instrumento?</h3>
 <div class="gInst" id="gInst" role="group" aria-label="Escolha o instrumento"></div>
 <h3>2. Em que nível você está?</h3>
-<p class="gNota">O nível orienta o estudo que a aba Hoje propõe. Todas as abas ficam abertas desde o começo. Mude quando sentir que está pronto.</p>
+<p class="gNota gNivNota">O nível orienta o estudo que a aba Hoje propõe. Todas as abas ficam abertas desde o começo. Mude quando sentir que está pronto.</p>
 <div class="gNiv" id="gNiv" role="group" aria-label="Escolha o nível"></div>
-<h3>3. Cada dia de estudo é uma volta completa</h3>
+<details class="gDet" open><summary><span>3. Cada dia de estudo é uma volta completa</span></summary>
 <p class="gNota">Não é preciso terminar a técnica para chegar à música: em todo estudo você passa pelas quatro áreas, um pouco de cada. Toque numa etapa para ir até lá.</p>
 <ol class="gCiclo" id="gCiclo"></ol>
-<p class="gNota"><b>Hoje</b>, com a sua Rotina, abre e fecha a volta: no começo diz o que estudar; no fim, você marca o que fez e pensa no que repetir amanhã.</p>
+<p class="gNota"><b>Hoje</b>, com a sua Rotina, abre e fecha a volta: no começo diz o que estudar; no fim, você marca o que fez e pensa no que repetir amanhã.</p></details>
 <details class="gDet" open><summary><span>4. O mapa da ferramenta</span></summary>
 <ul class="gPassos">
 <li><button type="button" data-g="i" data-aba="tInst"><span class="gn">Área · Instrumento</span><span class="gt">Conhecer e afinar</span><span class="gd">As partes do instrumento, as cordas e as posições, e o <b>Afinador</b>.</span></button></li>
@@ -9817,21 +9820,12 @@ carregaAmostras();
   /* a página de trás é presa pelo corpo, e não pelo documento: no iOS prender o
      documento tira a rolagem também de dentro da camada aberta. Uma trava só,
      partilhada, para o guia e a avaliação não se atrapalharem */
-  if(!window.travaFundo)window.travaFundo=function(liga){
-    var b=document.body;
-    if(liga){
-      if(b.hasAttribute('data-trava'))return;
-      var y=window.pageYOffset||document.documentElement.scrollTop||0;
-      b.setAttribute('data-trava',y);
-      b.style.position='fixed'; b.style.top=(-y)+'px'; b.style.left='0'; b.style.right='0'; b.style.width='100%';
-    }else{
-      if(!b.hasAttribute('data-trava'))return;
-      var y2=parseInt(b.getAttribute('data-trava')||'0',10)||0;
-      b.removeAttribute('data-trava');
-      b.style.position=''; b.style.top=''; b.style.left=''; b.style.right=''; b.style.width='';
-      try{window.scrollTo(0,y2);}catch(e){}
-    }
-  };
+  /* a página de trás não é presa de forma nenhuma: nem pelo documento (que no
+     iOS tira a rolagem de dentro da camada aberta), nem pelo corpo (que no iOS
+     desloca a área de toque dos elementos presos à tela, e então os botões
+     param de responder). A camada cobre tudo e segura a rolagem sozinha, com
+     overscroll-behavior; o que rolar atrás não aparece e não atrapalha. */
+  if(!window.travaFundo)window.travaFundo=function(){};
   function prende(){window.travaFundo(true);}
   function solta(){window.travaFundo(false);}
   function abre(foco){
@@ -9854,9 +9848,20 @@ carregaAmostras();
     else if(document.activeElement&&document.activeElement.blur){try{document.activeElement.blur();}catch(e){}}
   }
   bt.addEventListener('click',function(){abre();});
-  document.getElementById('guiaX').addEventListener('click',function(){fecha(true);});
-  document.getElementById('guiaOk').addEventListener('click',function(){fecha();vaiAba('tRot');var nb=document.querySelector('[data-rotn="'+nivel()+'"]'); if(nb&&!nb.classList.contains('sel'))nb.click();});
-  document.getElementById('guiaInst').addEventListener('click',function(){fecha();vaiAba('tInst');});
+  /* o toque conta como clique: num iPhone o clique numa barra presa à tela às
+     vezes se perde, e então não haveria saída nenhuma do guia */
+  function saida(el,fn){
+    if(!el)return;
+    var feito=false;
+    el.addEventListener('click',function(ev){if(feito){feito=false;return;} fn(ev);});
+    el.addEventListener('touchend',function(ev){
+      if(ev.cancelable)ev.preventDefault();
+      feito=true; setTimeout(function(){feito=false;},700); fn(ev);
+    },{passive:false});
+  }
+  saida(document.getElementById('guiaX'),function(){fecha(true);});
+  saida(document.getElementById('guiaOk'),function(){fecha();vaiAba('tRot');var nb=document.querySelector('[data-rotn="'+nivel()+'"]'); if(nb&&!nb.classList.contains('sel'))nb.click();});
+  saida(document.getElementById('guiaInst'),function(){fecha();vaiAba('tInst');});
   fundo.addEventListener('click',function(e){if(e.target===fundo)fecha(true);});
   Array.prototype.forEach.call(fundo.querySelectorAll('.gPassos button'),function(b){
     b.addEventListener('click',function(){fecha();vaiAba(b.getAttribute('data-aba'));});
